@@ -55,13 +55,20 @@
   starter questions in editorial.json are a DRAFT until the owner
   approves. Backups are version 3 (`extras`). Cost calculator still
   skipped.
+- **2026-11-29 (audit)**: fixed a blank site when the browser blocks
+  storage (one unguarded localStorage read at the top of app.js; now
+  guarded, and `js/storage-guard.test.js` fails on any unguarded access).
+  Also: saved plans open in the explorer from any tool view; Back on a
+  direct `?view=` link; tab titles per view; Deadlines clamps `start=`,
+  greys past dates, marks today; pinch zoom allowed; real link-preview
+  text; live workload totals with a legend; minors icon; long FAQ links
+  wrap on phones; larger tracker checkboxes.
 - **Next actions**:
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
      words: preference questions, interview kit drafts) and the one open
      conflict (50% vs 43.5%)
   2. Decide the platform set → DECISIONS.md (web only for now?)
   3. Fill in AGENTS.md project identity sections
-  4. Manifest `start_url` is `/`; should be `./` for the Pages subpath
 - **Open questions**: launch with Natural and Computational Sciences
   only, or all five majors?
 

@@ -545,9 +545,11 @@ const Tools = (() => {
     if (!CAL) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
     const q = new URLSearchParams(window.location.search);
     const thisYear = new Date().getFullYear();
-    const startYear = Number(q.get('start')) || (new Date().getMonth() >= 7 ? thisYear : thisYear - 1);
+    const years = [0, 1, 2, 3, 4].map((k) => thisYear - 3 + k);
+    const asked = Number(q.get('start'));
+    const startYear = years.includes(asked) ? asked : (new Date().getMonth() >= 7 ? thisYear : thisYear - 1);
     const head = el('div', 'tool-controls');
-    head.append(select('I started at Minerva in fall', [0, 1, 2, 3, 4].map((k) => thisYear - 4 + k + 1).map((y) => option(String(y), String(y), y === startYear)),
+    head.append(select('I started at Minerva in fall', years.map((y) => option(String(y), String(y), y === startYear)),
       (v) => { setQuery({ start: v }); renderCalendar(root); }).wrap);
     root.append(head);
     const fromRules = (CAL.rules || []).flatMap((rule) => ruleDates(rule, startYear));
@@ -563,11 +565,20 @@ const Tools = (() => {
     const acts = el('div', 'pw-actions'); acts.append(dl);
     root.append(acts, el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'));
     let month = '';
+    let todayShown = false;
+    const today = iso(new Date());
     const list = el('div', 'card cal-list');
     all.forEach((e) => {
       const m = e.start.slice(0, 7);
+      const past = (e.end || e.start) < today;
+      if (!past && !todayShown && all.some((x) => (x.end || x.start) < today)) {
+        todayShown = true;
+        const t = el('p', 'caption-label cal-today', `Today, ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`);
+        t.id = 'cal-today';
+        list.append(t);
+      }
       if (m !== month) { month = m; list.append(el('h3', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))); }
-      const row = el('div', `cal-row cal-${e.category || 'other'}`);
+      const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
       const when = new Date(`${e.start}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + (e.end ? ` to ${new Date(`${e.end}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : '');
       row.append(el('span', 'caption cal-when', (e.approximate ? 'about ' : '') + when), el('span', 'body', e.title), el('span', 'caption cal-cat', e.category || ''));
       list.append(row);

@@ -420,7 +420,7 @@ button, input, select, textarea { font: inherit; }
 }
 .saved-open:hover, .saved-delete:hover { background: var(--color-surface-alt); }
 .saved-name { font-size: var(--type-tabular-size); font-weight: var(--type-body-strong-weight); overflow-wrap: anywhere; }
-.saved-input { margin: 2px 0; padding: 6px 8px; font-size: var(--type-tabular-size); }
+.saved-input { margin: 2px 0; padding: 6px 8px; font-size: 1rem; }
 .saved-delete { padding: 6px; border: none; background: none; cursor: pointer; border-radius: var(--radius-control); color: var(--color-text-muted); }
 .saved-toggle:focus-visible, .saved-open:focus-visible, .saved-delete:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 
@@ -473,7 +473,7 @@ button, input, select, textarea { font: inherit; }
 .map-tree { padding-left: var(--space-4); margin-top: var(--space-1); }
 .map-tree li { margin-top: var(--space-1); }
 .tracker-row { display: flex; gap: var(--space-2); align-items: flex-start; padding: 4px 0; cursor: pointer; }
-.tracker-row input { margin-top: 5px; accent-color: var(--color-primary); }
+.tracker-row input { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 3px; accent-color: var(--color-primary); }
 .tracker-section { margin-top: var(--space-3); }
 .tracker-section summary { cursor: pointer; }
 .tracker-side { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -569,3 +569,11 @@ button, input, select, textarea { font: inherit; }
   body.printing-grid #schools-root > .card:first-child { display: none !important; }
   body.printing-grid .schools-table textarea { border: none; resize: none; }
 }
+
+/* ---- Audit fixes: long links, past dates, workload legend ---- */
+.faq-item a, .pw-source a, .sch-list a { overflow-wrap: anywhere; }
+.cal-past > * { color: var(--color-text-muted); font-weight: var(--type-body-weight) !important; }
+.cal-today { margin: var(--space-3) 0 0; padding-top: var(--space-2); margin-bottom: calc(-1 * var(--space-2)); border-top: 2px solid var(--color-primary); color: var(--color-primary); }
+.week-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+.week-legend li { display: flex; align-items: center; gap: 6px; }
+.week-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }

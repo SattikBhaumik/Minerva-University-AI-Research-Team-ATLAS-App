@@ -15,8 +15,10 @@
  */
 
 // Dark mode — flash-free init (runs before DOM renders)
+// Storage can throw (cookies blocked); a throw here would stop all of app.js.
 (function() {
-  const saved = localStorage.getItem('app_theme');
+  let saved = null;
+  try { saved = localStorage.getItem('app_theme'); } catch (e) { saved = null; }
   if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 })();
 
@@ -112,8 +114,9 @@
     if (!fromHistory) {
       const url = name === 'home' ? `?${location.hash}` : `?view=${name}${location.hash}`;
       history.pushState({ view: name }, '', url);
-      document.title = name === 'home' ? 'ATLAS' : `ATLAS — ${name}`;
     }
+    const heading = views[name]?.querySelector('.view-heading')?.textContent;
+    document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
 
     renderTool(name);
 
@@ -288,6 +291,7 @@
         when.textContent = new Date(entry.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
         open.append(name, when);
         open.addEventListener('click', () => {
+          if (currentView !== 'home') showView('home');
           pathways?.startWith(entry.path, true);
           setMenu(false);
         });
@@ -438,7 +442,8 @@
 
   // Browser back/forward
   window.addEventListener('popstate', (e) => {
-    const view = e.state?.view || 'home';
+    // The first page has no history state; its URL still names the view.
+    const view = e.state?.view || new URLSearchParams(window.location.search).get('view') || 'home';
     showView(view, true);
   });
 
