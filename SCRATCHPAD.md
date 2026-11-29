@@ -62,7 +62,11 @@
   direct `?view=` link; tab titles per view; Deadlines clamps `start=`,
   greys past dates, marks today; pinch zoom allowed; real link-preview
   text; live workload totals with a legend; minors icon; long FAQ links
-  wrap on phones; larger tracker checkboxes.
+  wrap on phones; larger tracker checkboxes; focus moves to the new
+  view's heading on navigation (screen readers); saving asks for
+  persistent storage. Trust block (named maker, contact, report an
+  error) waits on the owner: see `reports/ATLAS finishing and launch
+  priorities.md`.
 - **Next actions**:
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
      words: preference questions, interview kit drafts) and the one open

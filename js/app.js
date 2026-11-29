@@ -68,15 +68,15 @@
    * the scroll container (body is overflow:hidden flex-column).
    * Disconnect observers when leaving the view to prevent memory leaks.
    */
-  function showView(name, fromHistory = false) {
+  function showView(name, fromHistory = false, focusHeading = false) {
     if (document.startViewTransition) {
-      document.startViewTransition(() => applyViewSwap(name, fromHistory));
+      document.startViewTransition(() => applyViewSwap(name, fromHistory, focusHeading));
     } else {
-      applyViewSwap(name, fromHistory);
+      applyViewSwap(name, fromHistory, focusHeading);
     }
   }
 
-  function applyViewSwap(name, fromHistory) {
+  function applyViewSwap(name, fromHistory, focusHeading = false) {
     currentView = name;
 
     // Define your views and nav buttons here:
@@ -117,6 +117,12 @@
     }
     const heading = views[name]?.querySelector('.view-heading')?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
+    // Screen readers do not announce a swapped view: move focus to its
+    // heading (sidebar tools, back and forward; never on first load).
+    if (focusHeading) {
+      const h = views[name]?.querySelector('.view-heading');
+      if (h) { h.tabIndex = -1; h.focus(); }
+    }
 
     renderTool(name);
 
@@ -390,6 +396,9 @@
 
     window.addEventListener('pathways:save', (e) => {
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
+      // Ask the browser not to clear saved plans under storage pressure.
+      // A refusal is normal; nothing leaves the device either way.
+      if (e.detail.ok) navigator.storage?.persist?.().catch(() => {});
       renderSaved();
       if (e.detail.ok) setSavedOpen(e.detail.path[0], true);
     });
@@ -404,7 +413,7 @@
     // Sidebar roles start a fresh path with that answer picked; the active
     // role follows whatever the first answer in the path is.
     document.querySelectorAll('.tool-nav').forEach((btn) => btn.addEventListener('click', () => {
-      showView(btn.dataset.view);
+      showView(btn.dataset.view, false, true);
       setMenu(false);
     }));
     roleBtns.forEach((btn) => btn.addEventListener('click', () => {
@@ -444,7 +453,7 @@
   window.addEventListener('popstate', (e) => {
     // The first page has no history state; its URL still names the view.
     const view = e.state?.view || new URLSearchParams(window.location.search).get('view') || 'home';
-    showView(view, true);
+    showView(view, true, true);
   });
 
   /* ================================================================
