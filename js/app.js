@@ -15,8 +15,10 @@
  */
 
 // Dark mode — flash-free init (runs before DOM renders)
+// Storage can throw (cookies blocked); a throw here would stop all of app.js.
 (function() {
-  const saved = localStorage.getItem('app_theme');
+  let saved = null;
+  try { saved = localStorage.getItem('app_theme'); } catch (e) { saved = null; }
   if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 })();
 
@@ -66,15 +68,15 @@
    * the scroll container (body is overflow:hidden flex-column).
    * Disconnect observers when leaving the view to prevent memory leaks.
    */
-  function showView(name, fromHistory = false) {
+  function showView(name, fromHistory = false, focusHeading = false) {
     if (document.startViewTransition) {
-      document.startViewTransition(() => applyViewSwap(name, fromHistory));
+      document.startViewTransition(() => applyViewSwap(name, fromHistory, focusHeading));
     } else {
-      applyViewSwap(name, fromHistory);
+      applyViewSwap(name, fromHistory, focusHeading);
     }
   }
 
-  function applyViewSwap(name, fromHistory) {
+  function applyViewSwap(name, fromHistory, focusHeading = false) {
     currentView = name;
 
     // Define your views and nav buttons here:
@@ -112,7 +114,14 @@
     if (!fromHistory) {
       const url = name === 'home' ? `?${location.hash}` : `?view=${name}${location.hash}`;
       history.pushState({ view: name }, '', url);
-      document.title = name === 'home' ? 'ATLAS' : `ATLAS — ${name}`;
+    }
+    const heading = views[name]?.querySelector('.view-heading')?.textContent;
+    document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
+    // Screen readers do not announce a swapped view: move focus to its
+    // heading (sidebar tools, back and forward; never on first load).
+    if (focusHeading) {
+      const h = views[name]?.querySelector('.view-heading');
+      if (h) { h.tabIndex = -1; h.focus(); }
     }
 
     renderTool(name);
@@ -288,6 +297,7 @@
         when.textContent = new Date(entry.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
         open.append(name, when);
         open.addEventListener('click', () => {
+          if (currentView !== 'home') showView('home');
           pathways?.startWith(entry.path, true);
           setMenu(false);
         });
@@ -386,6 +396,9 @@
 
     window.addEventListener('pathways:save', (e) => {
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
+      // Ask the browser not to clear saved plans under storage pressure.
+      // A refusal is normal; nothing leaves the device either way.
+      if (e.detail.ok) navigator.storage?.persist?.().catch(() => {});
       renderSaved();
       if (e.detail.ok) setSavedOpen(e.detail.path[0], true);
     });
@@ -400,7 +413,7 @@
     // Sidebar roles start a fresh path with that answer picked; the active
     // role follows whatever the first answer in the path is.
     document.querySelectorAll('.tool-nav').forEach((btn) => btn.addEventListener('click', () => {
-      showView(btn.dataset.view);
+      showView(btn.dataset.view, false, true);
       setMenu(false);
     }));
     roleBtns.forEach((btn) => btn.addEventListener('click', () => {
@@ -438,8 +451,9 @@
 
   // Browser back/forward
   window.addEventListener('popstate', (e) => {
-    const view = e.state?.view || 'home';
-    showView(view, true);
+    // The first page has no history state; its URL still names the view.
+    const view = e.state?.view || new URLSearchParams(window.location.search).get('view') || 'home';
+    showView(view, true, true);
   });
 
   /* ================================================================

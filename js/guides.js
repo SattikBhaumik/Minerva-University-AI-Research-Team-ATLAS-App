@@ -54,7 +54,10 @@ const Guides = (() => {
     const line = el('ol', 'city-line');
     R.current.forEach((c) => {
       const li = el('li', 'card city-stop');
-      li.append(el('p', 'caption city-year', `Year ${c.year} · ${c.stage}`), el('h3', 'section-header', c.city), el('p', 'body', c.summary));
+      const named = /^(.*?)\s*\((.+)\)$/.exec(c.city);
+      li.append(el('p', 'caption city-year', `Year ${c.year} · ${c.stage}`), el('h3', 'section-header', named ? named[1] : c.city));
+      if (named) li.append(el('p', 'caption', named[2].charAt(0).toUpperCase() + named[2].slice(1)));
+      li.append(el('p', 'body', c.summary));
       if (c.examples.length) {
         const ul = el('ul', 'pw-facts');
         c.examples.forEach((t) => ul.append(el('li', 'body', t)));
@@ -243,7 +246,7 @@ const Guides = (() => {
       f.append(el('span', 'caption-label', label));
       const i = el('input', 'field-input');
       i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(value);
-      i.addEventListener('change', () => { onChange(Math.min(max, Math.max(0, Number(i.value) || 0))); save(); redraw(); });
+      i.addEventListener('input', () => { onChange(Math.min(max, Math.max(0, Number(i.value) || 0))); save(); draw(); });
       f.append(i);
       return f;
     };
@@ -259,7 +262,7 @@ const Guides = (() => {
       name.addEventListener('input', () => { o.name = name.value.slice(0, 60); save(); });
       const hrs = el('input', 'field-input week-hours'); hrs.type = 'number'; hrs.min = '0'; hrs.max = '100'; hrs.value = String(o.hours);
       hrs.setAttribute('aria-label', `Hours a week for ${o.name || 'this commitment'}`);
-      hrs.addEventListener('change', () => { o.hours = Math.min(100, Math.max(0, Number(hrs.value) || 0)); save(); redraw(); });
+      hrs.addEventListener('input', () => { o.hours = Math.min(100, Math.max(0, Number(hrs.value) || 0)); save(); draw(); });
       const del = el('button', 'saved-delete', '×'); del.type = 'button'; del.setAttribute('aria-label', `Remove ${o.name}`);
       del.addEventListener('click', () => { w.own.splice(i, 1); save(); redraw(); });
       r.append(name, hrs, el('span', 'caption', 'h/week'), del);
@@ -272,26 +275,35 @@ const Guides = (() => {
     }
     root.append(controls);
 
-    const h = weekHours(w);
     const out = el('div', 'card');
-    out.append(el('h3', 'section-header', `At least ${h.low} to ${h.high} hours a week`),
-      el('p', 'body', `${w.courses} × (${SEMINAR_HOURS} h of seminars + ${OUTSIDE[0]} to ${OUTSIDE[1]} h outside class) + ${h.el199} h EL199 + ${h.own} h of your own = ${h.low} to ${h.high} h. Left of ${WEEK_HOURS}: ${Math.max(0, WEEK_HOURS - h.high)} to ${Math.max(0, WEEK_HOURS - h.low)} h.`));
-    const bar = el('div', 'week-bar');
-    bar.setAttribute('role', 'img');
-    bar.setAttribute('aria-label', `Of ${WEEK_HOURS} hours: ${h.seminars} seminars, ${h.low - h.seminars - h.el199 - h.own} to ${h.high - h.seminars - h.el199 - h.own} coursework, ${h.el199} EL199, ${h.own} your own`);
-    [['week-seminar', h.seminars, 'Seminars'], ['week-work', h.low - h.seminars - h.el199 - h.own, 'Coursework (minimum)'], ['week-range', h.high - h.low, 'Up to'], ['week-el', h.el199, 'EL199'], ['week-mine', h.own, 'Yours']].forEach(([cls, v, label]) => {
-      if (v <= 0) return;
-      const seg = el('span', `week-seg ${cls}`);
-      seg.style.width = `${Math.min(100, (v / WEEK_HOURS) * 100)}%`;
-      seg.title = `${label}: ${v} h`;
-      bar.append(seg);
-    });
-    out.append(bar, el('p', 'caption', 'Not counted: one Location-Based Assignment per course, which the handbook gives no hours for. Some courses meet less and ask for more outside class.'));
-    if (h.high > WEEK_HOURS) out.append(el('p', 'body week-over', `That is more than the ${WEEK_HOURS} hours in a week.`));
-    const src = el('p', 'caption pw-source');
-    src.append(el('span', 'caption-label', 'Source: '), link('Undergraduate Student Handbook 2026-27, 6.13 Course Credit and the EL199 rules', handbookUrl));
-    out.append(src);
     root.append(out);
+    // Typing updates only this card, so the field being typed in keeps focus.
+    function draw() {
+      out.textContent = '';
+      const h = weekHours(w);
+      out.append(el('h3', 'section-header', `At least ${h.low} to ${h.high} hours a week`),
+        el('p', 'body', `${w.courses} × (${SEMINAR_HOURS} h of seminars + ${OUTSIDE[0]} to ${OUTSIDE[1]} h outside class) + ${h.el199} h EL199 + ${h.own} h of your own = ${h.low} to ${h.high} h. Left of ${WEEK_HOURS}: ${Math.max(0, WEEK_HOURS - h.high)} to ${Math.max(0, WEEK_HOURS - h.low)} h.`));
+      const bar = el('div', 'week-bar');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', `Of ${WEEK_HOURS} hours: ${h.seminars} seminars, ${h.low - h.seminars - h.el199 - h.own} to ${h.high - h.seminars - h.el199 - h.own} coursework, ${h.el199} EL199, ${h.own} your own`);
+      [['week-seminar', h.seminars, 'Seminars'], ['week-work', h.low - h.seminars - h.el199 - h.own, 'Coursework (minimum)'], ['week-range', h.high - h.low, 'Up to'], ['week-el', h.el199, 'EL199'], ['week-mine', h.own, 'Yours']].forEach(([cls, v, label]) => {
+        if (v <= 0) return;
+        const seg = el('span', `week-seg ${cls}`);
+        seg.style.width = `${Math.min(100, (v / WEEK_HOURS) * 100)}%`;
+        seg.title = `${label}: ${v} h`;
+        bar.append(seg);
+      });
+      const legend = el('ul', 'week-legend');
+      [['week-seminar', 'Seminars'], ['week-work', 'Coursework, minimum'], ['week-range', 'Coursework, up to'], ['week-el', 'EL199'], ['week-mine', 'Yours']].forEach(([cls, label]) => {
+        const li = el('li', 'caption'); li.append(el('span', `week-swatch ${cls}`), label); legend.append(li);
+      });
+      out.append(bar, legend, el('p', 'caption', 'Not counted: one Location-Based Assignment per course, which the handbook gives no hours for. Some courses meet less and ask for more outside class.'));
+      if (h.high > WEEK_HOURS) out.append(el('p', 'body week-over', `That is more than the ${WEEK_HOURS} hours in a week.`));
+      const src = el('p', 'caption pw-source');
+      src.append(el('span', 'caption-label', 'Source: '), link('Undergraduate Student Handbook 2026-27, 6.13 Course Credit and the EL199 rules', handbookUrl));
+      out.append(src);
+    }
+    draw();
   }
 
   /* ---------------- Interview kit (beside Minerva's stories) ---------------- */
