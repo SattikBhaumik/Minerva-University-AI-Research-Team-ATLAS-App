@@ -3,6 +3,39 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-01 (later): ATLAS's own look.** Found: the template's placeholder
+slate look; motion slow (a new layer done at 970 ms, the map at 1,800 ms)
+and animating blur. Done: owner picked research-report Direction B and
+palette "Terracotta field notes" (three palettes rendered on the real
+explorer, all AA), no overview page, and an in-app Reduce motion switch.
+Tokens: terracotta brand colors, `font.display` (system serif), motion
+durations and easings, generated to every platform. Motion: layer
+entrance 345 ms with no blur, one traveling tab indicator, spring press
+release, capped stagger, map 550 ms, completion ring on a pseudo-element,
+saved-plan lists and accordions transition in CSS, the tracker draws a
+newly met check, sidebar label morphs into the page heading. Reduced
+motion swaps for fades. Left: green; owner to play it on a real phone.
+
+**2026-12-01: catalog 2026.v411 and the docs.** Found: the weekly
+freshness check reported catalog revision 2026.v411 (published
+2026-11-27; minerva.edu/academics/course-catalog-pdf/ now redirects to
+course-catalog-rev-411.pdf), ATLAS still on 2026.v410. Done: the parser
+finds section pages from the catalog's own headings and the revision
+from its footer (v410 still parses to the identical JSON); parsed v411
+(same 5 majors, 28 concentrations, 17 minors, 203 courses, every course
+unchanged and one page later; majors list more courses for lottery
+priority; Matter and Energy lists CS111 and CS113 as prerequisites);
+only Concentration-type courses count toward "3 concentration courses"
+(test fails on the old rule); Year 4 tutorials grouped by name with
+codes (IL18111 and IL18112 share a title); all 65 course links checked
+against the new PDF; catalog source lines dated 2026-11-30. Cost
+calculator: the increase applies to Minerva's fees only, and Minerva's
+older page ("approximately 5-6%" a year) is quoted beside the input and
+watched by the freshness check. Docs: status sections added to the
+three reports and the research notes, round 4 added to the pathway
+research, this scratchpad restructured. Left: green; owner decisions
+above.
+
 **2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
 cache, network-first pages, `js/offline.test.js` guards the data list);
 backup reminder in the sidebar (fingerprint of atlas_* keys vs the last

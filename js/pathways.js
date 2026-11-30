@@ -187,13 +187,14 @@ const Pathways = (() => {
       const index = layers.length;
       const section = el('section', `pw-layer pw-${node.kind}`);
       if (animate) section.classList.add('pw-enter');
-      section.setAttribute('aria-label', node.stage);
+      // Stage plus question: two layers can share a stage ("Your interests").
+      section.setAttribute('aria-label', node.prompt ? `${node.stage}: ${node.prompt}` : node.stage);
       if (index > 0) section.append(el('div', 'pw-connector'));
 
       const row = el('div', 'pw-row');
       const card = el('div', 'pw-card');
       card.append(el('p', 'caption pw-stage', node.stage));
-      const heading = el('h3', 'section-header pw-prompt', node.prompt);
+      const heading = el('h2', 'section-header pw-prompt', node.prompt);
       card.append(heading);
       const about = aboutBox();
       const main = el('div', 'pw-main');

@@ -7,17 +7,17 @@ ATLAS is feature-complete enough. The best remaining work is not new tools but f
 This report is kept as written; this section records what happened to each recommendation in the final table.
 
 1. Focus, title and back/forward on view changes: built.
-2. Accessibility testing: partly. Scripted Chromium sweeps of every view (light, dark, 375 px) check errors, overflow, unlabeled controls and small targets; no axe run and no NVDA or VoiceOver pass yet.
+2. Accessibility testing: mostly done (1 December 2026). axe-core 4.14 over every view in light, dark and 320 px, with every `<details>` opened, now reports 0 violations; the run fixed skipped heading levels, the saved-plan toggles' names, duplicate region names, unlabeled tracker icons and the contrast of blocked minor cards. A keyboard-only pass found a visible focus indicator on every control (about 570 across 12 views), a working skip link and full explorer use by keyboard. Still to do: a real screen-reader pass (NVDA, VoiceOver), which cannot run in the build container.
 3. Backup hardening: built. The sidebar shows "Backed up {date}" or "Changes since your last backup", saving asks for persistent storage, and every storage access is in try/catch (`js/storage-guard.test.js`). Backups already had a schema version (3) and import validation.
 4. Safari note: built into the backup reminder; not yet checked on a real iPhone.
 5. Text twin of the prerequisite map: built as an "In words" card from the same data. The map's courses are real buttons; its lines stay hidden from screen readers.
 6. Target size and reduced motion: partly (larger tracker checkboxes; reduced motion turns every animation off). No full target-size audit.
 7. Trust block: built as a footer on every screen: unofficial, "Made by the Minerva University AI Research Team" (the owner's choice; changed on 1 December 2026 to name the team only), facts link to Minerva, nothing typed leaves the browser, and Report an error. Errors go to a prefilled public GitHub issue (the owner's choice), not a mailto. No public changelog, and no "no copy is AI-written" statement.
 8. Privacy note: partly ("nothing you type leaves this browser"); GitHub Pages' IP logging is not mentioned yet.
-9. Findability: partly. The tools sit under three labeled groups (Explore, Plan, Decide); there is no "Start here" entry yet.
+9. Findability: built. The tools sit under three labeled groups (Explore, Plan, Decide), a "Start here" entry at the top of the sidebar takes anyone to the explorer's first question without clearing a pathway in progress, and the empty Compare plans and Reflect on plans screens offer "Start a pathway". The one-lead-tool-per-group idea was not built, because the owner has asked twice for every option to stay visible rather than behind "More".
 10. Service worker: built (`sw.js`), with network-first pages so a new deploy shows on the next visit instead of an update notice. The explorer's data is preloaded and three data files load only when their view opens. No Lighthouse CI.
 11. Internationalization: not built.
-12. SEO basics: partly (a title per view and a page description); no sitemap, robots or canonical.
+12. SEO basics: built (1 December 2026): a title, description, canonical address and link-preview URL per view, schema.org WebApplication data, `sitemap.xml` with all 12 screens, and a no-JavaScript message. No `robots.txt`: crawlers read it only at the domain root, which this project site cannot write, and the root has none, so crawling is allowed. Submitting the sitemap in Google Search Console is the owner's step.
 13. Feedback loop: partly (the GitHub issue template warns people not to post personal details); no usability rounds yet.
 14. Maintainer handoff: not written.
 

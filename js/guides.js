@@ -57,7 +57,7 @@ const Guides = (() => {
     R.current.forEach((c) => {
       const li = el('li', 'card city-stop');
       const named = /^(.*?)\s*\((.+)\)$/.exec(c.city);
-      li.append(el('p', 'caption city-year', `Year ${c.year} · ${c.stage}`), el('h3', 'section-header', named ? named[1] : c.city));
+      li.append(el('p', 'caption city-year', `Year ${c.year} · ${c.stage}`), el('h2', 'section-header', named ? named[1] : c.city));
       if (named) li.append(el('p', 'caption', named[2].charAt(0).toUpperCase() + named[2].slice(1)));
       li.append(el('p', 'body', c.summary));
       if (c.examples.length) {
@@ -80,7 +80,7 @@ const Guides = (() => {
 
     if ((R.conflicts || []).length) {
       const cf = el('div', 'card');
-      cf.append(el('h3', 'section-header', 'Where Minerva\'s own pages disagree'));
+      cf.append(el('h2', 'section-header', 'Where Minerva\'s own pages disagree'));
       const ul = el('ul', 'conflict-list');
       R.conflicts.forEach((c) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${c.what}: `), c.detail); ul.append(li); });
       cf.append(ul);
@@ -88,7 +88,7 @@ const Guides = (() => {
     }
     if ((R.pastCities || []).length) {
       const pc = el('div', 'card');
-      pc.append(el('h3', 'section-header', 'Other cities Minerva has named'));
+      pc.append(el('h2', 'section-header', 'Other cities Minerva has named'));
       const ul = el('ul', 'conflict-list');
       R.pastCities.forEach((c) => {
         const li = el('li', 'body');
@@ -257,7 +257,7 @@ const Guides = (() => {
       num(`EL199 hours a week (at most ${EL_MAX_WEEKLY})`, w.el, EL_MAX_WEEKLY, (v) => { w.el = v; }));
     controls.append(row);
 
-    controls.append(el('h3', 'section-header', 'My other commitments'));
+    controls.append(el('h2', 'section-header', 'My other commitments'));
     w.own.forEach((o, i) => {
       const r = el('div', 'tool-controls week-own');
       const name = el('input', 'field-input'); name.value = o.name; name.placeholder = 'e.g. sleep, a job, a club'; name.setAttribute('aria-label', 'Commitment');
@@ -283,7 +283,7 @@ const Guides = (() => {
     function draw() {
       out.textContent = '';
       const h = weekHours(w);
-      out.append(el('h3', 'section-header', `At least ${h.low} to ${h.high} hours a week`),
+      out.append(el('h2', 'section-header', `At least ${h.low} to ${h.high} hours a week`),
         el('p', 'body', `${w.courses} × (${SEMINAR_HOURS} h of seminars + ${OUTSIDE[0]} to ${OUTSIDE[1]} h outside class) + ${h.el199} h EL199 + ${h.own} h of your own = ${h.low} to ${h.high} h. Left of ${WEEK_HOURS}: ${Math.max(0, WEEK_HOURS - h.high)} to ${Math.max(0, WEEK_HOURS - h.low)} h.`));
       const bar = el('div', 'week-bar');
       bar.setAttribute('role', 'img');
@@ -344,14 +344,14 @@ const Guides = (() => {
     root.append(warn);
 
     const pub = el('div', 'card');
-    pub.append(el('h3', 'section-header', `Minerva's estimate for ${K.academicYear}: ${money(K.total)} a year`));
+    pub.append(el('h2', 'section-header', `Minerva's estimate for ${K.academicYear}: ${money(K.total)} a year`));
     const ul = el('ul', 'pw-facts');
     K.perYear.forEach((i) => ul.append(el('li', 'body', `${i.label}: ${money(i.amount)}${i.note ? ` (${i.note})` : ''}`)));
     pub.append(ul);
     root.append(pub);
 
     const form = el('div', 'card');
-    form.append(el('h3', 'section-header', 'Your numbers'), el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
+    form.append(el('h2', 'section-header', 'Your numbers'), el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
     const row = el('div', 'tool-controls cost-inputs');
     const num = (label, key, max, step) => {
       const f = el('label', 'tool-field');
@@ -379,7 +379,7 @@ const Guides = (() => {
       const ys = costYears(K, c);
       const sumLow = ys.reduce((t, y) => t + y.netLow, 0);
       const sumHigh = ys.reduce((t, y) => t + y.netHigh, 0);
-      out.append(el('h3', 'section-header', `Four years, after your aid: ${range(sumLow, sumHigh)}`));
+      out.append(el('h2', 'section-header', `Four years, after your aid: ${range(sumLow, sumHigh)}`));
       const table = el('table', 'reflect-table cost-table');
       const hr = el('tr');
       ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'].forEach((h) => hr.append(el('th', null, h)));
@@ -399,7 +399,7 @@ const Guides = (() => {
     draw();
 
     const extra = el('div', 'card');
-    extra.append(el('h3', 'section-header', 'Extras Minerva lists'));
+    extra.append(el('h2', 'section-header', 'Extras Minerva lists'));
     const counted = el('ul', 'conflict-list');
     K.counted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), `${i.text} · counted in ${i.years.length === 4 ? 'every year' : 'Year 1'}`); counted.append(li); });
     const notCounted = el('ul', 'conflict-list');

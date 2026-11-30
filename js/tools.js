@@ -44,11 +44,20 @@ const Tools = (() => {
   // Status marks as inline SVG icons (done: check in a circle; to do: circle).
   function mark(ok, isNew) {
     const span = el('span', `tracker-mark ${ok ? 'is-done' : ''}${isNew ? ' is-new' : ''}`);
+    span.setAttribute('role', 'img');
     span.setAttribute('aria-label', ok ? 'done' : 'not yet');
     span.innerHTML = ok
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6" pathLength="1"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
     return span;
+  }
+  // An empty state's one next action: go to the explorer's first question.
+  function startButton() {
+    const b = el('button', 'btn btn-primary', 'Start a pathway');
+    b.type = 'button';
+    b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('atlas:start')));
+    const row = el('div', 'pw-actions'); row.append(b);
+    return row;
   }
   const title = (code) => (C.course[code] ? `${code} ${C.course[code].title}` : code);
   const pageUrl = (code) => `${catalogPdf}#page=${C.course[code].page}`;
@@ -98,7 +107,7 @@ const Tools = (() => {
     const mid = el('div', 'map-lane map-lane-center');
     const centerCard = el('div', 'card map-center');
     const c = C.course[start];
-    centerCard.append(el('p', 'caption', C.COLLEGES[col] ? C.COLLEGES[col].name : ''), el('h3', 'section-header', title(start)),
+    centerCard.append(el('p', 'caption', C.COLLEGES[col] ? C.COLLEGES[col].name : ''), el('h2', 'section-header', title(start)),
       el('p', 'body', c.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')));
     const a = el('a', 'caption pw-about-link', `Full description in the catalog, p. ${c.page}`);
     a.href = pageUrl(start); a.target = '_blank'; a.rel = 'noopener';
@@ -120,7 +129,7 @@ const Tools = (() => {
     // The diagram's relationships in plain sentences, built from the same
     // data, for screen readers, printing and searching the page.
     const words = el('div', 'card map-words map-animate-late');
-    words.append(el('h3', 'section-header', 'In words'));
+    words.append(el('h2', 'section-header', 'In words'));
     const parts = groups.map((g) => g.codes.map(title).join(' or ') + (g.coreq ? ' (can be taken together)' : ''));
     const needText = !parts.length ? 'only the Year 1 Cornerstones'
       : parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
@@ -156,7 +165,7 @@ const Tools = (() => {
 
     // The whole chain back to Year 1, as nested lists.
     const chain = el('div', 'card map-chain map-animate-late');
-    chain.append(el('h3', 'section-header', 'Full chain'));
+    chain.append(el('h2', 'section-header', 'Full chain'));
     const tree = (code0, seen) => {
       const ul = el('ul', 'map-tree');
       C.prereqs(code0).forEach((g) => {
@@ -197,7 +206,7 @@ const Tools = (() => {
     const have = new Set(t.taken);
     const layout = el('div', 'tracker-grid');
     const list = el('div', 'card');
-    list.append(el('h3', 'section-header', 'Courses taken'));
+    list.append(el('h2', 'section-header', 'Courses taken'));
     const box = (codes, label) => {
       const id = `tr-${codes[0]}`;
       const row = el('label', 'tracker-row');
@@ -232,7 +241,7 @@ const Tools = (() => {
     const nowMet = new Set();
     t.majors.forEach((col) => {
       const card = el('div', 'card');
-      card.append(el('h3', 'section-header', `${C.COLLEGES[col].name} major`));
+      card.append(el('h2', 'section-header', `${C.COLLEGES[col].name} major`));
       const ul = el('ul', 'tracker-status');
       C.majorProgress(col, have).forEach((r) => {
         const li = el('li', `body ${r.ok ? 'is-done' : ''}`);
@@ -249,7 +258,7 @@ const Tools = (() => {
     // Credits against the tuition cap and degree, with internship hours.
     const cr = C.creditSummary(have, Number(t.elHours) || 0);
     const credits = el('div', 'card');
-    credits.append(el('h3', 'section-header', 'Credits'));
+    credits.append(el('h2', 'section-header', 'Credits'));
     const cl = el('ul', 'tracker-status');
     [[`${cr.attempted} of 120 attempted credits (what tuition covers)`, cr.attempted <= 120],
       [`${cr.total} of 120 credits toward the degree`, cr.total >= 120],
@@ -267,7 +276,7 @@ const Tools = (() => {
 
     // Years 3 and 4: capstone steps and the major's Senior Tutorials.
     const plan = el('div', 'card');
-    plan.append(el('h3', 'section-header', 'Years 3 and 4'));
+    plan.append(el('h2', 'section-header', 'Years 3 and 4'));
     plan.append(el('p', 'caption-label', 'Capstone'));
     C.CAPSTONE.forEach((c) => plan.append(box([c], `${title(c)} · ${C.course[c].credits} credits`)));
     t.majors.forEach((col) => {
@@ -279,7 +288,7 @@ const Tools = (() => {
     status.append(plan);
 
     const open = el('div', 'card');
-    open.append(el('h3', 'section-header', 'Open to you now'));
+    open.append(el('h2', 'section-header', 'Open to you now'));
     const nowOpen = C.openNow(have, t.majors).filter((c) => t.majors.includes(C.prefixOf(c)));
     if (!nowOpen.length) open.append(el('p', 'caption', 'Tick the courses you have taken to see what opens.'));
     nowOpen.slice(0, 12).forEach((c) => open.append(el('p', 'body', title(c))));
@@ -313,7 +322,7 @@ const Tools = (() => {
     root.textContent = '';
     const plans = saved.list();
     if (plans.length < 2) {
-      root.append(el('p', 'body', 'Save at least two plans (the "Save this plan" button at the end of a pathway) to compare them here.'));
+      root.append(el('p', 'body', 'Save at least two plans (the "Save this plan" button at the end of a pathway) to compare them here.'), startButton());
       return;
     }
     const q = new URLSearchParams(window.location.search);
@@ -333,7 +342,7 @@ const Tools = (() => {
     const grid = el('div', 'compare-grid');
     const col = (entry, only) => {
       const card = el('div', 'card');
-      card.append(el('h3', 'section-header', entry.name));
+      card.append(el('h2', 'section-header', entry.name));
       const ul = el('ul', 'pw-summary');
       planSummary(entry).forEach(([stage, label]) => { const li = el('li', 'body'); li.append(el('span', 'caption', `${stage}: `), label); ul.append(li); });
       card.append(ul);
@@ -358,7 +367,7 @@ const Tools = (() => {
     grid.append(col(a, onlyA), col(b, onlyB));
     root.append(grid);
     const common = el('div', 'card');
-    common.append(el('h3', 'section-header', `In both plans (${both.length})`));
+    common.append(el('h2', 'section-header', `In both plans (${both.length})`));
     both.forEach((c) => common.append(el('p', 'body', title(c))));
     root.append(common);
   }
@@ -385,7 +394,7 @@ const Tools = (() => {
 
     if (second) {
       const card = el('div', 'card');
-      card.append(el('h3', 'section-header', `${C.COLLEGES[second].name} as a second major`));
+      card.append(el('h2', 'section-header', `${C.COLLEGES[second].name} as a second major`));
       const ul = el('ul', 'tracker-status');
       C.majorProgress(second, have).forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
       card.append(ul);
@@ -396,7 +405,7 @@ const Tools = (() => {
       .sort((x, y) => (x.blocked - y.blocked) || (x.flexible - y.flexible) || (x.missing.length - y.missing.length))
       .forEach((m) => {
         const card = el('div', `card minor-card ${m.blocked ? 'is-blocked' : ''}`);
-        card.append(el('p', 'caption', m.college), el('h3', 'body-strong', m.name));
+        card.append(el('p', 'caption', m.college), el('h2', 'body-strong', m.name));
         if (m.blocked) card.append(el('p', 'caption', 'Not available: a minor must be in a different college from your major.'));
         else if (m.flexible) card.append(el('p', 'body', `Interdisciplinary; the catalog says it can be met in multiple ways. Listed: ${m.codes.join(', ')}.`));
         else {
@@ -422,7 +431,7 @@ const Tools = (() => {
     const plans = saved.list();
     const r = loadReflect();
     if (!plans.length) {
-      root.append(el('p', 'body', 'Save a plan first (the "Save this plan" button at the end of a pathway). Three plans that differ on purpose make the comparison below worth doing.'));
+      root.append(el('p', 'body', 'Save a plan first (the "Save this plan" button at the end of a pathway). Three plans that differ on purpose make the comparison below worth doing.'), startButton());
       return;
     }
     const q = new URLSearchParams(window.location.search);
@@ -432,7 +441,7 @@ const Tools = (() => {
     root.append(head);
     const notes = r.notes[pkey(cur)] = r.notes[pkey(cur)] || { courses: {}, questions: '' };
     const why = el('div', 'card');
-    why.append(el('h3', 'section-header', 'Why this?'), el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
+    why.append(el('h2', 'section-header', 'Why this?'), el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
     [...C.planCourses(P, cur.path)].sort().forEach((code) => {
       const f = el('label', 'tool-field reflect-field');
       f.append(el('span', 'caption-label', title(code)));
@@ -453,7 +462,7 @@ const Tools = (() => {
 
     // Your own criteria, weighted, and each plan rated against them.
     const crit = el('div', 'card');
-    crit.append(el('h3', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
+    crit.append(el('h2', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
     const addRow = el('div', 'tool-controls');
     const cin = el('input', 'field-input'); cin.placeholder = 'e.g. research experience, time for art, cost of extra courses';
     cin.setAttribute('aria-label', 'New criterion');
@@ -596,7 +605,7 @@ const Tools = (() => {
         t.id = 'cal-today';
         list.append(t);
       }
-      if (m !== month) { month = m; list.append(el('h3', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))); }
+      if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))); }
       const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
       const when = new Date(`${e.start}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + (e.end ? ` to ${new Date(`${e.end}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : '');
       row.append(el('span', 'caption cal-when', (e.approximate ? 'about ' : '') + when), el('span', 'body', e.title), el('span', 'caption cal-cat', e.category || ''));
@@ -605,7 +614,7 @@ const Tools = (() => {
     root.append(list);
     if ((CAL.conflicts || []).length) {
       const cf = el('div', 'card');
-      cf.append(el('h3', 'section-header', 'Where Minerva\'s own sources disagree'));
+      cf.append(el('h2', 'section-header', 'Where Minerva\'s own sources disagree'));
       const ul = el('ul', 'conflict-list');
       CAL.conflicts.forEach((c) => {
         const li = el('li', 'body');
