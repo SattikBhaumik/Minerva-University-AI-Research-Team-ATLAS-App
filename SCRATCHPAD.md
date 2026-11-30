@@ -53,8 +53,7 @@
   grid). Deadlines: conflicts as bullets, 28 scholarships (no years on
   Minerva's page, so not in the .ics). Interview kit beside stories; its
   starter questions in editorial.json are a DRAFT until the owner
-  approves. Backups are version 3 (`extras`). Cost calculator still
-  skipped.
+  approves. Backups are version 3 (`extras`).
 - **2026-11-29 (audit)**: fixed a blank site when the browser blocks
   storage (one unguarded localStorage read at the top of app.js; now
   guarded, and `js/storage-guard.test.js` fails on any unguarded access).
@@ -74,7 +73,18 @@
   `js/haptics.js` (Android only on web). pathways.json preloaded; FAQ,
   rotation and scholarships load when their view opens. Throttled phone,
   gzip: first tabs 1140 -> 910 ms, 154 -> 136 KB.
+- **2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
+  cache, network-first pages, `js/offline.test.js` guards the data list);
+  backup reminder in the sidebar (fingerprint of atlas_* keys vs the last
+  backup, Safari 7-day note); map "In words" text twin; site footer:
+  unofficial, "Made by Sattik Bhaumik with the Minerva University AI
+  Research Team" (owner's choice), Report an error = prefilled public
+  GitHub issue (`.github/ISSUE_TEMPLATE/report-an-error.yml`); Four-year
+  cost from `data/catalog/costs.json` (Minerva's 2027/28 figures; the
+  increase is the visitor's own assumption). Freshness check found
+  catalog rev 411: ATLAS still parses 2026.v410.
 - **Next actions**:
+  0. Re-parse the new catalog revision (course-catalog-rev-411.pdf)
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
      words: preference questions, interview kit drafts) and the one open
      conflict (50% vs 43.5%)

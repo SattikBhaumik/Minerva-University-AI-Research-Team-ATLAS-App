@@ -111,8 +111,21 @@ const Tools = (() => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'map-lines');
     svg.setAttribute('aria-hidden', 'true');
+    needs.setAttribute('role', 'group'); needs.setAttribute('aria-label', `What ${start} needs`);
+    opens.setAttribute('role', 'group'); opens.setAttribute('aria-label', `What ${start} opens`);
     diagram.append(svg, needs, mid, opens);
     root.append(diagram);
+
+    // The diagram's relationships in plain sentences, built from the same
+    // data, for screen readers, printing and searching the page.
+    const words = el('div', 'card map-words map-animate-late');
+    words.append(el('h3', 'section-header', 'In words'));
+    const parts = groups.map((g) => g.codes.map(title).join(' or ') + (g.coreq ? ' (can be taken together)' : ''));
+    const needText = !parts.length ? 'only the Year 1 Cornerstones'
+      : parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+    words.append(el('p', 'body', `${title(start)} needs ${needText}.`),
+      el('p', 'body', un.length ? `It opens ${un.map(title).join(', ')}.` : 'No other course lists it as a prerequisite.'));
+    root.append(words);
 
     // Lines draw themselves only on the first layout; a later redraw
     // (window resize) just repositions them.

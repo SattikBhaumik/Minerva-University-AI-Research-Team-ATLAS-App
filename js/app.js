@@ -92,6 +92,7 @@
       faq: $('view-faq'),
       schools: $('view-schools'),
       week: $('view-week'),
+      cost: $('view-cost'),
     };
     const navBtns = {};
     document.querySelectorAll('.tool-nav').forEach((b) => { navBtns[b.dataset.view] = b; });
@@ -117,6 +118,7 @@
     }
     const heading = views[name]?.querySelector('.view-heading')?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
+    setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
     // heading (sidebar tools, back and forward; never on first load).
     if (focusHeading) {
@@ -165,6 +167,7 @@
     rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: 'cities' },
     faq: { get: () => API.getFaq(), set: (d) => Guides.setData('faq', d), view: 'faq' },
     scholarships: { get: () => API.getScholarships(), set: (d) => Tools.setScholarships(d), view: 'calendar' },
+    costs: { get: () => API.getCosts(), set: (d) => Guides.setData('costs', d), view: 'cost' },
   };
   const lazyStarted = new Set();
   function loadOnce(key) {
@@ -190,6 +193,7 @@
     if (name === 'calendar') loadOnce('scholarships');
     if (name === 'schools') Guides.renderSchools(root);
     if (name === 'week') Guides.renderWeek(root, handbookUrl);
+    if (name === 'cost') { Guides.renderCost(root); loadOnce('costs'); }
   }
 
   async function loadPathways() {
@@ -266,7 +270,72 @@
     return (Math.floor(n / p) * p).toLocaleString();
   }
 
+  /* ---- Backup reminder ----
+     A fingerprint of everything ATLAS keeps in this browser, stored with
+     the date of each backup. When the two differ, the sidebar says so.
+     Safari can clear site data after 7 days without a visit. */
+  const BACKUP_KEY = 'atlas_backup';
+  function atlasSignature() {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('atlas_') && k !== BACKUP_KEY && !k.startsWith('atlas_reloaded_for_')) keys.push(k);
+      }
+      keys.sort();
+      let h = 5381;
+      const text = keys.map((k) => `${k}=${localStorage.getItem(k)}`).join('\n');
+      for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+      const empty = keys.every((k) => ['', '[]', '{}', 'null'].includes(localStorage.getItem(k)));
+      return { empty, sig: `${text.length}-${h}` };
+    } catch (e) { return null; }
+  }
+  function readBackupMark() {
+    try { return JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function markBackedUp() {
+    const s = atlasSignature();
+    if (!s) return;
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), sig: s.sig })); } catch (e) { /* storage blocked */ }
+  }
+  const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) && !window.navigator.standalone
+    && !window.matchMedia('(display-mode: standalone)').matches;
+  function renderBackupNote() {
+    const note = $('backup-note');
+    if (!note) return;
+    const s = atlasSignature();
+    note.textContent = '';
+    note.classList.remove('is-stale');
+    if (!s || s.empty) return;
+    const mark = readBackupMark();
+    const when = mark && new Date(mark.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    if (mark && mark.sig === s.sig) { note.textContent = `Backed up ${when}.`; return; }
+    note.classList.add('is-stale');
+    note.textContent = mark ? `Changes since your last backup (${when}).` : 'Not backed up yet.';
+    if (isSafari) note.append(' Safari can clear this after 7 days without a visit: back up, or add ATLAS to your Home Screen.');
+  }
+
+  /* ---- Report an error: a prefilled public GitHub issue (the visitor's
+     own account; ATLAS sends nothing). Only the screen name is filled in. */
+  const REPORT_URL = 'https://github.com/SattikBhaumik/Minerva-University-AI-Research-Team-ATLAS-App/issues/new';
+  function setReportLink(where) {
+    const a = $('report-link');
+    if (a) a.href = `${REPORT_URL}?template=report-an-error.yml&where=${encodeURIComponent(where)}`;
+  }
+
+  /* ---- Offline copy: a service worker keeps this version on the device. */
+  function registerOffline() {
+    const note = $('offline-note');
+    const show = () => { if (note) note.hidden = navigator.onLine; };
+    window.addEventListener('online', show);
+    window.addEventListener('offline', show);
+    show();
+    if (!('serviceWorker' in navigator) || !API.version) return;
+    navigator.serviceWorker.register(`sw.js?v=${API.version}`).catch((err) => console.log('offline copy unavailable', err));
+  }
+
   function renderStorage() {
+    renderBackupNote();
     const note = $('storage-note');
     if (!note) return;
     const u = SavedPaths.usage();
@@ -377,6 +446,8 @@
       a.href = URL.createObjectURL(blob);
       a.download = `atlas-saved-plans-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      markBackedUp();
+      renderBackupNote();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     $('restore-input')?.addEventListener('change', async (e) => {
@@ -421,6 +492,13 @@
       if (sidebar?.classList.contains('open') && !sidebar.contains(e.target) && ![...menuBtns].some((b) => b.contains(e.target))) setMenu(false);
     });
     checkForNewVersion();
+    registerOffline();
+    // Typing in any tool changes what a backup would hold; recheck shortly after.
+    let backupTimer = null;
+    const recheck = () => { clearTimeout(backupTimer); backupTimer = setTimeout(renderBackupNote, 800); };
+    document.addEventListener('input', recheck);
+    document.addEventListener('change', recheck);
+    document.addEventListener('click', recheck);
     // Sidebar roles start a fresh path with that answer picked; the active
     // role follows whatever the first answer in the path is.
     document.querySelectorAll('.tool-nav').forEach((btn) => btn.addEventListener('click', () => {

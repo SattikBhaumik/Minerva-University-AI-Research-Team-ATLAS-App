@@ -13,7 +13,7 @@
       "url": "https://www.minerva.edu/undergraduate/financial-aid/",
       "kind": "html",
       "sha256": "33a1f282a74750585ce56e829fa046369726d4c3244582f35bd6f4246b95b40e",
-      "notes": "any tuition, fee or aid figures shown in ATLAS (tuition-fees redirects here)"
+      "notes": "data/catalog/costs.json (cost of attendance, extras, aid deadline); tuition-fees redirects here"
     },
     {
       "label": "Undergraduate Student Handbook",

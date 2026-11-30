@@ -602,3 +602,26 @@ button, input, select, textarea { font: inherit; }
 .pw-complete .pw-end .pw-summary li:nth-child(4) { animation-delay: 0.18s; }
 .pw-complete .pw-end .pw-summary li:nth-child(5) { animation-delay: 0.24s; }
 .pw-complete .pw-end .pw-summary li:nth-child(n+6) { animation-delay: 0.3s; }
+
+/* ---- Trust footer, offline and backup notes, cost, map in words ---- */
+.site-footer { max-width: 1040px; margin: var(--space-6) auto 0; padding: var(--space-4) var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+.site-footer p + p { margin-top: var(--space-2); }
+.site-footer a { color: var(--color-primary); }
+.offline-note { color: var(--color-text); font-weight: var(--type-body-strong-weight); }
+.backup-note.is-stale { color: var(--color-warning); }
+.cost-warning { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--color-warning); background: var(--color-surface); border-radius: var(--radius-control); margin-bottom: var(--space-3); }
+.cost-inputs .tool-field { flex: 1 1 200px; }
+.cost-table td:nth-child(n+2), .cost-table th:nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-words { margin-top: var(--space-3); }
+.map-words p + p { margin-top: var(--space-2); }
+@media print { .site-footer { display: none; } }
+@media (max-width: 599px) {
+  /* Phones: each year becomes a labeled block instead of a wide row. */
+  .cost-table tr:first-child { display: none; }
+  .cost-table, .cost-table tbody, .cost-table tr, .cost-table td { display: block; width: 100%; }
+  .cost-table tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+  .cost-table td { display: flex; justify-content: space-between; gap: var(--space-3); border: none; padding: 2px 0; text-align: right; }
+  .cost-table td::before { content: attr(data-label); color: var(--color-text-muted); font-weight: var(--type-body-weight); text-align: left; }
+  .cost-table td:first-child { font-weight: var(--type-body-strong-weight); }
+  .cost-table td:first-child::before { content: none; }
+}

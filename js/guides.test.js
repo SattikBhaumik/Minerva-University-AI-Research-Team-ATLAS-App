@@ -90,6 +90,26 @@ test('interview starter questions stay off the site until approved', () => {
   eq(shown, ed.interviewKit.status === 'approved');
 });
 
+test('four-year cost: published total, listed extras, own costs, aid', () => {
+  const k = read('costs.json');
+  eq(k.perYear.reduce((t, i) => t + i.amount, 0), k.total, 'line items add up to the published total');
+  assert(k.source.url.startsWith('https://www.minerva.edu/'), 'Minerva source');
+  // No increase, $20,000 aid, $1,500 own travel: Year 1 extras are
+  // 1400..1600 + 1000 + 50 + 740 + 800..2000 = 3990..5390.
+  const ys = Guides.costYears(k, { aid: 20000, increase: 0, travel: 1500, other: 0 });
+  eq([ys[0].extrasLow, ys[0].extrasHigh], [3990, 5390]);
+  eq([ys[0].netLow, ys[0].netHigh], [59600 + 3990 + 1500 - 20000, 59600 + 5390 + 1500 - 20000]);
+  eq([ys[1].extrasLow, ys[1].extrasHigh], [2450, 2650]);
+});
+
+test('four-year cost: an increase compounds from Year 2; aid never makes it negative', () => {
+  const k = read('costs.json');
+  const ys = Guides.costYears(k, { aid: 0, increase: 5, travel: 0, other: 0 });
+  eq(ys.map((y) => y.minerva), [59600, 62580, 65709, 68994]);
+  const free = Guides.costYears(k, { aid: 999999, increase: 0 });
+  eq(free.every((y) => y.netLow === 0 && y.netHigh === 0), true);
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for (const { name, fn } of tests) {

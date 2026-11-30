@@ -6,6 +6,8 @@
  *   Questions        Minerva's FAQ, verbatim, searchable (faq.json)
  *   Compare schools  a blank grid: the visitor's schools and criteria
  *   Weekly workload  the handbook's hours per course, plus the visitor's own
+ *   Four-year cost   Minerva's published cost of attendance (costs.json),
+ *                    with the visitor's own aid and assumptions
  *
  * Everything the visitor types stays in this browser (localStorage) and
  * goes into the sidebar backup file. Nothing is sent anywhere.
@@ -13,8 +15,8 @@
 const Guides = (() => {
   'use strict';
 
-  const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week' };
-  const DATA = { rotation: null, faq: null };
+  const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week', cost: 'atlas_cost' };
+  const DATA = { rotation: null, faq: null, costs: null };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -306,6 +308,100 @@ const Guides = (() => {
     draw();
   }
 
+  /* ---------------- Four-year cost ---------------- */
+
+  // Year k (1 to 4): Minerva's published total, grown by the visitor's own
+  // yearly increase, plus the extras Minerva lists with a figure, plus the
+  // visitor's own costs, minus the visitor's own yearly aid.
+  //   net_k = T(1 + r)^(k-1) + E_k + U - A, never below 0
+  function costYears(costs, c) {
+    const r = Math.max(0, Number(c.increase) || 0) / 100;
+    const own = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
+    const aid = Math.max(0, Number(c.aid) || 0);
+    return [1, 2, 3, 4].map((k) => {
+      const minerva = Math.round(costs.total * (1 + r) ** (k - 1));
+      const items = costs.counted.filter((i) => i.years.includes(k));
+      const low = items.reduce((t, i) => t + i.low, 0);
+      const high = items.reduce((t, i) => t + i.high, 0);
+      return { year: k, minerva, extrasLow: low, extrasHigh: high, own, aid,
+        netLow: Math.max(0, minerva + low + own - aid), netHigh: Math.max(0, minerva + high + own - aid) };
+    });
+  }
+
+  function renderCost(root) {
+    root.textContent = '';
+    const K = DATA.costs;
+    if (!K) { root.append(el('p', 'body', 'Minerva\'s cost figures are loading or could not be loaded. Reload to try again.')); return; }
+    const c = load('cost', { aid: 0, increase: 0, travel: 0, other: 0 });
+    const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+    const range = (a, b) => (a === b ? money(a) : `${money(a)} to ${money(b)}`);
+
+    const warn = el('p', 'body cost-warning', K.aidDeadline);
+    warn.setAttribute('role', 'note');
+    root.append(warn);
+
+    const pub = el('div', 'card');
+    pub.append(el('h3', 'section-header', `Minerva's estimate for ${K.academicYear}: ${money(K.total)} a year`));
+    const ul = el('ul', 'pw-facts');
+    K.perYear.forEach((i) => ul.append(el('li', 'body', `${i.label}: ${money(i.amount)}${i.note ? ` (${i.note})` : ''}`)));
+    pub.append(ul);
+    root.append(pub);
+
+    const form = el('div', 'card');
+    form.append(el('h3', 'section-header', 'Your numbers'), el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
+    const row = el('div', 'tool-controls cost-inputs');
+    const num = (label, key, max, step) => {
+      const f = el('label', 'tool-field');
+      f.append(el('span', 'caption-label', label));
+      const i = el('input', 'field-input');
+      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(c[key] || 0);
+      i.addEventListener('input', () => { c[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); store('cost', c); draw(); });
+      f.append(i);
+      return f;
+    };
+    row.append(num('Aid you expect each year ($)', 'aid', 200000, 100), num('Yearly increase you assume (%)', 'increase', 20, 0.5),
+      num('Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
+    form.append(row);
+    root.append(form);
+
+    const out = el('div', 'card');
+    root.append(out);
+    function draw() {
+      out.textContent = '';
+      const ys = costYears(K, c);
+      const sumLow = ys.reduce((t, y) => t + y.netLow, 0);
+      const sumHigh = ys.reduce((t, y) => t + y.netHigh, 0);
+      out.append(el('h3', 'section-header', `Four years, after your aid: ${range(sumLow, sumHigh)}`));
+      const table = el('table', 'reflect-table cost-table');
+      const hr = el('tr');
+      ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'].forEach((h) => hr.append(el('th', null, h)));
+      table.append(hr);
+      ys.forEach((y) => {
+        const tr = el('tr');
+        [`Year ${y.year}`, money(y.minerva), range(y.extrasLow, y.extrasHigh), money(y.own), `minus ${money(y.aid)}`, range(y.netLow, y.netHigh)]
+          .forEach((t, i) => { const td = el('td', i === 5 ? 'body-strong' : null, t); td.dataset.label = ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'][i]; tr.append(td); });
+        table.append(tr);
+      });
+      const wrap = el('div', 'reflect-table-wrap');
+      wrap.append(table);
+      const r = Number(c.increase) || 0;
+      out.append(wrap, el('p', 'caption', `Each year: ${money(K.total)} × (1 + ${r}%)^(year − 1) + listed extras + yours − aid. Minerva publishes only ${K.academicYear}; ${r ? `the ${r}% increase is your assumption` : 'later years assume no increase unless you enter one'}.`));
+    }
+    draw();
+
+    const extra = el('div', 'card');
+    extra.append(el('h3', 'section-header', 'Extras Minerva lists'));
+    const counted = el('ul', 'conflict-list');
+    K.counted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), `${i.text} · counted in ${i.years.length === 4 ? 'every year' : 'Year 1'}`); counted.append(li); });
+    const notCounted = el('ul', 'conflict-list');
+    K.notCounted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), i.text); notCounted.append(li); });
+    extra.append(counted, el('p', 'caption-label', 'Not counted: no fixed figure, applies only to some students, or is a deposit'), notCounted);
+    const src = el('p', 'caption pw-source');
+    src.append(el('span', 'caption-label', 'Source: '), link(K.source.label, K.source.url), ` · read ${K.readOn}`);
+    extra.append(src);
+    root.append(extra);
+  }
+
   /* ---------------- Interview kit (beside Minerva's stories) ---------------- */
 
   // Questions the visitor writes for a Minervan or alum, and the answers
@@ -359,6 +455,12 @@ const Guides = (() => {
         });
       }
     }
+    if (isObj(extras.cost)) {
+      let have = null;
+      try { have = localStorage.getItem(KEYS.cost); } catch (e) { have = null; }
+      const n = (v) => Math.max(0, Number(v) || 0);
+      if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other) });
+    }
     if (isObj(extras.week)) {
       let have = null;
       try { have = localStorage.getItem(KEYS.week); } catch (e) { have = null; }
@@ -368,7 +470,7 @@ const Guides = (() => {
 
   function setData(name, value) { DATA[name] = value; }
 
-  return { renderCities, renderFaq, renderSchools, renderWeek, interviewKit, backupData, restoreData, setData, weekHours, KEYS };
+  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, interviewKit, backupData, restoreData, setData, weekHours, KEYS };
 })();
 
 if (typeof module !== 'undefined') module.exports = Guides;
