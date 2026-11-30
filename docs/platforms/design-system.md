@@ -13,8 +13,9 @@ rules that hold on every platform stayed in `AGENTS.md`.
 ## Shared design system
 
 **Design tokens have one source: `design-tokens.json`** at the root. It
-holds the palette (light and dark), the six-level type ramp, spacing, and
-radius. `node tools/design_tokens.mjs` writes every platform's token file
+holds the palette (light and dark), the six-level type ramp, spacing,
+radius, the web heading face (`font.display`, a system serif stack) and
+motion (`motion.duration`, `motion.easing`; DECISIONS.md 054). `node tools/design_tokens.mjs` writes every platform's token file
 from it, and `node tools/test_design_tokens.mjs` (in `tools/test_web.sh`
 and the Design Tokens workflow) fails if any file drifts from the JSON or a
 text pair drops below WCAG AA. To change the look: **edit
@@ -24,7 +25,7 @@ platform**, light and dark. Never hand-edit a generated file or a
 
 | Platform | Generated from the JSON | Reads it as |
 |---|---|---|
-| Web | the `:root` block in `css/styles.css`; theme-color metas in `index.html`; `manifest.json` colors | `var(--color-primary)`, `--type-page-title-size`, `--space-4`, `--radius-card` |
+| Web | the `:root` block in `css/styles.css`; theme-color metas in `index.html`; `manifest.json` colors | `var(--color-primary)`, `--type-page-title-size`, `--space-4`, `--radius-card`, `--font-display`, `--dur-base`, `--ease-spring` |
 | Apple (iOS/iPadOS/macOS/tvOS) | `apple/Core/Design.swift`; `AccentColor.colorset` | `Color.brandPrimary` (never `Color.primary`, which SwiftUI already defines), `Color.semanticError`, `TypeRamp.pageTitle`, `Spacing.s4`, `Radius.card` |
 | Android | `ui/theme/Color.kt`, `Type.kt`; `res/values{,-night}/colors.xml` | `MaterialTheme.colorScheme` (mapped in the hand-written `Theme.kt`), `AppSemantics.colors.error`, `Spacing.S4` |
 | Windows | the two `design-tokens` blocks in `App.axaml`; the splash color in `AppxManifest.xml` | `{DynamicResource BrandPrimaryBrush}`, `RadiusCard`, the `TextBlock` ramp classes |
