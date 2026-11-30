@@ -120,6 +120,7 @@
     // Screen readers do not announce a swapped view: move focus to its
     // heading (sidebar tools, back and forward; never on first load).
     if (focusHeading) {
+      if (typeof Haptics !== 'undefined') Haptics.selection();
       const h = views[name]?.querySelector('.view-heading');
       if (h) { h.tabIndex = -1; h.focus(); }
     }
@@ -158,6 +159,21 @@
   let pathwaysData = null;
   let toolsReady = false;
   let handbookUrl = '';
+  // Data only one view reads is fetched the first time that view opens,
+  // so a visit that never opens it never downloads it.
+  const LAZY = {
+    rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: 'cities' },
+    faq: { get: () => API.getFaq(), set: (d) => Guides.setData('faq', d), view: 'faq' },
+    scholarships: { get: () => API.getScholarships(), set: (d) => Tools.setScholarships(d), view: 'calendar' },
+  };
+  const lazyStarted = new Set();
+  function loadOnce(key) {
+    if (lazyStarted.has(key)) return;
+    lazyStarted.add(key);
+    const l = LAZY[key];
+    l.get().then((d) => { l.set(d); if (currentView === l.view) renderTool(l.view); })
+      .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); });
+  }
   function renderTool(name) {
     if (!toolsReady) return;
     const root = $(`${name}-root`);
@@ -169,8 +185,9 @@
     if (name === 'minors') Tools.renderMinors(root, SavedPaths);
     if (name === 'reflect') Tools.renderReflect(root, SavedPaths);
     if (name === 'calendar') Tools.renderCalendar(root);
-    if (name === 'cities') Guides.renderCities(root);
-    if (name === 'faq') Guides.renderFaq(root);
+    if (name === 'cities') { Guides.renderCities(root); loadOnce('rotation'); }
+    if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); }
+    if (name === 'calendar') loadOnce('scholarships');
     if (name === 'schools') Guides.renderSchools(root);
     if (name === 'week') Guides.renderWeek(root, handbookUrl);
   }
@@ -193,12 +210,6 @@
           handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
           if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
         }).catch((err) => console.log('calendar load failed', err));
-        API.getScholarships().then((sch) => { Tools.setScholarships(sch); if (currentView === 'calendar') renderTool('calendar'); })
-          .catch((err) => console.log('scholarships load failed', err));
-        API.getRotation().then((r) => { Guides.setData('rotation', r); if (currentView === 'cities') renderTool('cities'); })
-          .catch((err) => console.log('rotation load failed', err));
-        API.getFaq().then((f) => { Guides.setData('faq', f); if (currentView === 'faq') renderTool('faq'); })
-          .catch((err) => console.log('faq load failed', err));
       }).catch((err) => console.log('catalog load failed', err));
     } catch (err) {
       console.log('pathways load failed', err);

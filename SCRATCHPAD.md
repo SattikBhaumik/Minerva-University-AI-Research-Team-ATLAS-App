@@ -67,6 +67,13 @@
   persistent storage. Trust block (named maker, contact, report an
   error) waits on the owner: see `reports/ATLAS finishing and launch
   priorities.md`.
+- **2026-11-30 (feel and speed)**: tabs give under a press, the
+  underline slides from the old pick toward the new one, changing an
+  earlier answer fades the old path before the new one manifests, and
+  finishing a path runs a pulse down the line. Haptics mapped once in
+  `js/haptics.js` (Android only on web). pathways.json preloaded; FAQ,
+  rotation and scholarships load when their view opens. Throttled phone,
+  gzip: first tabs 1140 -> 910 ms, 154 -> 136 KB.
 - **Next actions**:
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
      words: preference questions, interview kit drafts) and the one open
