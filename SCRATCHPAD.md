@@ -50,10 +50,11 @@
      priorities.md`: analytics (none so far), translations, contacting
      Minerva, name and visual identity, first-visit acknowledgment,
      where to announce
-  3. Still to build from that report: axe and screen-reader pass, a
-     "Start here" entry, SEO basics (sitemap, robots, canonical),
-     low-cost internationalization, a maintainer handoff note
-  4. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
+  3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack)
+     and submit `sitemap.xml` in Google Search Console
+  4. Still to build from that report: low-cost internationalization and
+     a maintainer handoff note
+  5. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
      project identity sections
 - **Open questions**: none beyond the owner decisions above. (The early
   question "launch with Natural and Computational Sciences only?" was
@@ -174,41 +175,18 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-01: catalog 2026.v411 and the docs.** Found: the weekly
-freshness check reported catalog revision 2026.v411 (published
-2026-11-27; minerva.edu/academics/course-catalog-pdf/ now redirects to
-course-catalog-rev-411.pdf), ATLAS still on 2026.v410. Done: the parser
-finds section pages from the catalog's own headings and the revision
-from its footer (v410 still parses to the identical JSON); parsed v411
-(same 5 majors, 28 concentrations, 17 minors, 203 courses, every course
-unchanged and one page later; majors list more courses for lottery
-priority; Matter and Energy lists CS111 and CS113 as prerequisites);
-only Concentration-type courses count toward "3 concentration courses"
-(test fails on the old rule); Year 4 tutorials grouped by name with
-codes (IL18111 and IL18112 share a title); all 65 course links checked
-against the new PDF; catalog source lines dated 2026-11-30. Cost
-calculator: the increase applies to Minerva's fees only, and Minerva's
-older page ("approximately 5-6%" a year) is quoted beside the input and
-watched by the freshness check. Docs: status sections added to the
-three reports and the research notes, round 4 added to the pathway
-research, this scratchpad restructured. Left: green; owner decisions
-above.
-
-**2026-12-01 (later): ATLAS's own look.** Found: the template's placeholder
-slate look; motion slow (a new layer done at 970 ms, the map at 1,800 ms)
-and animating blur. Done: owner picked research-report Direction B and
-palette "Terracotta field notes" (three palettes rendered on the real
-explorer, all AA), no overview page, and an in-app Reduce motion switch.
-Tokens: terracotta brand colors, `font.display` (system serif), motion
-durations and easings, generated to every platform. Motion: layer
-entrance 345 ms with no blur, one traveling tab indicator, spring press
-release, capped stagger, map 550 ms, completion ring on a pseudo-element,
-saved-plan lists and accordions transition in CSS, the tracker draws a
-newly met check, sidebar label morphs into the page heading. Reduced
-motion swaps for fades. Left: green; owner to play it on a real phone.
-
 **2026-12-01 (privacy):** at the owner's request, no personal name in
 the product: the app ID is now `app.atlasplanner.atlas` (was
 io.github.<username>.atlas) and the footer reads "Made by the Minerva
 University AI Research Team". The repo and site addresses still carry the
 GitHub username, which only moving the repo would change.
+
+**2026-12-01 (access and search):** axe-core over every view (light,
+dark, 320 px, details open) went from 5 rules violated to 0 (heading
+levels, saved-toggle names, unique region names, tracker icons, blocked
+minor contrast); keyboard pass clean (visible focus on every control,
+skip link, explorer by keys). Added "Start here" (keeps a pathway in
+progress) and "Start a pathway" in empty states; canonical, per-view
+description and og:url, WebApplication JSON-LD, `sitemap.xml` (test
+keeps it in step with the screens), a noscript line. Left: green; a real
+screen-reader pass and Search Console are the owner's.

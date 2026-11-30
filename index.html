@@ -23,7 +23,15 @@
   <meta property="og:title" content="ATLAS">
   <meta property="og:description" content="For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ATLAS">
+  <meta property="og:url" content="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
   <!-- <meta property="og:image" content="https://example.com/og-image.png"> -->
+  <!-- One address per screen: js/app.js keeps canonical, og:url, the title
+       and the description in step with the view (?view=name). -->
+  <link rel="canonical" href="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
 
   <!-- Smart App Banner — uncomment after App Store / Play Store ship.
        iOS uses meta tag; Android uses Digital Asset Links + Chrome
@@ -31,17 +39,22 @@
   <!-- <meta name="apple-itunes-app" content="app-id=YOUR_APP_ID"> -->
 
   <link rel="manifest" href="manifest.json">
+  <!-- What ATLAS is, for search engines. Unofficial: no Minerva University
+       organization is claimed as publisher. -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ATLAS", "url": "https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/", "description": "For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Organization", "name": "Minerva University AI Research Team"}}</script>
   <!-- ?v= forces a fresh copy of every script and stylesheet: bump it
        whenever a file in css/, js/ or data/ changes (api.js passes it on to
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-01.4">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-01.5">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-12-01.4" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-12-01.5" as="fetch" crossorigin="anonymous">
 </head>
 <body>
+
+  <noscript><p style="padding:16px;font-family:system-ui,sans-serif">ATLAS needs JavaScript. For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.</p></noscript>
 
   <!-- Skip link for keyboard navigation (WCAG AA) -->
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -55,14 +68,18 @@
         <h2 class="sidebar-title">ATLAS</h2>
       </div>
       <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="sidebar-nav-item start-nav" type="button" id="start-here">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+          <span>Start here</span>
+        </button>
         <div class="nav-group">
           <div class="nav-row">
             <button class="sidebar-nav-item" data-role="applicant">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
               <span>Applicant</span>
             </button>
-            <button class="saved-toggle" type="button" data-saved-toggle="applicant" aria-expanded="false" aria-controls="saved-applicant" aria-label="Saved Applicant plans">
-              <span class="saved-count" data-saved-count="applicant">0</span>
+            <button class="saved-toggle" type="button" data-saved-toggle="applicant" aria-expanded="false" aria-controls="saved-applicant">
+              <span class="sr-only">Saved Applicant plans: </span><span class="saved-count" data-saved-count="applicant">0</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
@@ -74,8 +91,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
               <span>Minervan</span>
             </button>
-            <button class="saved-toggle" type="button" data-saved-toggle="minervan" aria-expanded="false" aria-controls="saved-minervan" aria-label="Saved Minervan plans">
-              <span class="saved-count" data-saved-count="minervan">0</span>
+            <button class="saved-toggle" type="button" data-saved-toggle="minervan" aria-expanded="false" aria-controls="saved-minervan">
+              <span class="sr-only">Saved Minervan plans: </span><span class="saved-count" data-saved-count="minervan">0</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
@@ -309,20 +326,20 @@
 
   </div>
 
-  <script src="js/compat.js?v=2026-12-01.4"></script>
-  <script src="js/api.js?v=2026-12-01.4"></script>
-  <script src="js/saved.js?v=2026-12-01.4"></script>
-  <script src="js/haptics.js?v=2026-12-01.4"></script>
-  <script src="js/pathways.js?v=2026-12-01.4"></script>
-  <script src="js/catalog.js?v=2026-12-01.4"></script>
-  <script src="js/tools.js?v=2026-12-01.4"></script>
-  <script src="js/guides.js?v=2026-12-01.4"></script>
-  <script src="js/app.js?v=2026-12-01.4"></script>
+  <script src="js/compat.js?v=2026-12-01.5"></script>
+  <script src="js/api.js?v=2026-12-01.5"></script>
+  <script src="js/saved.js?v=2026-12-01.5"></script>
+  <script src="js/haptics.js?v=2026-12-01.5"></script>
+  <script src="js/pathways.js?v=2026-12-01.5"></script>
+  <script src="js/catalog.js?v=2026-12-01.5"></script>
+  <script src="js/tools.js?v=2026-12-01.5"></script>
+  <script src="js/guides.js?v=2026-12-01.5"></script>
+  <script src="js/app.js?v=2026-12-01.5"></script>
   <!-- Additive smart-TV layer + Cast sender: both self-disable off-TV
        (tv.js adds html.tv only on a TV runtime; cast-sender no-ops when the
        Cast framework never loads). See docs/TV-PLATFORMS.md. -->
-  <link rel="stylesheet" href="tv.css?v=2026-12-01.4">
-  <script src="tv.js?v=2026-12-01.4"></script>
-  <script src="js/cast-sender.js?v=2026-12-01.4"></script>
+  <link rel="stylesheet" href="tv.css?v=2026-12-01.5">
+  <script src="tv.js?v=2026-12-01.5"></script>
+  <script src="js/cast-sender.js?v=2026-12-01.5"></script>
 </body>
 </html>

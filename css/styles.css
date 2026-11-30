@@ -525,7 +525,9 @@ html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-
 .tracker-status li { margin-top: var(--space-1); color: var(--color-text-muted); }
 .is-done { color: var(--color-success) !important; }
 .minor-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.minor-card.is-blocked { opacity: 0.6; }
+/* Blocked (in the student's own college): marked by a dashed outline, not
+   by fading, so its text keeps full contrast. */
+.minor-card.is-blocked { background: var(--color-background); border-style: dashed; }
 .backup-row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .btn-small { padding: 6px 10px; font-size: var(--type-tabular-size); }
 @media (min-width: 900px) {
@@ -686,3 +688,8 @@ details[open]::details-content { block-size: auto; }
 .motion-switch { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); cursor: pointer; }
 .motion-switch input { width: 18px; height: 18px; accent-color: var(--color-primary); }
 @media print { .pw-indicator { display: none; } }
+
+/* Start here: the first sidebar item, set apart by a hairline below it. */
+.start-nav { font-weight: var(--type-body-strong-weight); color: var(--color-primary); border-bottom: 1px solid var(--color-border); border-radius: 0; margin-bottom: var(--space-1); }
+.pw-prompt:focus { outline: none; }
+.pw-prompt:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }

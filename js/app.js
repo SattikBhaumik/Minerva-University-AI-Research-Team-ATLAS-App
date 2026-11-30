@@ -132,6 +132,7 @@
     }
     const heading = views[name]?.querySelector('.view-heading')?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
+    setPageMeta(name, heading);
     setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
     // heading (sidebar tools, back and forward; never on first load).
@@ -327,6 +328,21 @@
     note.classList.add('is-stale');
     note.textContent = mark ? `Changes since your last backup (${when}).` : 'Not backed up yet.';
     if (isSafari) note.append(' Safari can clear this after 7 days without a visit: back up, or add ATLAS to your Home Screen.');
+  }
+
+  /* ---- Search and link previews: one address per screen. The page's
+     description becomes the view's own intro line (text already on screen). */
+  const DEFAULT_DESCRIPTION = document.querySelector('meta[name="description"]')?.content || '';
+  function setPageMeta(name, heading) {
+    const base = `${location.origin}${location.pathname}`;
+    const url = name === 'home' ? base : `${base}?view=${name}`;
+    const intro = name === 'home' ? '' : document.querySelector(`#view-${name} .tool-intro`)?.textContent.trim();
+    const set = (sel, attr, value) => { const m = document.querySelector(sel); if (m && value) m.setAttribute(attr, value); };
+    set('link[rel="canonical"]', 'href', url);
+    set('meta[property="og:url"]', 'content', url);
+    set('meta[property="og:title"]', 'content', document.title);
+    set('meta[name="description"]', 'content', intro || DEFAULT_DESCRIPTION);
+    set('meta[property="og:description"]', 'content', intro || DEFAULT_DESCRIPTION);
   }
 
   /* ---- Report an error: a prefilled public GitHub issue (the visitor's
@@ -539,6 +555,23 @@
       showView(btn.dataset.view, false, true, btn.querySelector('span'));
       setMenu(false);
     }));
+    // Start here: the explorer's first question, for anyone. It keeps a
+    // pathway in progress (Start over is the reset), and moves focus to the
+    // question so keyboard and screen-reader users land on it.
+    const startHere = () => {
+      const go = () => {
+        const first = document.querySelector('#pathways-root .pw-layer');
+        if (!first) return;
+        first.scrollIntoView({ behavior: 'auto', block: 'start' });
+        const h = first.querySelector('.pw-prompt');
+        if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      };
+      if (currentView !== 'home') showView('home');
+      requestAnimationFrame(() => requestAnimationFrame(go));
+      setMenu(false);
+    };
+    $('start-here')?.addEventListener('click', startHere);
+    window.addEventListener('atlas:start', startHere);
     roleBtns.forEach((btn) => btn.addEventListener('click', () => {
       if (currentView !== 'home') showView('home');
       pathways?.startWith([btn.dataset.role], true);
