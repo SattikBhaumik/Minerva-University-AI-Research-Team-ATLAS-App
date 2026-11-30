@@ -36,10 +36,10 @@
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-11-30.1">
+  <link rel="stylesheet" href="css/styles.css?v=2026-11-30.2">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-11-30.1" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-11-30.2" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 
@@ -107,6 +107,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
           <span>Weekly workload</span>
         </button>
+        <button class="sidebar-nav-item tool-nav" type="button" data-view="cost">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <span>Four-year cost</span>
+        </button>
         <button class="sidebar-nav-item tool-nav" type="button" data-view="calendar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
           <span>Deadlines</span>
@@ -126,7 +130,9 @@
         </button>
       </nav>
       <div class="sidebar-footer">
+        <p class="caption offline-note" id="offline-note" hidden>Offline: showing the copy saved on this device.</p>
         <p class="caption" id="storage-note" aria-live="polite"></p>
+        <p class="caption backup-note" id="backup-note" aria-live="polite"></p>
         <div class="backup-row">
           <button class="btn btn-ghost btn-small" type="button" id="backup-btn">Back up</button>
           <label class="btn btn-ghost btn-small" for="restore-input">Restore</label>
@@ -281,24 +287,41 @@
           <div id="schools-root"></div>
         </div>
       </section>
+      <section id="view-cost" class="view" aria-label="Four-year cost" hidden>
+        <div class="view-inner view-wide">
+          <div class="view-head">
+            <h1 class="view-heading">Four-year cost</h1>
+            <button class="btn btn-ghost menu-btn" type="button" aria-controls="channels-sidebar" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>Menu</span>
+            </button>
+          </div>
+          <p class="caption tool-intro">Minerva's published cost of attendance, with your own aid and assumptions.</p>
+          <div id="cost-root"></div>
+        </div>
+      </section>
+      <footer class="site-footer">
+        <p class="caption"><span class="caption-label">Unofficial.</span> ATLAS is not made, checked or endorsed by Minerva University. Made by Sattik Bhaumik with the Minerva University AI Research Team. Facts link to Minerva's own pages, and nothing you type leaves this browser.</p>
+        <p class="caption"><a id="report-link" href="https://github.com/SattikBhaumik/Minerva-University-AI-Research-Team-ATLAS-App/issues/new?template=report-an-error.yml" target="_blank" rel="noopener">Report an error</a> (opens a public GitHub issue)</p>
+      </footer>
     </main>
 
   </div>
 
-  <script src="js/compat.js?v=2026-11-30.1"></script>
-  <script src="js/api.js?v=2026-11-30.1"></script>
-  <script src="js/saved.js?v=2026-11-30.1"></script>
-  <script src="js/haptics.js?v=2026-11-30.1"></script>
-  <script src="js/pathways.js?v=2026-11-30.1"></script>
-  <script src="js/catalog.js?v=2026-11-30.1"></script>
-  <script src="js/tools.js?v=2026-11-30.1"></script>
-  <script src="js/guides.js?v=2026-11-30.1"></script>
-  <script src="js/app.js?v=2026-11-30.1"></script>
+  <script src="js/compat.js?v=2026-11-30.2"></script>
+  <script src="js/api.js?v=2026-11-30.2"></script>
+  <script src="js/saved.js?v=2026-11-30.2"></script>
+  <script src="js/haptics.js?v=2026-11-30.2"></script>
+  <script src="js/pathways.js?v=2026-11-30.2"></script>
+  <script src="js/catalog.js?v=2026-11-30.2"></script>
+  <script src="js/tools.js?v=2026-11-30.2"></script>
+  <script src="js/guides.js?v=2026-11-30.2"></script>
+  <script src="js/app.js?v=2026-11-30.2"></script>
   <!-- Additive smart-TV layer + Cast sender: both self-disable off-TV
        (tv.js adds html.tv only on a TV runtime; cast-sender no-ops when the
        Cast framework never loads). See docs/TV-PLATFORMS.md. -->
-  <link rel="stylesheet" href="tv.css?v=2026-11-30.1">
-  <script src="tv.js?v=2026-11-30.1"></script>
-  <script src="js/cast-sender.js?v=2026-11-30.1"></script>
+  <link rel="stylesheet" href="tv.css?v=2026-11-30.2">
+  <script src="tv.js?v=2026-11-30.2"></script>
+  <script src="js/cast-sender.js?v=2026-11-30.2"></script>
 </body>
 </html>

@@ -1,0 +1,76 @@
+/**
+ * ATLAS offline copy.
+ *
+ * Registered as sw.js?v=<version> (js/app.js), so each deploy installs a
+ * fresh cache named after its version and deletes the old ones.
+ *   Pages (navigations)  network first, so a deploy shows at once; the
+ *                        cached page when offline
+ *   version.json         network only (the update check must be live)
+ *   Everything else      cache first: every asset URL carries ?v=, so a
+ *                        cached copy is never stale for that version
+ * Same-origin GET requests only. A service worker cannot read
+ * localStorage, and it sends nothing anywhere.
+ */
+const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
+const CACHE = `atlas-${VERSION}`;
+// Data files the app fetches through js/api.js (each with ?v=<version>).
+const DATA = [
+  'data/pathways.json',
+  'data/catalog/catalog-2026.v410.json',
+  'data/catalog/calendar.json',
+  'data/catalog/rotation.json',
+  'data/catalog/faq.json',
+  'data/catalog/scholarships.json',
+  'data/catalog/costs.json',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Precache what this version's page asks for: every ?v= asset it names.
+    const page = await fetch('./', { cache: 'no-store' });
+    const html = await page.clone().text();
+    const assets = [...new Set([...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map((m) => m[1]))];
+    await cache.put('./', page);
+    // addAll rejects duplicates (the preloaded pathways.json is in both).
+    await cache.addAll([...new Set([...assets, ...DATA.map((d) => `${d}?v=${VERSION}`)])]);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n.startsWith('atlas-') && n !== CACHE).map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/version.json')) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) (await caches.open(CACHE)).put('./', fresh.clone());
+        return fresh;
+      } catch (e) {
+        return (await caches.match('./')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok && url.searchParams.has('v')) (await caches.open(CACHE)).put(req, res.clone());
+    return res;
+  })());
+});

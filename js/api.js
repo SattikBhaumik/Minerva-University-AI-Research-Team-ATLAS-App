@@ -85,6 +85,10 @@ const API = (() => {
   async function getScholarships() {
     return get('data/catalog/scholarships.json', { v: ASSET_VERSION });
   }
+  // Minerva's published cost of attendance (data/catalog/costs.json).
+  async function getCosts() {
+    return get('data/catalog/costs.json', { v: ASSET_VERSION });
+  }
 
   async function getPathways() {
     return get('data/pathways.json', { v: ASSET_VERSION });
@@ -111,6 +115,7 @@ const API = (() => {
     getRotation,
     getFaq,
     getScholarships,
+    getCosts,
     version: ASSET_VERSION,
   };
 })();

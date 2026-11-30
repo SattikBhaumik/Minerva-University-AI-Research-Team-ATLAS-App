@@ -1,0 +1,27 @@
+name: Report an error in ATLAS
+description: Something on the ATLAS site is wrong, out of date, or does not match Minerva's own pages.
+title: "Error: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep ATLAS accurate. This report is **public**: please do not include your name, email, application details or anything else personal.
+  - type: input
+    id: where
+    attributes:
+      label: Where in ATLAS
+      description: The screen, and the course, city or question if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What ATLAS says, and what it should say.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where the right information is
+      description: A link to Minerva's own page, if you have one.

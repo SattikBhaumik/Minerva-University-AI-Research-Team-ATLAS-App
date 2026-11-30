@@ -1,0 +1,32 @@
+{
+  "readOn": "2026-11-30",
+  "source": {"label": "Minerva University: Tuition & Financial Aid, Understanding the Full Cost", "url": "https://www.minerva.edu/undergraduate/financial-aid/"},
+  "academicYear": "2027/2028",
+  "note": "Estimated cost of attendance for the 2027/2028 Academic Year, as Minerva publishes it.",
+  "perYear": [
+    {"label": "Tuition and Program Fee", "amount": 31300},
+    {"label": "Residential Services Fee", "amount": 19900},
+    {"label": "Student Services Fee", "amount": 2800},
+    {"label": "Estimated Living Costs", "amount": 5600, "note": "Not paid to Minerva, includes $600 set up costs"}
+  ],
+  "total": 59600,
+  "counted": [
+    {"label": "Health Insurance", "text": "$700–$800 per semester", "low": 1400, "high": 1600, "years": [1, 2, 3, 4]},
+    {"label": "Emergency Savings", "text": "~$1,000 recommended (Year One); ~$1,000 per year recommended (Years Two to Four)", "low": 1000, "high": 1000, "years": [1, 2, 3, 4]},
+    {"label": "US Income Tax Filing", "text": "~$50 annually", "low": 50, "high": 50, "years": [1, 2, 3, 4]},
+    {"label": "Visa and Immigration Fees", "text": "approximately $740", "low": 740, "high": 740, "years": [1]},
+    {"label": "Laptop and Equipment", "text": "$800–$2,000", "low": 800, "high": 2000, "years": [1]}
+  ],
+  "notCounted": [
+    {"label": "Airfare to San Francisco", "text": "varies by origin"},
+    {"label": "Flights between cities", "text": "3+ per year, variable"},
+    {"label": "Visas for rotation cities", "text": "typically twice per year, variable"},
+    {"label": "Vaccinations", "text": "variable"},
+    {"label": "US Tax on Non-Qualified Scholarship Income", "text": "$0–$700 per semester (if applicable)"},
+    {"label": "Loan Interest", "text": "$55–$60 per month (if applicable)"},
+    {"label": "Enrollment Deposit", "text": "$500"},
+    {"label": "Security Deposit", "text": "$1,000 (refundable, less enrollment deposit)"}
+  ],
+  "aidNote": "Financial aid is awarded based on demonstrated financial need and the availability of funding.",
+  "aidDeadline": "If you will only be able to attend Minerva with financial aid support, you must apply for financial aid before receiving your admissions decision. Financial aid applications are only considered during your admissions cycle and cannot be submitted afterward."
+}
