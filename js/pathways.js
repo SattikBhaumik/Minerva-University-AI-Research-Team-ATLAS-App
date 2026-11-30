@@ -103,7 +103,7 @@ const Pathways = (() => {
     a.href = source.url;
     a.target = '_blank';
     a.rel = 'noopener';
-    p.append(a, ` · as of ${asOf}`);
+    p.append(a, ` · as of ${source.asOf || asOf}`);
     return p;
   }
 

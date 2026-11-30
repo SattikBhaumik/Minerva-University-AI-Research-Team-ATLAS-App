@@ -501,7 +501,7 @@ const Tools = (() => {
   // and your criteria. Printed alone; removed again after printing.
   function printAdvisor(entry, notes, r) {
     const sheet = el('div', 'advisor-sheet');
-    sheet.append(el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString()} · courses and rules from Minerva's Course Catalog 2026.v410`));
+    sheet.append(el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString()} · courses and rules from Minerva's Course Catalog 2026.v411`));
     const picks = el('ul', 'pw-summary');
     planSummary(entry).forEach(([stage, label]) => { const li = el('li', 'body'); li.append(el('span', 'caption', `${stage}: `), label); picks.append(li); });
     sheet.append(el('h2', 'section-header', 'Picks'), picks, el('h2', 'section-header', 'Courses and why'));

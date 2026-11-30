@@ -16,7 +16,7 @@ const CACHE = `atlas-${VERSION}`;
 // Data files the app fetches through js/api.js (each with ?v=<version>).
 const DATA = [
   'data/pathways.json',
-  'data/catalog/catalog-2026.v410.json',
+  'data/catalog/catalog-2026.v411.json',
   'data/catalog/calendar.json',
   'data/catalog/rotation.json',
   'data/catalog/faq.json',

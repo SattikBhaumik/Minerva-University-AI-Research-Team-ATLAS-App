@@ -1,5 +1,7 @@
 # Minerva University undergraduate graduate-outcome numbers on Minerva's own websites
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/Minerva graduate outcome numbers.md`.
+
 Method: every page below was fetched directly with `curl -L` from www.minerva.edu and converted to text on **2026-11-21** (the "read on" date for every row unless a page date is given). All quotations are copied verbatim, including Minerva's own typos. Webflow's site-wide "Last Published" stamp on every page fetched was "Fri Nov 20 2026 20:52:52 GMT+0000", so it dates the site build, not the page content. No page carries a "last updated" date for its statistics. Search-tool (WebSearch) summaries were used only to find URLs; every number below was confirmed by opening the page, except where marked "snippet only".
 
 Redirects and missing pages observed on 2026-11-21:

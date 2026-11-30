@@ -1,7 +1,7 @@
 /**
  * Catalog: Minerva's course catalog as data, and the rules ATLAS reads from it.
  *
- * Pure functions over data/catalog/catalog-2026.v410.json, shared by the
+ * Pure functions over data/catalog/catalog-2026.v411.json, shared by the
  * prerequisite map, the course tracker, plan comparison and the minor
  * planner. No DOM here, so js/catalog.test.js runs it in node.
  *
@@ -56,7 +56,11 @@ const Catalog = (() => {
     const major = (col) => raw.majors.find((m) => m.college === COLLEGES[col].college);
     const core = (col) => raw.courses.filter((c) => c.type === 'Major Core' && prefixOf(c.code) === col).map((c) => c.code);
     const concentrations = (col) => raw.concentrations.filter((c) => c.college === COLLEGES[col].college);
-    const concentrationCourses = (col) => [...new Set(concentrations(col).flatMap((c) => c.courses.map((x) => x.code)))];
+    // A concentration's own courses are the listed ones typed Concentration;
+    // 2026.v411 also lists prerequisites from other colleges (Matter and
+    // Energy: CS111, CS113), which do not count toward the 3.
+    const concentrationCourses = (col) => [...new Set(concentrations(col).flatMap((c) => c.courses.map((x) => x.code))
+      .filter((code) => course[code] && course[code].type === 'Concentration'))];
 
     // "n of these" requirements stated in a major's rules or description.
     function majorRequirements(col) {

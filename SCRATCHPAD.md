@@ -1,4 +1,4 @@
-# Project Scratchpad: [APP NAME]
+# Project Scratchpad: ATLAS
 
 > Active working notes, loaded into every session, so keep it small.
 > Keep only the two most recent session-log entries; roll older ones
@@ -16,82 +16,45 @@
 
 ## Current state
 
-- **Status**: web prototype. ATLAS: a pathway explorer for Minerva
-  applicants (major, then year by year, then after Minerva)
-- **Active milestone**: M0 / first prototype
-- **Last session**: 2026-11-21. Parsed the official Course Catalog
-  2026.v410 (PDF from owner) into `data/catalog/`; `tools/build_pathways.py`
-  now generates `data/pathways.json` for all five colleges: two preference
-  questions point to a likely college, then Years 1 to 4 and After
-  Minerva, ending in a plan with course codes. Five Haiku agents checked
-  each college against the catalog (all correct, 3 wording fixes); a
-  Sonnet agent transcribed outcomes. Rerun the generator after any edit
-  to data/catalog/, then bump ?v= in index.html.
-- **2026-11-22**: two audiences. Sidebar tabs Applicant / Minervan and
-  a first question "Which describes you?". Applicants: interest funnel.
-  Minervans: "settled on a major?" -> pick a college directly, or the
-  interest funnel. Course box shows shared courses once. Wording lives in
-  `data/catalog/editorial.json` (role, minervan).
-- **2026-11-24**: first working versions of the seven "build next" ideas:
-  prerequisite map, Minervan course tracker, compare plans, backup and
-  print for saved plans, minors and double majors, Minerva-featured
-  stories per college (`data/catalog/stories.json`), weekly freshness
-  check (`tools/check_freshness.py`, `.github/workflows/atlas-freshness.yml`).
-  Manifest start_url/scope fixed to `./`. Polish pass still to do.
-- **2026-11-22 (research round)**: report `reports/New ATLAS features
-  for students.md`. Built: guess-then-reveal outcomes, reflect on plans
-  with advisor print, deadlines calendar (.ics) from
-  `data/catalog/calendar.json`, credits and Years 3-4 planner in the
-  tracker, freshness fingerprints for handbook, calendar and financial
-  aid pages (`data/catalog/fingerprints.json`). Cost calculator skipped
-  at owner's request. Minervan needs are inferred from the handbook:
-  validate with real Minervans.
-- **2026-11-22 (research ideas, round 2)**: sidebar tools grouped
-  Explore / Plan / Decide. New in `js/guides.js`: Cities (rotation.json,
-  notes per city), Minerva's answers (faq.json, 105 items verbatim),
-  Weekly workload (handbook 6.13 + EL199 cap), Compare schools (blank
-  grid). Deadlines: conflicts as bullets, 28 scholarships (no years on
-  Minerva's page, so not in the .ics). Interview kit beside stories; its
-  starter questions in editorial.json are a DRAFT until the owner
-  approves. Backups are version 3 (`extras`).
-- **2026-11-29 (audit)**: fixed a blank site when the browser blocks
-  storage (one unguarded localStorage read at the top of app.js; now
-  guarded, and `js/storage-guard.test.js` fails on any unguarded access).
-  Also: saved plans open in the explorer from any tool view; Back on a
-  direct `?view=` link; tab titles per view; Deadlines clamps `start=`,
-  greys past dates, marks today; pinch zoom allowed; real link-preview
-  text; live workload totals with a legend; minors icon; long FAQ links
-  wrap on phones; larger tracker checkboxes; focus moves to the new
-  view's heading on navigation (screen readers); saving asks for
-  persistent storage. Trust block (named maker, contact, report an
-  error) waits on the owner: see `reports/ATLAS finishing and launch
-  priorities.md`.
-- **2026-11-30 (feel and speed)**: tabs give under a press, the
-  underline slides from the old pick toward the new one, changing an
-  earlier answer fades the old path before the new one manifests, and
-  finishing a path runs a pulse down the line. Haptics mapped once in
-  `js/haptics.js` (Android only on web). pathways.json preloaded; FAQ,
-  rotation and scholarships load when their view opens. Throttled phone,
-  gzip: first tabs 1140 -> 910 ms, 154 -> 136 KB.
-- **2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
-  cache, network-first pages, `js/offline.test.js` guards the data list);
-  backup reminder in the sidebar (fingerprint of atlas_* keys vs the last
-  backup, Safari 7-day note); map "In words" text twin; site footer:
-  unofficial, "Made by Sattik Bhaumik with the Minerva University AI
-  Research Team" (owner's choice), Report an error = prefilled public
-  GitHub issue (`.github/ISSUE_TEMPLATE/report-an-error.yml`); Four-year
-  cost from `data/catalog/costs.json` (Minerva's 2027/28 figures; the
-  increase is the visitor's own assumption). Freshness check found
-  catalog rev 411: ATLAS still parses 2026.v410.
+- **Status**: live web app on GitHub Pages (web only so far). ATLAS
+  helps Minerva applicants and new Minervans explore pathways, plan
+  courses and check costs and dates, using only Minerva's own sources;
+  nothing anyone types leaves their browser.
+- **Active milestone**: M0 / first prototype (feature-complete web
+  prototype; owner decisions below gate launch).
+- **What exists**: pathway explorer for all five colleges (Years 1 to 4
+  and After Minerva, saved plans, print, backup); Explore: Cities,
+  Minerva's answers (FAQ), prerequisite map with an "In words" twin;
+  Plan: course tracker, minors and double majors, weekly workload,
+  four-year cost, deadlines with .ics and scholarships; Decide: compare
+  plans, reflect on plans, compare schools. Offline copy (`sw.js`),
+  backup reminder, unofficial-site footer with Report an error.
+  Feature by feature: `PARITY.md`.
+- **Data**: course catalog 2026.v411 (`data/catalog/catalog-2026.v411.json`,
+  parsed by `tools/parse_catalog.py`, which finds section pages itself);
+  handbook and academic calendar 2026-27; costs 2027/28. After any edit
+  to `data/catalog/`, run `python3 tools/build_pathways.py`, then bump
+  `?v=` in index.html and version.json together. The weekly freshness
+  check (`tools/check_freshness.py`) flags a new catalog revision or a
+  changed watched page.
 - **Next actions**:
-  0. Re-parse the new catalog revision (course-catalog-rev-411.pdf)
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
-     words: preference questions, interview kit drafts) and the one open
-     conflict (50% vs 43.5%)
-  2. Decide the platform set → DECISIONS.md (web only for now?)
-  3. Fill in AGENTS.md project identity sections
-- **Open questions**: launch with Natural and Computational Sciences
-  only, or all five majors?
+     words: preference questions, interview kit starter questions, still
+     a draft) and confirms the Natural Sciences figure (ATLAS shows the
+     brochure's 43.5% advanced degree and names its conflicting
+     "Graduate Education 50%" as a conflict, not as a figure)
+  2. Owner decisions from `reports/ATLAS finishing and launch
+     priorities.md`: analytics (none so far), translations, contacting
+     Minerva, name and visual identity, first-visit acknowledgment,
+     where to announce
+  3. Still to build from that report: axe and screen-reader pass, a
+     "Start here" entry, SEO basics (sitemap, robots, canonical),
+     low-cost internationalization, a maintainer handoff note
+  4. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
+     project identity sections
+- **Open questions**: none beyond the owner decisions above. (The early
+  question "launch with Natural and Computational Sciences only?" was
+  overtaken: all five colleges have been live since 2026-11-21.)
 
 ---
 
@@ -205,41 +168,36 @@ the entry retire when circumstances change).
 ## Session log
 
 <!-- Append-only. Format: state found → work done → state left.
-     Keep entries short: one paragraph per session. -->
+     Keep entries short: one paragraph per session. Older entries are
+     in docs/SESSION-LOG.md, word for word. -->
 
-**2026-08-24: Windows scaffold + Tidbits lessons ported.** Found: sixth-gen
-template with docs/windows/ present but no `windows/` source scaffold, a
-WINDOWS-STORE-SUBMISSION.md that was an unadapted Tidbits copy (real Store
-IDs), a playbook describing a pre-ship layout, and no vendored Windows skill.
-Done: committed the `windows/` scaffold (AppName.Core / .App / .HeadlessTests /
-.Windows: the as-shipped Tidbits architecture with every version gotcha
-pre-solved; builds clean, 11 headless tests pass, shell PNGs verified light +
-dark at 1180×760 and the 900×680 floor, versions stamped from
-AppVersion.xcconfig); generalized WINDOWS-STORE-SUBMISSION.md (placeholders +
-§0 checklist, all 12 gotchas + IAP §7 kept); rewrote WINDOWS-PLAYBOOK.md to the
-as-built flat layout (.NET 10, TFM-isolation, DPAPI, narrow-width shell
-renders, network-race flag); added the `windows-production-gotchas` skill;
-added a `## Windows app` CLAUDE.md section + Windows columns in both design
-tables; appended DECISIONS 035–039 (anonymous-account deletion, query-not-load,
-generator merge guards, randomness-outside-selection, per-store billing
-shapes); README tree/step-12 + CONTRIBUTING now name the scaffold. Left: green;
-Store assets (7 PNGs) intentionally not generated (per-app branding);
-first-Windows-run baselines armed via `-f update_baselines=true` as documented.
+**2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
+cache, network-first pages, `js/offline.test.js` guards the data list);
+backup reminder in the sidebar (fingerprint of atlas_* keys vs the last
+backup, Safari 7-day note); map "In words" text twin; site footer:
+unofficial, "Made by Sattik Bhaumik with the Minerva University AI
+Research Team" (owner's choice), Report an error = prefilled public
+GitHub issue (`.github/ISSUE_TEMPLATE/report-an-error.yml`); Four-year
+cost from `data/catalog/costs.json` (Minerva's 2027/28 figures; the
+increase is the visitor's own assumption). Freshness check found
+catalog rev 411: ATLAS still parses 2026.v410.
 
-**2026-08-24 (second pass): parity + store-approval hardening.** Found: the
-scaffold wave left three lesson families unported: multi-store IAP release
-choreography, Play pre-launch/publish traps, and the parity-audit method
-lessons. Done: new `docs/store/IAP-RELEASE-CHOREOGRAPHY.md` (financial
-paperwork as owner-only critical path, one-review-submission-per-IAP-product /
-ship serially, the Ready-to-Submit trap, per-platform License Agreement,
-empty-success vs thrown-error, per-store query shapes, real-provisioning-only
-purchase verification, the launch-order checklist); store-submission-playbook
-gained the IAP section + the internal-track-has-no-pre-launch-report /
-Test-Lab-yourself / refused-to-auto-submit / all-or-nothing-submit bullets;
-play-cli-submission gained Rules 7–8 (Console stalls, testlab-android.sh);
-cross-platform-parity-discipline gained the degenerate-outcome audit pass
-(tie/zero/empty/cold-quit), the both-directions stale-⏳ check (false docs vs
-false cells), and the failure-class organization for whole-platform-port
-audits; tvos-platform-patterns gained the SignInWithAppleButton-in-Form
-swallowed-click gotcha; CLAUDE.md table + README tree point at the new doc.
-Left: green.
+**2026-12-01: catalog 2026.v411 and the docs.** Found: the weekly
+freshness check reported catalog revision 2026.v411 (published
+2026-11-27; minerva.edu/academics/course-catalog-pdf/ now redirects to
+course-catalog-rev-411.pdf), ATLAS still on 2026.v410. Done: the parser
+finds section pages from the catalog's own headings and the revision
+from its footer (v410 still parses to the identical JSON); parsed v411
+(same 5 majors, 28 concentrations, 17 minors, 203 courses, every course
+unchanged and one page later; majors list more courses for lottery
+priority; Matter and Energy lists CS111 and CS113 as prerequisites);
+only Concentration-type courses count toward "3 concentration courses"
+(test fails on the old rule); Year 4 tutorials grouped by name with
+codes (IL18111 and IL18112 share a title); all 65 course links checked
+against the new PDF; catalog source lines dated 2026-11-30. Cost
+calculator: the increase applies to Minerva's fees only, and Minerva's
+older page ("approximately 5-6%" a year) is quoted beside the input and
+watched by the freshness check. Docs: status sections added to the
+three reports and the research notes, round 4 added to the pathway
+research, this scratchpad restructured. Left: green; owner decisions
+above.

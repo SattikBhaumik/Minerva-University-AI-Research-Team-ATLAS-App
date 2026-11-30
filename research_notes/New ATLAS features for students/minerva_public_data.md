@@ -1,5 +1,7 @@
 # Minerva public data sources for new ATLAS features (beyond catalog PDF, majors pages, outcomes brochures, research page, majors blog stories)
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/New ATLAS features for students.md`. Minerva's scholarships page now lists 28 programs. The cost-source conflict noted here is handled in the Four-year cost view, which quotes the older page's "approximately 5-6%" increase.
+
 Fetched 2026-11-22 with curl from www.minerva.edu and cdn.prod.website-files.com. Minerva pages are Webflow-hosted; most have no visible "last updated" date, so currency is inferred from the sitemap lastmod, in-page academic-year labels, and PDF titles.
 
 ## 1. Which machine-readable or structured sources exist on minerva.edu?

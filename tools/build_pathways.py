@@ -4,7 +4,7 @@
     python3 tools/build_pathways.py
 
 Inputs (all in data/catalog/):
-  catalog-2026.v410.json  courses, majors, concentrations, minors (tools/parse_catalog.py)
+  catalog-2026.v411.json  courses, majors, concentrations, minors (tools/parse_catalog.py)
   outcomes.json           each college's published outcomes, transcribed verbatim
   editorial.json          ATLAS's own words: preference questions, year labels
 
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CAT = json.loads((ROOT / 'data/catalog/catalog-2026.v410.json').read_text())
+CAT = json.loads((ROOT / 'data/catalog/catalog-2026.v411.json').read_text())
 OUT = json.loads((ROOT / 'data/catalog/outcomes.json').read_text())
 ED = json.loads((ROOT / 'data/catalog/editorial.json').read_text())
 RES = json.loads((ROOT / 'data/catalog/research.json').read_text())
@@ -28,7 +28,7 @@ RESEARCH_SRC = {'label': 'Minerva: Research', 'url': RES['source']}
 
 AS_OF = '2026-11-21'
 CATALOG_URL = 'https://minerva.edu/academics/course-catalog-pdf/'
-CATALOG_SRC = {'label': 'Course Catalog 2026.v410', 'url': CATALOG_URL}
+CATALOG_SRC = {'label': 'Course Catalog 2026.v411', 'url': CATALOG_URL, 'asOf': '2026-11-30'}
 MAJORS_URL = 'https://www.minerva.edu/undergraduate/majors-concentrations/'
 TABS = LINKS['collegeTabs']
 
@@ -112,6 +112,17 @@ def concentrations(col):
     return [c for c in CAT['concentrations'] if c['college'] == COLLEGE[col][1]]
 
 
+def conc_codes(c):
+    """A concentration's own courses: the listed ones the catalog types as
+    Concentration. 2026.v411 also lists other colleges' core courses with
+    some concentrations (Matter and Energy: CS111, CS113) as prerequisites."""
+    return [x['code'] for x in c['courses'] if COURSE[x['code']]['type'] == 'Concentration']
+
+
+def conc_prereqs(c):
+    return [x['code'] for x in c['courses'] if COURSE[x['code']]['type'] != 'Concentration']
+
+
 def minors(col):
     return [m for m in CAT['minors'] if m['college'] == COLLEGE[col][1]]
 
@@ -119,7 +130,7 @@ def minors(col):
 def depends_on(col, other):
     """Courses in col's core and concentrations whose prerequisites name other's core."""
     other_core = set(core(other))
-    mine = core(col) + [x['code'] for c in concentrations(col) for x in c['courses']]
+    mine = core(col) + [x for c in concentrations(col) for x in conc_codes(c)]
     hits = {}
     for code in dict.fromkeys(mine):
         # Only hard needs: a clause whose every alternative is in other's core.
@@ -278,12 +289,12 @@ def build():
         # Year 3 concentrations, catalog order
         concs = concentrations(col)
         def conc(c):
-            codes = [x['code'] for x in c['courses']]
+            codes = conc_codes(c)
             shares = []
             for other in concs:
                 if other is c:
                     continue
-                common = sorted(set(codes) & {x['code'] for x in other['courses']})
+                common = sorted(set(codes) & set(conc_codes(other)))
                 if common:
                     shares.append(f"{', '.join(common)} with {other['name']}")
             keeps = ('Shares ' + '; '.join(shares) + '.') if shares else 'No courses shared with other concentrations.'
@@ -291,7 +302,8 @@ def build():
                 keeps += ' Also offered as a minor.'
             return {'id': re.sub(r'[^a-z]+', '-', c['name'].lower()).strip('-'), 'name': c['name'], 'label': c['name'],
                     'whatYouDo': first_sentence(c['description']) or 'The catalog gives no description; its three courses are below.',
-                    'facts': [course_line(x) for x in codes], 'keepsOpen': keeps,
+                    'facts': [course_line(x) for x in codes],
+                    'keepsOpen': keeps + (f" The catalog also lists {', '.join(conc_prereqs(c))} with it, as prerequisites from another college." if conc_prereqs(c) else ''),
                     'source': CATALOG_SRC, 'next': f'y4-{col}', 'plan': ', '.join(codes),
                     'links': [{'label': f"{c['name']} on minerva.edu", 'url': LINKS['concentrationPages'][c['name']]}
                               if LINKS['concentrationPages'].get(c['name']) else college_link(col)]}
@@ -308,7 +320,13 @@ def build():
                                 'ownerException': ED['concentrationsException'], 'options': opts}
 
         # Year 4
-        tutorials = [COURSE[x['code']]['title'].replace('Senior Tutorial: ', '') for x in major['courses'] if x['code'].startswith('IL181')]
+        # One entry per tutorial name: 2026.v411 gives IL18111 and IL18112
+        # the same title, so their codes go together.
+        by_title = {}
+        for x in major['courses']:
+            if x['code'].startswith('IL181'):
+                by_title.setdefault(COURSE[x['code']]['title'].replace('Senior Tutorial: ', ''), []).append(x['code'])
+        tutorials = [f"{t} ({', '.join(cs)})" for t, cs in by_title.items()]
         items = ['Capstone Seminars (CP191, CP192) begin in Year 3; Capstone Directed Study I and II (CP193, CP194) finish it',
                  'Manifest (CP196): present your capstone']
         if tutorials:
@@ -410,21 +428,23 @@ def build():
     return {
         'courseInfo': info,
         'asOf': AS_OF,
-        'notice': "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v410) and website as read on 21 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
+        'notice': "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 to 30 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,
     }
 
 
 def appendix():
-    out = ['# Minerva catalog 2026.v410: generated tables', '',
+    out = ['# Minerva catalog 2026.v411: generated tables', '',
            'Generated by `tools/build_pathways.py` from `data/catalog/`. Do not edit by hand.', '']
     for col in ORDER:
         name = COLLEGE[col][0]
         out += [f'## {name}', '', '**Core:** ' + '; '.join(course_line(c) for c in core(col)), '',
                 '| Concentration | Courses |', '|---|---|']
         for c in concentrations(col):
-            out.append(f"| {c['name']} | " + '; '.join(course_line(x['code']) for x in c['courses']) + ' |')
+            pre = conc_prereqs(c)
+            out.append(f"| {c['name']} | " + '; '.join(course_line(x) for x in conc_codes(c))
+                       + (f" (prerequisites listed with it: {', '.join(pre)})" if pre else '') + ' |')
         mins = minors(col)
         if mins:
             out += ['', '**Minors:** ' + '; '.join(f"{m['name'].split(' - ')[-1]} ({', '.join(x['code'] for x in m['courses'])})" for m in mins)]

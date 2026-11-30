@@ -1,5 +1,7 @@
 # Global reach (internationalization) and launch/dissemination for ATLAS
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/ATLAS finishing and launch priorities.md`.
+
 Research date: 2026-11-23. Tool limits: most hosts (minerva.edu, w3.org, collegedata.com) could not be fetched directly; findings rest on search-result snippets of those pages, so evidence is moderate at best. Several questions have no verified answer (see Gaps).
 
 ## (A1) International share and countries/languages

@@ -310,16 +310,19 @@ const Guides = (() => {
 
   /* ---------------- Four-year cost ---------------- */
 
-  // Year k (1 to 4): Minerva's published total, grown by the visitor's own
-  // yearly increase, plus the extras Minerva lists with a figure, plus the
-  // visitor's own costs, minus the visitor's own yearly aid.
-  //   net_k = T(1 + r)^(k-1) + E_k + U - A, never below 0
+  // Year k (1 to 4): the fees paid to Minerva (F) grow by the visitor's
+  // yearly increase r; living costs (L, not paid to Minerva) stay as
+  // published; plus the extras Minerva lists with a figure (E_k), plus the
+  // visitor's own costs (U), minus the visitor's own yearly aid (A).
+  //   net_k = F(1 + r)^(k-1) + L + E_k + U - A, never below 0
+  // Minerva's older cost page puts the increase at about 5-6% a year.
   function costYears(costs, c) {
     const r = Math.max(0, Number(c.increase) || 0) / 100;
     const own = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
     const aid = Math.max(0, Number(c.aid) || 0);
     return [1, 2, 3, 4].map((k) => {
-      const minerva = Math.round(costs.total * (1 + r) ** (k - 1));
+      const living = costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
+      const minerva = Math.round((costs.total - living) * (1 + r) ** (k - 1)) + living;
       const items = costs.counted.filter((i) => i.years.includes(k));
       const low = items.reduce((t, i) => t + i.low, 0);
       const high = items.reduce((t, i) => t + i.high, 0);
@@ -362,6 +365,11 @@ const Guides = (() => {
     row.append(num('Aid you expect each year ($)', 'aid', 200000, 100), num('Yearly increase you assume (%)', 'increase', 20, 0.5),
       num('Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
     form.append(row);
+    if (K.increase) {
+      const inc = el('p', 'caption');
+      inc.append(`Minerva's older cost page says: "${K.increase.text}." `, link('Source', K.increase.source.url));
+      form.append(inc);
+    }
     root.append(form);
 
     const out = el('div', 'card');
@@ -385,7 +393,8 @@ const Guides = (() => {
       const wrap = el('div', 'reflect-table-wrap');
       wrap.append(table);
       const r = Number(c.increase) || 0;
-      out.append(wrap, el('p', 'caption', `Each year: ${money(K.total)} × (1 + ${r}%)^(year − 1) + listed extras + yours − aid. Minerva publishes only ${K.academicYear}; ${r ? `the ${r}% increase is your assumption` : 'later years assume no increase unless you enter one'}.`));
+      const living = K.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
+      out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
     }
     draw();
 

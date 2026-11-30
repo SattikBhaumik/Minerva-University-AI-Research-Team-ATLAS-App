@@ -59,7 +59,7 @@ test('negative control: a dangling next is rejected', () => {
 });
 
 test('every course code shown exists in the catalog', () => {
-  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v410.json'), 'utf-8'));
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v411.json'), 'utf-8'));
   const known = new Set(catalog.courses.map((c) => c.code));
   const shown = JSON.stringify(data.nodes).match(/\b[A-Z]{1,3}\d{2,5}[A-Z]?\b/g) || [];
   // "M27", "M28" are Minerva class-year tags in story titles, not courses.

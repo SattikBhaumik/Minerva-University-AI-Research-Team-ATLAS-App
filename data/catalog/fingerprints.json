@@ -1,5 +1,5 @@
 {
-  "readOn": "2026-11-22",
+  "readOn": "2026-11-30",
   "pages": [
     {
       "label": "Academic calendar",
@@ -44,6 +44,13 @@
       "kind": "html",
       "sha256": "9086a53a03d36ad0a71959c26f957f54bb581ab990fd31818d38ee8e31be8468",
       "notes": "data/catalog/scholarships.json (names, deadlines, eligibility)"
+    },
+    {
+      "label": "Tuition & Fees (older page, Class of 2030 costs)",
+      "url": "https://www.minerva.edu/undergraduate/tuition-fees-old/",
+      "kind": "html",
+      "sha256": "f4b5f5eb8afbf9b6450cd887479195d59f92b53df1ce16c7e3d6467a65128700",
+      "notes": "data/catalog/costs.json increase statement (approximately 5-6% a year)"
     }
   ]
 }

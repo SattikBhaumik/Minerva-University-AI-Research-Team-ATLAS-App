@@ -1,5 +1,7 @@
 # Independent (non-Minerva) sources on Minerva University undergraduate outcomes
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/Minerva graduate outcome numbers.md`.
+
 Method note for the report writer: this session's network proxy blocked direct fetches of collegescorecard.ed.gov, nces.ed.gov (College Navigator / IPEDS), datausa.io, univstats.com and cdn.prod.website-files.com (which hosts the WSCUC action letter PDF). **Every figure below is "snippet only"**: it comes from web-search result text, which a model summarized, not from a page I read in full. Numbers are copied as they appeared in the snippets. Confirm them on the source page before quoting them as final. Minerva's IPEDS/Scorecard UnitID appears in aggregator URLs as **484844** (e.g. collegeraptor.com/.../Minerva-University-CA--484844, datausa.io/profile/university/484844). Searches were run 2026-11-21.
 
 ## 1. What do College Scorecard and IPEDS report for Minerva (graduation rate, retention, median earnings), and for which cohorts?

@@ -1,5 +1,7 @@
 # Minervan needs and pain points a web tool could address
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/New ATLAS features for students.md`. ATLAS now uses the 2026-27 handbook; this note cites the 2025-26 handbook v.3.
+
 Method note: Minerva pages and the 2025-26 Undergraduate Student Handbook were fetched with curl (WebFetch could not resolve minerva.edu, github.io or substack hosts in this session). Handbook: [Undergraduate Student Handbook 2025-2026 v.3](https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/69f4c03133fa120f0421673d_Undergraduate%20Student%20Handbook%202025-2026%20v.3%20-%20Google%20Docs.pdf) (linked from [minerva.edu/resources](https://www.minerva.edu/resources) and [4continents4years](https://www.minerva.edu/4continents4years)). Section numbers below are the handbook's. Reddit, Discord and most student-written sources were NOT retrievable; search engines returned only McGill's unrelated "Minerva" registration system and spam. Student-voice evidence is therefore thin and mostly 2017 official blog posts. "Pain points" below are marked either "documented rule that creates a planning burden" (inference from the handbook) or "student-stated" (quoted).
 
 ## How do major declaration, concentrations, the lottery, prerequisites, tutorials, capstone, EL199/internships, and the 20-credit breadth rule actually work, and what is confusing?

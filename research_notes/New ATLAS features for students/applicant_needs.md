@@ -1,5 +1,7 @@
 # Applicant needs: exploring majors and deciding whether to apply to Minerva University (and small, unconventional, international universities)
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/New ATLAS features for students.md`. The 2027/28 cost figures quoted here are still the ones on Minerva's financial aid page (read 30 November 2026).
+
 Research date: 2026-11-22. Method note for the report writer: minerva.edu pages were fetched in full with curl on this date and quoted from the page text. Every non-Minerva host this session tried (niche.com, medium.com) is blocked from fetching, so all Reddit, Niche, CollegeVine, Appily, Cappex, College Confidential, Quora and research-organization findings below come from **search-engine snippets or search summaries only** and are marked "(snippet only)". No Reddit or Quora thread showed up in any search result, so no Reddit or Quora thread is quoted directly. Treat snippet-only items as directional. Sources from before 2022 are marked "(older)".
 
 ## 1. What questions do Minerva applicants and admitted students most often ask, grouped by theme?

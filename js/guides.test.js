@@ -104,8 +104,10 @@ test('four-year cost: published total, listed extras, own costs, aid', () => {
 
 test('four-year cost: an increase compounds from Year 2; aid never makes it negative', () => {
   const k = read('costs.json');
+  // Fees ($54,000) grow; living costs ($5,600, not paid to Minerva) do not.
   const ys = Guides.costYears(k, { aid: 0, increase: 5, travel: 0, other: 0 });
-  eq(ys.map((y) => y.minerva), [59600, 62580, 65709, 68994]);
+  eq(ys.map((y) => y.minerva), [59600, 56700 + 5600, 59535 + 5600, 62512 + 5600]);
+  assert(k.increase && /5-6%/.test(k.increase.text) && k.increase.source.url.startsWith('https://www.minerva.edu/'), "Minerva's increase statement, sourced");
   const free = Guides.costYears(k, { aid: 999999, increase: 0 });
   eq(free.every((y) => y.netLow === 0 && y.netHigh === 0), true);
 });

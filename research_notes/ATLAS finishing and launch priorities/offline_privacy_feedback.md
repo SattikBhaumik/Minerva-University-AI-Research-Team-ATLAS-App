@@ -1,5 +1,7 @@
 # Offline/PWA, data durability, and privacy-respecting feedback for ATLAS
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/ATLAS finishing and launch priorities.md`.
+
 Research date: 2026-11-23. Limitation: WebFetch was blocked (webkit.org, developer.mozilla.org, web.dev not in the session's allowed network domains), so every finding below comes from WebSearch result summaries, not from reading the primary pages. Primary-source URLs are given so a reviewer can verify. Where a claim rests on a secondary source, it is marked.
 
 ## A1. Service worker strategy, GitHub Pages subpaths, installability

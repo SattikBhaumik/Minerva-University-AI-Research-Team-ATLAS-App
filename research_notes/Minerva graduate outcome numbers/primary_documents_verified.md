@@ -1,5 +1,7 @@
 # Primary documents behind Minerva's undergraduate outcome and completion numbers (verified reads)
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/Minerva graduate outcome numbers.md`.
+
 Research date: 2026-11-21. Undergraduate only. This file verifies figures that `minerva_reports_pdfs.md` and `independent_sources.md` could only see as search snippets.
 
 **Status labels.** "VERIFIED" means I downloaded the original file and read the text (pdftotext) or the rendered page image myself in this session. "STILL SNIPPET ONLY" means I could not open the source. Page numbers are PDF page numbers; in the WSCUC team report they match the printed page numbers.

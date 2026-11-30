@@ -1,5 +1,7 @@
 # Minerva University graduate-outcome numbers on its official social media accounts
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/Minerva graduate outcome numbers.md`.
+
 Method note (applies to every section): 16 tool calls were made (14 web searches, 2 direct fetches). Direct fetching of social platforms failed in this environment: `www.linkedin.com` and `medium.com` both returned "getaddrinfo ENOTFOUND" (the hosts are outside the session's allowed network domains). Instagram, X, Facebook, YouTube and TikTok were not fetched for the same reason. Searches limited to those platforms (`site:linkedin.com`, `site:instagram.com`, handle searches for X, platform-name searches for Facebook, YouTube, TikTok and Threads) returned almost no social-platform pages. The search engine returned minerva.edu pages instead. Everything below about social posts is therefore "snippet only" unless marked otherwise. No social post text was read in full.
 
 ## Which outcome numbers has Minerva posted on social media in 2024-2026, and do they match its website?

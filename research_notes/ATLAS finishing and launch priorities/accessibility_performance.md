@@ -1,5 +1,7 @@
 # Accessibility (WCAG 2.2) and performance finishing priorities for ATLAS
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/ATLAS finishing and launch priorities.md`.
+
 Research note: the session's network blocked direct fetches of w3.org, webaim.org, deque.com, web.dev and docs.github.com (DNS failure; those hosts would need to be allowed). All findings below come from WebSearch result summaries, which are secondary. Primary-source URLs are given as the page the search surfaced; confirm exact wording against them before quoting. Searched 2026-11-23.
 
 ## Which WCAG 2.2 criteria commonly fail in view-swapping SPAs, and how to manage focus/announcements on view change

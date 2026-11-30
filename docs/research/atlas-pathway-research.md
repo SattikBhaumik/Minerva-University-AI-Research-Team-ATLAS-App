@@ -1,6 +1,42 @@
 # ATLAS pathway research
 
-Status: research round 3, 2026-11-21. Nothing here is final product copy.
+Status: research round 4, 2026-12-01. Nothing here is final product copy.
+
+## Round 4 (2026-12-01): catalog revision 2026.v411
+
+Source: Minerva University Course Catalog, Revision 2026.v411 (published
+2026-11-27), found by the weekly freshness check: the latest-catalog link
+https://minerva.edu/academics/course-catalog-pdf/ now redirects to
+`course-catalog-rev-411.pdf`. ATLAS now parses and links this revision;
+`data/catalog/catalog-2026.v411.json` replaces the v410 file (kept in git
+history). Round 3 below describes v410 and stays as written.
+
+- **Unchanged.** The same 5 majors, 28 concentrations, 17 minors and 203
+  courses. Every course's title, description, prerequisites,
+  corequisites, type and credits is identical; every course sits one page
+  later, because the majors section grew by a page. All 65 course links
+  on the site were checked against the new PDF. The major rules (AH 3 of
+  4 core courses, NS110U or NS110L, 20 credits from other colleges, 8
+  tutorial credits) are word for word the same.
+- **Majors list more courses.** AH, CS, NS and SS now list more courses
+  under "Course Requirements", and each description says why: they are
+  listed "to enable prioritization" in the course lottery; CS130, NS125
+  and IL120 courses are "not required". In ATLAS, Year 4 now names more
+  Senior Tutorials: AH adds IL18110 and IL18115; CS adds IL18111 to
+  IL18114; NS adds IL18111 and IL18112; SS adds IL18110, IL18111, IL18112
+  and IL18115. IL18111 and IL18112 share the title Computational
+  Cognitive Neuroscience, so tutorials are shown with their codes.
+- **Matter and Energy lists CS111 and CS113.** They are Computational
+  Sciences core courses, listed beside NS142, NS152 and NS162; the
+  description notes that some of its courses have Computational Sciences
+  prerequisites. ATLAS counts only Concentration-type courses toward "3
+  concentration courses" and shows CS111 and CS113 as prerequisites
+  (`js/catalog.test.js` fails on the old counting rule).
+- **Parser.** `tools/parse_catalog.py` now finds each section from the
+  catalog's own headings and the revision from its footer, so the next
+  revision needs no edits there; v410 still parses to the identical JSON.
+- **Minerva's PDF glitch.** Its cover reads "Published on Invalid date";
+  the date comes from the footer line "Revision 2026.v411 - 2026-11-27".
 
 ## Round 3 (2026-11-21): the official course catalog
 
