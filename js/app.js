@@ -555,9 +555,10 @@
       showView(btn.dataset.view, false, true, btn.querySelector('span'));
       setMenu(false);
     }));
-    // Start here: the explorer's first question, for anyone. It keeps a
-    // pathway in progress (Start over is the reset), and moves focus to the
-    // question so keyboard and screen-reader users land on it.
+    // An empty state's "Start a pathway" goes to the explorer's first
+    // question. It keeps a pathway in progress (Start over is the reset),
+    // and moves focus to the question so keyboard and screen-reader users
+    // land on it.
     const startHere = () => {
       const go = () => {
         const first = document.querySelector('#pathways-root .pw-layer');
@@ -570,7 +571,6 @@
       requestAnimationFrame(() => requestAnimationFrame(go));
       setMenu(false);
     };
-    $('start-here')?.addEventListener('click', startHere);
     window.addEventListener('atlas:start', startHere);
     roleBtns.forEach((btn) => btn.addEventListener('click', () => {
       if (currentView !== 'home') showView('home');
