@@ -1,5 +1,7 @@
 # ATLAS findability and trust: choice overload, onboarding, provenance, comparable tools
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/ATLAS finishing and launch priorities.md`.
+
 Research date 2026-11-23. Several hosts (nngroup.com, credibility.stanford.edu, berkeleytime.com, hydrant.mit.edu) were blocked from direct fetch in this session, so most findings come from search-result summaries, not full-page reads. Evidence strength is flagged per item. Not legal advice.
 
 ## 1. Choice overload, progressive disclosure, role filtering

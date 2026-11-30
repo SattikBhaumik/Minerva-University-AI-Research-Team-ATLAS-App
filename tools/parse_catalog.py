@@ -1,21 +1,32 @@
 #!/usr/bin/env python3
 """Parse Minerva's course catalog PDF (as text) into data/catalog/catalog-*.json.
 
-    pdftotext -layout course-catalog-rev-410.pdf catalog.txt
-    python3 tools/parse_catalog.py catalog.txt data/catalog/catalog-2026.v410.json
+    pdftotext -layout course-catalog-rev-411.pdf catalog.txt
+    python3 tools/parse_catalog.py catalog.txt data/catalog/catalog-2026.v411.json
 
 The latest catalog PDF: https://minerva.edu/academics/course-catalog-pdf/
-Page ranges (majors 9-13, concentrations 15-22, minors 24-30, courses 31-82)
-fit Revision 2026.v410; check them against a new revision's contents pages.
+Section pages are found from the catalog's own headings (a page that opens
+with "Majors", "Concentrations", "Minors" or "Course Offerings"), and the
+revision and date from its footer, so a new revision needs no edits here.
+Checked: Revision 2026.v410 still parses to the same JSON as with the old fixed ranges.
 """
 import re, sys, json
 src, out = sys.argv[1], sys.argv[2]
-pages = {}; pg = 0
+pages = {}; pg = 0; last = 0; revision = None
 for line in open(src, encoding='utf-8'):
-    m = re.search(r'Page (\d+) of 82', line)
-    if m: pg = int(m.group(1)); continue
-    if line.startswith('Revision 2026') or not line.strip(): continue
+    m = re.search(r'Page (\d+) of (\d+)', line)
+    if m: pg, last = int(m.group(1)), int(m.group(2)); continue
+    r = re.match(r'\s*Revision (\d{4}\.v\d+) - (\d{4}-\d{2}-\d{2})', line)
+    if r: revision = revision or (r.group(1), r.group(2)); continue
+    if not line.strip(): continue
     pages.setdefault(pg, []).append(line.rstrip('\n'))
+if not revision: sys.exit('no "Revision YYYY.vNNN - date" footer found')
+
+def heading_page(title):
+    found = [p for p in sorted(pages) if p > 1 and pages[p] and pages[p][0].strip() == title]
+    if not found: sys.exit(f'no page opens with "{title}"')
+    return found[0]
+MAJ, CON, MIN, CRS = (heading_page(t) for t in ('Majors', 'Concentrations', 'Minors', 'Course Offerings'))
 def lines(a, b):
     return [l.strip() for p in range(a, b + 1) for l in pages.get(p, [])]
 def paged_lines(a, b):
@@ -45,12 +56,13 @@ def parse_programs(ls, suffix):
         if mode == 'desc': cur['description'] += (' ' if cur['description'] else '') + l
     return progs
 
-majors = parse_programs(lines(9, 13), 'Major')
-concs = parse_programs(lines(15, 22), 'Concentration')
-minors = parse_programs(lines(24, 30), 'Minor')
+majors = parse_programs(lines(MAJ + 1, CON - 1), 'Major')
+concs = parse_programs(lines(CON + 1, MIN - 1), 'Concentration')
+minors = parse_programs(lines(MIN + 1, CRS - 1), 'Minor')
+print(f'Revision {revision[0]} ({revision[1]}): majors {MAJ + 1}-{CON - 1}, concentrations {CON + 1}-{MIN - 1}, minors {MIN + 1}-{CRS - 1}, courses {CRS}-{last}')
 
 courses, cur, mode = [], None, None
-for page, l in paged_lines(31, 82):
+for page, l in paged_lines(CRS, last):
     m = re.fullmatch(rf'({CODE}) / (.+)', l)
     if m:
         cur = {'code': m.group(1), 'title': m.group(2), 'page': page, 'description': '', 'note': '', 'prerequisites': '', 'corequisites': '', 'type': '', 'credits': None}
@@ -64,7 +76,7 @@ for page, l in paged_lines(31, 82):
             k = 'description' if mode == 'desc' else mode
             joined = re.search(r'[a-z]-$', cur[k]) and not re.match(r'(and|or|to)\b', l)
             cur[k] = (cur[k] + ('' if joined else ' ') + l).strip()
-json.dump({'source': 'Minerva University Course Catalog, Revision 2026.v410 (2026-11-16)', 'majors': majors, 'concentrations': concs, 'minors': minors, 'courses': courses}, open(out, 'w'), indent=1, ensure_ascii=False)
+json.dump({'source': f'Minerva University Course Catalog, Revision {revision[0]} ({revision[1]})', 'majors': majors, 'concentrations': concs, 'minors': minors, 'courses': courses}, open(out, 'w'), indent=1, ensure_ascii=False)
 print('majors', len(majors), [x['name'] for x in majors])
 print('concentrations', len(concs), 'minors', len(minors), 'courses', len(courses))
 bad = [c['name'] for c in concs if len(c['courses']) != 3]

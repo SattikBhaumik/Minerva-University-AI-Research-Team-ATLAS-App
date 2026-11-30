@@ -1,5 +1,7 @@
 # Minerva-authored reports, brochures and PDFs that state undergraduate graduate-outcome numbers
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/Minerva graduate outcome numbers.md`.
+
 Research date: 2026-11-21. Scope: Minerva-authored documents only (PDFs, brochures, accreditation filings), undergraduate only.
 
 **Access note (read first).** In this session only `minerva.edu` hosts could be downloaded. Minerva hosts nearly all of its PDFs on its Webflow CDN (`cdn.prod.website-files.com`, `assets.website-files.com`, `assets-global.website-files.com`). Those hosts, and `aisa.or.ke`, `amacad.org`, `direct.mit.edu`, `wscuc.org` and `defundminerva.org`, were refused by the network proxy (curl: "CONNECT tunnel failed, response 403"; WebFetch: "getaddrinfo ENOTFOUND"). So only one PDF below was read in full ("Deciding to Enroll"). Every other PDF figure is **snippet only**: it comes from search-engine extracts, which can be garbled. To verify them, allow `cdn.prod.website-files.com` and `aisa.or.ke` and re-read the PDFs. The live minerva.edu HTML pages, which were downloaded and parsed, are cited only to compare their numbers with the PDFs.

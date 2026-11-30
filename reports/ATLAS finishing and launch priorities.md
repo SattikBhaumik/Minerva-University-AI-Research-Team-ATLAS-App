@@ -2,6 +2,27 @@
 
 ATLAS is feature-complete enough. The best remaining work is not new tools but five low-risk hardening jobs and a handful of owner decisions. First, make the app announce view changes and survive keyboard, screen reader and 400% zoom use (WCAG 2.2). Second, protect saved plans and journals, because Safari can delete script-written storage after 7 days of Safari use without a visit to the site, so a Home Screen nudge, a "last backed up" reminder and a versioned service worker matter more than any new storage engine. Third, state who is behind ATLAS, that it is unofficial, where every fact came from and when it was checked, with a visible way to report errors, because credibility research rewards verifiable cues more than fine print. Fourth, make the 13 tools findable through one "Start here" path and three labeled groups instead of a tour. Fifth, get feedback only through channels people choose to use, since even privacy-friendly analytics still process visitor requests and sit badly with "never collect applicant data". Translation, any analytics, and contacting Minerva are owner decisions. Everything else in the final table can simply be built. Most evidence here comes from search summaries because many primary sites were blocked during research, so effort ratings are my estimates and several claims need a primary-source check before they are quoted in the product.
 
+## Status, 1 December 2026
+
+This report is kept as written; this section records what happened to each recommendation in the final table.
+
+1. Focus, title and back/forward on view changes: built.
+2. Accessibility testing: partly. Scripted Chromium sweeps of every view (light, dark, 375 px) check errors, overflow, unlabeled controls and small targets; no axe run and no NVDA or VoiceOver pass yet.
+3. Backup hardening: built. The sidebar shows "Backed up {date}" or "Changes since your last backup", saving asks for persistent storage, and every storage access is in try/catch (`js/storage-guard.test.js`). Backups already had a schema version (3) and import validation.
+4. Safari note: built into the backup reminder; not yet checked on a real iPhone.
+5. Text twin of the prerequisite map: built as an "In words" card from the same data. The map's courses are real buttons; its lines stay hidden from screen readers.
+6. Target size and reduced motion: partly (larger tracker checkboxes; reduced motion turns every animation off). No full target-size audit.
+7. Trust block: built as a footer on every screen: unofficial, "Made by Sattik Bhaumik with the Minerva University AI Research Team" (the owner's choice), facts link to Minerva, nothing typed leaves the browser, and Report an error. Errors go to a prefilled public GitHub issue (the owner's choice), not a mailto. No public changelog, and no "no copy is AI-written" statement.
+8. Privacy note: partly ("nothing you type leaves this browser"); GitHub Pages' IP logging is not mentioned yet.
+9. Findability: partly. The tools sit under three labeled groups (Explore, Plan, Decide); there is no "Start here" entry yet.
+10. Service worker: built (`sw.js`), with network-first pages so a new deploy shows on the next visit instead of an update notice. The explorer's data is preloaded and three data files load only when their view opens. No Lighthouse CI.
+11. Internationalization: not built.
+12. SEO basics: partly (a title per view and a page description); no sitemap, robots or canonical.
+13. Feedback loop: partly (the GitHub issue template warns people not to post personal details); no usability rounds yet.
+14. Maintainer handoff: not written.
+
+**Owner decisions:** the maker's name and the error-report channel were decided on 30 November 2026. Analytics (none so far), translations, contacting Minerva, name and visual identity, a first-visit acknowledgment and where to announce are still open.
+
 ## Accessibility: view changes, targets and the prerequisite map are the likely failures
 
 WCAG 2.2 became a W3C Recommendation on 5 October 2023 and added nine criteria ([W3C What's New in WCAG 2.2](https://w3.org/WAI/standards-guidelines/wcag/new-in-22/)). Four matter for a view-swapping app. **2.4.11 Focus Not Obscured (Level AA)** fails when a sticky header or sidebar fully covers the focused element. **2.5.8 Target Size (Minimum, AA)** wants pointer targets of at least 24 by 24 CSS pixels or enough spacing, which threatens dense sidebar links, table-row buttons and small icon buttons. **2.5.7 Dragging Movements (AA)** needs a single-pointer alternative to dragging, and W3C's own example accepts clicking the track or a text input for a range slider ([W3C Understanding 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)). That bears directly on guess-then-reveal sliders. **3.3.7 Redundant Entry (A)** is mostly met if saved textareas keep their content across view swaps. Note that several blogs mislabel 2.4.11 as "Focus Appearance"; that is 2.4.13 at AAA.

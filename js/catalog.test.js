@@ -6,7 +6,7 @@ const path = require('node:path');
 const Catalog = require('./catalog.js');
 global.Catalog = Catalog;
 
-const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v410.json'), 'utf-8'));
+const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v411.json'), 'utf-8'));
 const pathways = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'pathways.json'), 'utf-8'));
 const C = Catalog.create(raw);
 
@@ -88,6 +88,24 @@ test('calendar data: real dates, valid rules, Minerva sources; rules map to the 
   const d = T.ruleDates({ title: 'Declare', month: 1, day: 31, years: [1, 2], category: 'deadline' }, 2026);
   assert(d[0].start === '2027-01-31' && d[1].start === '2028-01-31', JSON.stringify(d));
   assert(T.ruleDates({ title: 'x', month: 9, day: 30, years: [4], category: 'deadline' }, 2026)[0].start === '2029-09-30', 'Sept of Year 4');
+});
+
+test('2026.v411: listed prerequisites are not concentration courses', () => {
+  // v411 lists CS111 and CS113 with Matter and Energy; they are CS core.
+  const me = raw.concentrations.find((c) => c.name === 'Matter and Energy');
+  assert(me.courses.some((x) => x.code === 'CS111'), 'control: the catalog does list CS111 with it');
+  assert(!C.concentrationCourses('NS').includes('CS111') && !C.concentrationCourses('NS').includes('CS113'), 'CS111/CS113 counted as NS concentration courses');
+  const p = C.majorProgress('NS', has('CS111', 'CS113', 'NS142')).find((r) => r.label === '3 concentration courses');
+  assert(p.done === 1, `only NS142 counts, got ${p.done}`);
+  const me3 = pathways.nodes['y3-NS-1'].options.find((o) => o.id === 'matter-and-energy');
+  assert(JSON.stringify(me3.courses) === JSON.stringify(['NS142', 'NS152', 'NS162']), JSON.stringify(me3.courses));
+});
+
+test('ATLAS links the same catalog revision it parsed', () => {
+  const links = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'links.json'), 'utf-8'));
+  const rev = raw.source.match(/Revision \d{4}\.v(\d+)/)[1];
+  assert(links.catalogPdf.endsWith(`course-catalog-rev-${rev}.pdf`), `${links.catalogPdf} vs revision ${rev}`);
+  assert(Object.values(pathways.courseInfo).every((c) => c.url.startsWith(`${links.catalogPdf}#page=`)), 'a course links another PDF');
 });
 
 let failed = 0;

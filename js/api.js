@@ -66,7 +66,7 @@ const API = (() => {
   // Static pathway data shipped with the site; no applicant data goes out.
   // The parsed course catalog, for the prerequisite map and planners.
   async function getCatalog() {
-    return get('data/catalog/catalog-2026.v410.json', { v: ASSET_VERSION });
+    return get('data/catalog/catalog-2026.v411.json', { v: ASSET_VERSION });
   }
 
   // Minerva dates and handbook deadlines (data/catalog/calendar.json).

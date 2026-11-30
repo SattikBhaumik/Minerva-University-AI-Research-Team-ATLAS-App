@@ -9,7 +9,7 @@ Exit codes:
   1  changes found (the markdown report lists them)
   2  the checker could not run (every URL unreachable: network/infra, not a finding)
 Checks: every URL in data/catalog/links.json answers 200; catalogLatest still
-redirects to the rev-410 PDF (a new revision means ATLAS must be re-parsed);
+redirects to the rev-411 PDF (a new revision means ATLAS must be re-parsed);
 each college's headline percent, headline text and sample line in outcomes.json
 are still on the majors page; brochure and research.json source URLs answer 200.
 
@@ -48,7 +48,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "catalog"
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
-EXPECTED_REVISION = "course-catalog-rev-410.pdf"
+EXPECTED_REVISION = "course-catalog-rev-411.pdf"
 TIMEOUT = 30
 
 

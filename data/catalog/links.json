@@ -1,7 +1,7 @@
 {
- "verifiedOn": "2026-11-22",
+ "verifiedOn": "2026-11-30",
  "note": "Every URL here was opened and returned 200 on verifiedOn; ?tab= was confirmed to open the right college tab in a browser. catalogPdf is the exact revision ATLAS was built from, so #page=N links stay correct when Minerva publishes a newer catalog.",
- "catalogPdf": "https://course-resources.minerva.edu/uploaded_files/mu/00418360-8266/course-catalog-rev-410.pdf",
+ "catalogPdf": "https://course-resources.minerva.edu/uploaded_files/mu/00418873-7468/course-catalog-rev-411.pdf",
  "catalogLatest": "https://minerva.edu/academics/course-catalog-pdf/",
  "majorsPage": "https://www.minerva.edu/undergraduate/majors-concentrations/",
  "collegeTabs": {

@@ -1,5 +1,7 @@
 # Pathway, degree-planning and career-exploration tools, and the evidence on what helps students choose
 
+> **Status, 1 December 2026:** research notes kept as written. What ATLAS built from them, and which facts have changed, is in the Status section of `reports/New ATLAS features for students.md`.
+
 Scope note: research done 2026-11-22 with web search. Most findings below come from search-result summaries of the cited pages, not full-text reads; treat exact figures as "verify against the original" unless marked otherwise. Evidence-strength labels used throughout: **Strong** (randomized trial or large quasi-experiment, peer-reviewed), **Moderate** (quasi-experimental, matched comparison, or several consistent studies), **Weak** (single-site, self-reported, developer- or vendor-reported, press coverage), **Descriptive** (documents what a tool does; says nothing about impact).
 
 ## 1. Which planning and exploration tools are well regarded, and what features distinguish them?

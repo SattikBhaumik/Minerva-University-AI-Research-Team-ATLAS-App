@@ -2,6 +2,32 @@
 
 ATLAS should add features that make users produce something (a guess, a reason, a budget, a dated plan) and then check it against Minerva's own published rules and numbers. For applicants, the top three are an all-in four-year cost and aid-deadline calculator, "guess first, then reveal" outcome cards, and a reflection layer on saved plans (a "why this?" note per course, three deliberately different plans, and criteria the user ranks and rates). For Minervans, the top three are a handbook-driven four-year deadline calendar with .ics export, a credit and breadth calculator wired into the existing course tracker, and a tutorial, capstone and EL199 planner. The reflection layer and an "advisor-ready" plan export serve both groups. All of this runs from public Minerva pages (the Undergraduate Student Handbook, the academic calendar, the financial aid page, the four-stop Global Immersion page) plus browser-only storage, so none of it needs accounts, analytics or generated text. The evidence behind the ranking is uneven. Applicant needs come from Minerva's own FAQ and blog plus review-site snippets. Minervan needs are mostly inferred from handbook rules, because no 2023-2026 student accounts could be retrieved. The effort ratings are my estimates, not measurements. Two cautions shape everything: effective interventions make students engage their own reasons rather than receive information, and every number ATLAS adds has a source conflict or a yearly expiry that needs a named human owner.
 
+## Status, 1 December 2026
+
+This report is kept as written; this section records what happened next.
+
+**Applicant features (table below):**
+
+1. Cost calculator: built as "Four-year cost". It uses Minerva's 2027/28 cost of attendance, the extras Minerva lists with a figure, and the visitor's own aid, travel and yearly increase, with Minerva's older-page statement ("approximately 5-6%" a year) quoted beside the input. Minerva's aid deadline warning comes first. Not built: the aid-rules checklist and a paired admission and aid timeline.
+2. Guess-then-reveal outcome cards: built.
+3. Reflection layer: built as "Reflect on plans" (a "why this?" note per course, the visitor's own weighted criteria, a sheet to print for an advisor).
+4. Sourced fact cards: partly, as "Minerva's answers": all 105 FAQ answers word for word, searchable.
+5. Rotation timeline: built as "Cities", with a private journal per city.
+6. Interview kit: built beside each college's stories. Its starter questions are a draft in `data/catalog/editorial.json` and stay off the site until the owner approves them.
+7. Comparison grid: built blank as "Compare schools". The Minerva column is not pre-filled, so ATLAS fills in nothing.
+8. Scholarship list: built (28 programs, in Deadlines; their deadlines have no year, so they are not in the .ics). Not built: the glossary and the documents checklist.
+
+**Minervan features (second table):**
+
+1. Deadline timeline with .ics: built.
+2. Credit and breadth calculator: built into the course tracker.
+3. Tutorial, capstone and EL199 planner: partly (Years 3-4 planner, EL199 hours, tutorials per major).
+4. Private city log: built (the Cities journal). Not built: the housing checklist.
+5. EL199 reflection log: not built as such; per-course notes live in Reflect on plans.
+6. Weekly workload planner: built.
+
+**Facts that changed since this report:** ATLAS now uses course catalog 2026.v411 (published 27 November 2026) and the 2026-27 handbook, where this report cites the 2025-26 handbook v.3. Minerva's scholarships page lists 28 programs, not about 29. The FAQ page has 105 questions.
+
 ## What applicants and new Minervans actually struggle with
 
 Applicants mostly cannot assemble facts that already exist. Minerva's roughly 100-question FAQ shows the pattern: many answers start with "No" (no meal plan, no sports program, no AP credit, no language courses, no individualized majors, no full-ride aid), and the cost and aid rules are especially unforgiving ([Minerva FAQs](https://www.minerva.edu/faqs/)). Aid is need-aware, loan-first, outside US federal Title IV, requires the CSS Profile (school code 6033, no fee waivers), and cannot be requested after decisions are released, with aid deadlines one week after each admissions deadline ([Tuition & Financial Aid](https://www.minerva.edu/undergraduate/tuition-fees/)). The estimated 2027/28 cost is **$59,600** before year-one extras (visa about $740, a laptop, insurance of $700-800 per semester) and recurring ones (3+ flights and roughly two sets of visas per year) ([Tuition & Financial Aid](https://www.minerva.edu/undergraduate/tuition-fees/)). The wider research agrees that price opacity is the main information gap. In a 2024 industry survey, 69% of first-generation students ruled schools out on sticker price, against 64% of continuing-generation students, and the authors attribute part of the gap to unfamiliarity with net price (snippet-level source) ([RNL](https://www.ruffalonl.com/blog/enrollment/beyond-sticker-shock-helping-families-see-the-true-cost-of-college/)). Minerva is 85% international ([Majors & Concentrations](https://www.minerva.edu/undergraduate/majors-concentrations/)), so the cost-of-living and visa worries surfaced in QS's international student survey apply directly ([QS](https://www.qs.com/insights/what-will-make-international-students-choose-the-us)). Misinformation compounds the problem: third-party pages still cite a 19-student class cap (Minerva says 23 or fewer), one site claims a different accreditor than WSCUC, and another says transfers must enter as first-years while Minerva's FAQ allows up to 32 transfer credits ([Minerva FAQs](https://www.minerva.edu/faqs/); [WSCUC](https://wscuc.org/institutions/minerva-university)). Major choice is the second need. Field of study is the most common regret among US adults who pursued postsecondary education (36%) ([Gallup](https://news.gallup.com/opinion/gallup/211070/regret-college-choices.aspx)), and the question "Can I create my own major?" is on Minerva's FAQ, which answers that individualized majors are not possible ([Minerva FAQs](https://www.minerva.edu/faqs/)).
