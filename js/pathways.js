@@ -146,21 +146,37 @@ const Pathways = (() => {
     const stack = el('div', 'pw-stack');
     root.append(notice, stack);
 
-    function cutBelow(index) {
-      layers.slice(index + 1).forEach((l) => l.section.remove());
+    // Changing an earlier answer: the old path below fades out first, then
+    // the new one manifests, so the eye sees one path replace the other.
+    const LEAVE_MS = 180;
+    let pending = null;     // { gone: [sections], timer } while old layers fade
+    function settlePending() {
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pending.gone.forEach((s) => s.remove());
+      pending = null;
+    }
+
+    function cutBelow(index, fade) {
+      settlePending();
+      const gone = layers.slice(index + 1).map((l) => l.section);
       layers = layers.slice(0, index + 1);
       path = path.slice(0, index);
+      if (!fade || reduceMotion) { gone.forEach((s) => s.remove()); return []; }
+      gone.forEach((s) => { s.classList.remove('pw-enter'); s.classList.add('pw-leave'); s.inert = true; });
+      return gone;
     }
 
     function choose(index, value, animate) {
-      cutBelow(index);
+      const fading = cutBelow(index, animate);
       path.push(value);
       writePath(path);
       const node = nodes[layers[index].nodeId];
       const nextId = node.kind === 'choice'
         ? node.options.find((o) => o.id === value).next
         : node.next;
-      addLayer(nextId, animate);
+      if (!fading.length) { addLayer(nextId, animate); return; }
+      pending = { gone: fading, timer: setTimeout(() => { settlePending(); addLayer(nextId, true); }, LEAVE_MS) };
     }
 
     function addLayer(nodeId, animate) {
@@ -193,7 +209,19 @@ const Pathways = (() => {
 
       if (animate) {
         section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        if (node.kind === 'end') traceComplete();
       }
+    }
+
+    // The finished plan: a pulse runs down the line, layer by layer, and
+    // the end card's picks settle in one by one.
+    function traceComplete() {
+      if (reduceMotion) return;
+      layers.forEach((l, i) => l.section.style.setProperty('--i', String(i)));
+      stack.classList.remove('pw-complete');
+      void stack.offsetWidth;
+      stack.classList.add('pw-complete');
+      setTimeout(() => stack.classList.remove('pw-complete'), 600 + layers.length * 90);
     }
 
     // Commit to a guess, then see Minerva's figure and how far off it was.
@@ -256,11 +284,25 @@ const Pathways = (() => {
       });
 
       function select(opt, button, animate) {
+        // The old underline retracts toward the new pick; the new one grows
+        // from the side the old one was on.
+        const prev = buttons.find((b) => b.classList.contains('is-selected'));
+        if (animate && prev && prev !== button) {
+          const right = buttons.indexOf(button) > buttons.indexOf(prev);
+          prev.style.setProperty('--grow-from', right ? 'right' : 'left');
+          button.style.setProperty('--grow-from', right ? 'left' : 'right');
+        } else button.style.removeProperty('--grow-from');
         buttons.forEach((b) => {
           const on = b === button;
           b.setAttribute('aria-selected', String(on));
           b.classList.toggle('is-selected', on);
         });
+        if (animate && prev !== button) {
+          if (typeof Haptics !== 'undefined') Haptics.selection();
+          if (!reduceMotion && button.animate) {
+            button.animate([{ scale: '0.96' }, { scale: '1.02', offset: 0.55 }, { scale: '1' }], { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+          }
+        }
         panel.setAttribute('aria-labelledby', button.id);
         fillPanel(panel, opt);
         layers[index].about.show(opt.courses, animate);
@@ -430,6 +472,7 @@ const Pathways = (() => {
       save.addEventListener('click', () => {
         const detail = { path: path.slice(), name: planName(), ok: false };
         window.dispatchEvent(new CustomEvent('pathways:save', { detail }));
+        if (typeof Haptics !== 'undefined') Haptics.play(detail.ok ? 'success' : 'warning');
         save.textContent = detail.ok ? 'Saved' : 'Could not save in this browser';
         save.disabled = detail.ok;
       });
@@ -459,6 +502,7 @@ const Pathways = (() => {
 
     // Start over from the first layer, replaying picks without animation.
     function startWith(values, animate) {
+      settlePending();
       stack.textContent = '';
       layers = [];
       path = [];

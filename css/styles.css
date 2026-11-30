@@ -303,12 +303,15 @@ button, input, select, textarea { font: inherit; }
   background: var(--color-background); color: var(--color-text);
   font-size: var(--type-body-strong-size); font-weight: var(--type-body-strong-weight);
   cursor: pointer; text-align: center;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, scale 0.12s;
 }
+/* Pressed: the tab gives a little under the finger or pointer. */
+.pw-tab:active { scale: 0.97; }
 .pw-tab::after {
   content: ''; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 5px;
   height: 3px; border-radius: 2px; background: var(--color-primary);
   transform: scaleX(0); transition: transform 0.4s var(--ease-settle);
+  transform-origin: var(--grow-from, center);
 }
 .pw-tab:hover:not(.is-selected) { background: var(--color-surface-alt); }
 .pw-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -579,3 +582,23 @@ button, input, select, textarea { font: inherit; }
 .week-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .view-heading:focus { outline: none; }
 .view-heading:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
+
+/* ---- Explorer effects: old path fades, finished path pulses ---- */
+.pw-leave { animation: pw-leave 0.18s ease-in both; pointer-events: none; }
+@keyframes pw-leave { to { opacity: 0; transform: translateY(-6px); filter: blur(2px); } }
+.pw-complete .pw-layer:not(:last-child) .pw-main::after,
+.pw-complete .pw-layer:not(:last-child) .pw-connector {
+  animation: pw-pulse 0.5s var(--ease-settle) calc(var(--i, 0) * 0.09s) both;
+}
+@keyframes pw-pulse { 40% { transform: scaleX(2.5); } to { transform: none; } }
+.pw-complete .pw-end .pw-card { animation: pw-ring 0.9s ease-out calc(var(--i, 0) * 0.09s) both; }
+@keyframes pw-ring {
+  from { outline: 2px solid var(--color-primary); outline-offset: 0; }
+  to { outline: 2px solid transparent; outline-offset: 10px; }
+}
+.pw-complete .pw-end .pw-summary li { animation: pw-rise 0.45s var(--ease-settle) both; }
+.pw-complete .pw-end .pw-summary li:nth-child(2) { animation-delay: 0.06s; }
+.pw-complete .pw-end .pw-summary li:nth-child(3) { animation-delay: 0.12s; }
+.pw-complete .pw-end .pw-summary li:nth-child(4) { animation-delay: 0.18s; }
+.pw-complete .pw-end .pw-summary li:nth-child(5) { animation-delay: 0.24s; }
+.pw-complete .pw-end .pw-summary li:nth-child(n+6) { animation-delay: 0.3s; }
