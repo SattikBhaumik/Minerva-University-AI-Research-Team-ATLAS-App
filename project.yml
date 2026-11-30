@@ -8,7 +8,7 @@
 # bundleIdPrefix + PRODUCT_BUNDLE_IDENTIFIER. No spaces in the name.
 name: AppName
 options:
-  bundleIdPrefix: io.github.sattikbhaumik
+  bundleIdPrefix: app.atlasplanner
   createIntermediateGroups: true
   # Floors are chosen by the hardware they reach, and tools/test_ios_floor.py +
   # test_tvos_floor.py hold them in CI. iOS 18 keeps the iPhone XS / XR that
@@ -56,7 +56,7 @@ targets:
         - AppNameTests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.sattikbhaumik.atlas
+        PRODUCT_BUNDLE_IDENTIFIER: app.atlasplanner.atlas
         PRODUCT_NAME: AppName
         # Xcode writes the Info.plist from INFOPLIST_KEY_* settings, so there
         # is no plist file to drift. CFBundleVersion and the short version are
@@ -101,6 +101,6 @@ targets:
           - "**/*.md"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.sattikbhaumik.atlas.CoreTests
+        PRODUCT_BUNDLE_IDENTIFIER: app.atlasplanner.atlas.CoreTests
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO

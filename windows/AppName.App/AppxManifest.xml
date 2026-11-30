@@ -24,7 +24,7 @@
   IgnorableNamespaces="uap uap3 rescap">
 
   <Identity
-    Name="io.github.sattikbhaumik.atlas"
+    Name="app.atlasplanner.atlas"
     Publisher="CN=AppNameDev"
     Version="1.0.0.0" />
 

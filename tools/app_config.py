@@ -21,13 +21,13 @@ import os
 from pathlib import Path
 
 # --- App identity -------------------------------------------------------------
-APPLE_BUNDLE_ID = "io.github.sattikbhaumik.atlas"           # iOS / iPadOS / tvOS / macOS
+APPLE_BUNDLE_ID = "app.atlasplanner.atlas"           # iOS / iPadOS / tvOS / macOS
 APPLE_APP_NAME = "AppName"                        # the .app / scheme name
 # The executable inside the .app — what `devicectl device info processes` prints
 # (an executable PATH, never the bundle id). Usually the same as the app name.
 APPLE_EXECUTABLE = "AppName"
-ANDROID_PACKAGE = "io.github.sattikbhaumik.atlas"
-ANDROID_PACKAGE_DEBUG = "io.github.sattikbhaumik.atlas.debug"
+ANDROID_PACKAGE = "app.atlasplanner.atlas"
+ANDROID_PACKAGE_DEBUG = "app.atlasplanner.atlas.debug"
 ANDROID_MAIN_ACTIVITY = "com.example.appname.MainActivity"
 WINDOWS_PROCESS = "AppName"                       # the .exe, minus the extension
 WEB_URL = "http://localhost:8080"

@@ -12,7 +12,7 @@ This report is kept as written; this section records what happened to each recom
 4. Safari note: built into the backup reminder; not yet checked on a real iPhone.
 5. Text twin of the prerequisite map: built as an "In words" card from the same data. The map's courses are real buttons; its lines stay hidden from screen readers.
 6. Target size and reduced motion: partly (larger tracker checkboxes; reduced motion turns every animation off). No full target-size audit.
-7. Trust block: built as a footer on every screen: unofficial, "Made by Sattik Bhaumik with the Minerva University AI Research Team" (the owner's choice), facts link to Minerva, nothing typed leaves the browser, and Report an error. Errors go to a prefilled public GitHub issue (the owner's choice), not a mailto. No public changelog, and no "no copy is AI-written" statement.
+7. Trust block: built as a footer on every screen: unofficial, "Made by the Minerva University AI Research Team" (the owner's choice; changed on 1 December 2026 to name the team only), facts link to Minerva, nothing typed leaves the browser, and Report an error. Errors go to a prefilled public GitHub issue (the owner's choice), not a mailto. No public changelog, and no "no copy is AI-written" statement.
 8. Privacy note: partly ("nothing you type leaves this browser"); GitHub Pages' IP logging is not mentioned yet.
 9. Findability: partly. The tools sit under three labeled groups (Explore, Plan, Decide); there is no "Start here" entry yet.
 10. Service worker: built (`sw.js`), with network-first pages so a new deploy shows on the next visit instead of an update notice. The explorer's data is preloaded and three data files load only when their view opens. No Lighthouse CI.

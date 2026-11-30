@@ -206,3 +206,9 @@ release, capped stagger, map 550 ms, completion ring on a pseudo-element,
 saved-plan lists and accordions transition in CSS, the tracker draws a
 newly met check, sidebar label morphs into the page heading. Reduced
 motion swaps for fades. Left: green; owner to play it on a real phone.
+
+**2026-12-01 (privacy):** at the owner's request, no personal name in
+the product: the app ID is now `app.atlasplanner.atlas` (was
+io.github.<username>.atlas) and the footer reads "Made by the Minerva
+University AI Research Team". The repo and site addresses still carry the
+GitHub username, which only moving the repo would change.
