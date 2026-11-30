@@ -1262,3 +1262,39 @@ platform still maps tokens into its own idiom by hand (Android's
 `Theme.kt` slots, Windows control styles, Apple views), and Apple keeps
 system text styles for Dynamic Type. A deleted platform folder is
 skipped, not recreated.
+
+---
+
+## 054: ATLAS looks like a well-made field notebook, and moves fast
+*Date: 2026-12-01*
+
+ATLAS's look is the owner's choice from `reports/ATLAS UI and animation
+styles.md`: **Direction B, "Crafted editorial"**, with palette 2,
+**"Terracotta field notes"** (clay red `#9C3D1E` / `#F09A72` on warm paper
+`#FCFAF7` / `#17120E`), system serif headings over a system sans body,
+and motion tokens in `design-tokens.json`. The owner declined a summary
+"overview" page for now and asked for an in-app "Reduce motion" switch.
+
+**Why**: the template's slate-on-gray was a placeholder that said nothing
+about the people ATLAS is for (applicants and new Minervans weighing a
+four-year, four-city degree). The research found that what reads as
+credible to students and families is calm, typography-led and opaque, and
+that glass, glow gradients, mascots and confetti cost phone frames and
+trust. It also found ATLAS's own motion three to four times too slow
+(a new layer finished at about 1 s, the course map at 1.8 s) and built on
+an animated blur, the most expensive effect on mid-range Android.
+
+**How to apply**:
+- Colors, fonts and motion come only from `design-tokens.json`
+  (`font.display`, `motion.duration`, `motion.easing`), through
+  `node tools/design_tokens.mjs`; CSS reads `--font-display`, `--dur-*`,
+  `--ease-*`.
+- Frequent motion stays under about 300 ms; nothing that blocks the next
+  tap runs past about 400 ms. Animate only `transform`, `opacity` and
+  `scale`; never `filter`, shadows, outline, width or height.
+- Reduced motion (device setting, or `.reduce-motion` on `<html>` from
+  the switch) swaps movement for 120 to 140 ms fades; it does not delete
+  feedback. JS reads it at each use (`reduceMotion()` in
+  `js/pathways.js`).
+- No backdrop-filter glass, no third-party fonts: the serif is a system
+  stack, so nothing is downloaded.

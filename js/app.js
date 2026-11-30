@@ -18,8 +18,11 @@
 // Storage can throw (cookies blocked); a throw here would stop all of app.js.
 (function() {
   let saved = null;
-  try { saved = localStorage.getItem('app_theme'); } catch (e) { saved = null; }
+  let motion = null;
+  try { saved = localStorage.getItem('app_theme'); motion = localStorage.getItem('atlas_motion'); } catch (e) { saved = null; }
   if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  // The in-app "Reduce motion" switch, applied before anything animates.
+  if (motion === 'reduce') document.documentElement.classList.add('reduce-motion');
 })();
 
 (function () {
@@ -68,9 +71,20 @@
    * the scroll container (body is overflow:hidden flex-column).
    * Disconnect observers when leaving the view to prevent memory leaks.
    */
-  function showView(name, fromHistory = false, focusHeading = false) {
+  // With a source element (the sidebar label that was tapped), that label
+  // morphs into the new view's heading (research report M6).
+  function showView(name, fromHistory = false, focusHeading = false, source = null) {
     if (document.startViewTransition) {
-      document.startViewTransition(() => applyViewSwap(name, fromHistory, focusHeading));
+      const NAME = 'atlas-heading';
+      if (source) source.style.viewTransitionName = NAME;
+      let heading = null;
+      const t = document.startViewTransition(() => {
+        if (source) source.style.viewTransitionName = '';
+        applyViewSwap(name, fromHistory, focusHeading);
+        heading = source ? document.querySelector(`#view-${currentView} .view-heading`) : null;
+        if (heading) heading.style.viewTransitionName = NAME;
+      });
+      t.finished.finally(() => { if (heading) heading.style.viewTransitionName = ''; if (source) source.style.viewTransitionName = ''; });
     } else {
       applyViewSwap(name, fromHistory, focusHeading);
     }
@@ -493,6 +507,26 @@
     });
     checkForNewVersion();
     registerOffline();
+    // Reduce motion: the device setting always wins; this switch lets anyone
+    // who does not know that setting turn motion down here. This browser only.
+    const motionInput = $('motion-switch-input');
+    if (motionInput) {
+      const deviceReduces = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const syncMotion = () => {
+        motionInput.checked = deviceReduces.matches || document.documentElement.classList.contains('reduce-motion');
+        motionInput.disabled = deviceReduces.matches;
+        motionInput.title = deviceReduces.matches ? 'Your device already asks for reduced motion.' : '';
+      };
+      motionInput.addEventListener('change', () => {
+        document.documentElement.classList.toggle('reduce-motion', motionInput.checked);
+        try {
+          if (motionInput.checked) localStorage.setItem('atlas_motion', 'reduce'); else localStorage.removeItem('atlas_motion');
+        } catch (err) { /* storage blocked: the switch lasts until reload */ }
+        if (typeof Haptics !== 'undefined') Haptics.selection();
+      });
+      deviceReduces.addEventListener('change', syncMotion);
+      syncMotion();
+    }
     // Typing in any tool changes what a backup would hold; recheck shortly after.
     let backupTimer = null;
     const recheck = () => { clearTimeout(backupTimer); backupTimer = setTimeout(renderBackupNote, 800); };
@@ -502,7 +536,7 @@
     // Sidebar roles start a fresh path with that answer picked; the active
     // role follows whatever the first answer in the path is.
     document.querySelectorAll('.tool-nav').forEach((btn) => btn.addEventListener('click', () => {
-      showView(btn.dataset.view, false, true);
+      showView(btn.dataset.view, false, true, btn.querySelector('span'));
       setMenu(false);
     }));
     roleBtns.forEach((btn) => btn.addEventListener('click', () => {

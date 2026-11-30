@@ -3,6 +3,17 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
+cache, network-first pages, `js/offline.test.js` guards the data list);
+backup reminder in the sidebar (fingerprint of atlas_* keys vs the last
+backup, Safari 7-day note); map "In words" text twin; site footer:
+unofficial, "Made by Sattik Bhaumik with the Minerva University AI
+Research Team" (owner's choice), Report an error = prefilled public
+GitHub issue (`.github/ISSUE_TEMPLATE/report-an-error.yml`); Four-year
+cost from `data/catalog/costs.json` (Minerva's 2027/28 figures; the
+increase is the visitor's own assumption). Freshness check found
+catalog rev 411: ATLAS still parses 2026.v410.
+
 - **2026-11-30 (feel and speed)**: tabs give under a press, the
   underline slides from the old pick toward the new one, changing an
   earlier answer fades the old path before the new one manifests, and

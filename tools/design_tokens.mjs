@@ -105,11 +105,16 @@ function webVars(t, mode) {
 function webStyles(t) {
   const out = [':root {', '  color-scheme: light;', ...webVars(t, 'light').map((l) => '  ' + l)];
   out.push(`  --font-body: ${t.font.body.web};`, `  --font-mono: ${t.font.mono.web};`);
+  if (t.font.display) out.push(`  --font-display: ${t.font.display.web};`);
   for (const l of t.type) {
     out.push(`  --type-${kebab(l.id)}-size: ${l.size / 16}rem;`, `  --type-${kebab(l.id)}-weight: ${WEIGHT.css(l.weight)};`);
   }
   for (const [k, v] of Object.entries(t.space)) out.push(`  --space-${k}: ${v}px;`);
   for (const [k, v] of Object.entries(t.radius)) out.push(`  --radius-${kebab(k)}: ${v}px;`);
+  if (t.motion) {
+    for (const [k, v] of Object.entries(t.motion.duration)) out.push(`  --dur-${kebab(k)}: ${v}ms;`);
+    for (const [k, v] of Object.entries(t.motion.easing)) out.push(`  --ease-${kebab(k)}: ${v};`);
+  }
   out.push('}');
   const dark = ['  color-scheme: dark;', ...webVars(t, 'dark').map((l) => '  ' + l)];
   out.push('html[data-theme="dark"] {', ...dark, '}');

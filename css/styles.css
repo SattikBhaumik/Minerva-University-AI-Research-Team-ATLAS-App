@@ -10,20 +10,21 @@
 /* BEGIN design-tokens. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. */
 :root {
   color-scheme: light;
-  --color-primary: #3F5E78;
+  --color-primary: #9C3D1E;
   --color-on-primary: #FFFFFF;
-  --color-background: #FFFFFF;
-  --color-surface: #F5F6F8;
-  --color-surface-alt: #EBEDF0;
-  --color-text: #1A1C1F;
-  --color-text-muted: #5B6270;
-  --color-border: #D3D7DE;
+  --color-background: #FCFAF7;
+  --color-surface: #F5EFE7;
+  --color-surface-alt: #ECE3D7;
+  --color-text: #21180F;
+  --color-text-muted: #65543F;
+  --color-border: #DCCFBE;
   --color-success: #1E7A4F;
   --color-warning: #8A5A00;
   --color-error: #B42318;
   --color-error-surface: #FDECEA;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
   --type-page-title-size: 1.75rem;
   --type-page-title-weight: 700;
   --type-section-header-size: 1.25rem;
@@ -44,17 +45,27 @@
   --space-8: 32px;
   --radius-control: 8px;
   --radius-card: 12px;
+  --dur-press: 90ms;
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-enter: 280ms;
+  --dur-exit: 180ms;
+  --dur-emphasis: 480ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.0185, 0.0697, 0.1464, 0.2401, 0.3437, 0.4507, 0.5562, 0.6563, 0.748, 0.8293, 0.8988, 0.9561, 1.0011, 1.0344, 1.057, 1.0702, 1.0754, 1.0742, 1.068, 1.0581, 1.0459, 1.0325, 1.0189, 1.0059, 0.9941, 0.9925, 0.9934, 0.9957, 0.9984, 1);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #A7BFD6;
-  --color-on-primary: #0F1720;
-  --color-background: #141619;
-  --color-surface: #1D2024;
-  --color-surface-alt: #272B30;
-  --color-text: #ECEEF1;
-  --color-text-muted: #A2A9B4;
-  --color-border: #3A3F47;
+  --color-primary: #F09A72;
+  --color-on-primary: #2A1006;
+  --color-background: #17120E;
+  --color-surface: #211A15;
+  --color-surface-alt: #2C231C;
+  --color-text: #F3ECE4;
+  --color-text-muted: #B9AA9B;
+  --color-border: #43372D;
   --color-success: #5CC593;
   --color-warning: #E8B04B;
   --color-error: #FF8A80;
@@ -63,14 +74,14 @@ html[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-primary: #A7BFD6;
-    --color-on-primary: #0F1720;
-    --color-background: #141619;
-    --color-surface: #1D2024;
-    --color-surface-alt: #272B30;
-    --color-text: #ECEEF1;
-    --color-text-muted: #A2A9B4;
-    --color-border: #3A3F47;
+    --color-primary: #F09A72;
+    --color-on-primary: #2A1006;
+    --color-background: #17120E;
+    --color-surface: #211A15;
+    --color-surface-alt: #2C231C;
+    --color-text: #F3ECE4;
+    --color-text-muted: #B9AA9B;
+    --color-border: #43372D;
     --color-success: #5CC593;
     --color-warning: #E8B04B;
     --color-error: #FF8A80;
@@ -122,13 +133,33 @@ body {
 img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; }
 
-/* prefers-reduced-motion: kill every transition / animation. */
+/* Reduced motion, from the device setting or the in-app switch (which
+   adds .reduce-motion to <html>): movement is swapped for short fades,
+   not deleted, so a change still reads as a change (research report M15).
+   The two blocks are the same rules; CSS cannot OR a media query and a class. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    transition: none !important;
-    animation: none !important;
+  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important; transition-delay: 0s !important;
+  transition-property: opacity, color, background-color, border-color !important;
+  scroll-behavior: auto !important;
   }
+  .pw-enter .pw-row, .pw-panel.pw-reveal, .pw-about.pw-reveal, .pw-leave { animation: pw-fade 140ms linear both !important; }
+  .pw-leave { animation-direction: reverse !important; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 140ms !important; }
 }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important; transition-delay: 0s !important;
+  transition-property: opacity, color, background-color, border-color !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .pw-enter .pw-row, html.reduce-motion .pw-panel.pw-reveal, html.reduce-motion .pw-about.pw-reveal, html.reduce-motion .pw-leave { animation: pw-fade 140ms linear both !important; }
+html.reduce-motion .pw-leave { animation-direction: reverse !important; }
+html.reduce-motion::view-transition-group(*) { animation: none !important; }
+html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-new(*) { animation-duration: 140ms !important; }
+@keyframes pw-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /*
  * prefers-reduced-transparency: drop every backdrop-filter to flat
@@ -193,12 +224,20 @@ button, input, select, textarea { font: inherit; }
   padding: 10px 16px; font-weight: 600; font-size: 0.95rem;
   border: 1px solid var(--color-border); border-radius: var(--radius-control);
   color: var(--color-text); cursor: pointer;
-  transition: filter 0.1s, background-color 0.1s;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), scale var(--dur-base) var(--ease-spring);
 }
-.btn:hover { filter: brightness(0.95); }
-.btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.btn:hover { background-color: var(--color-surface-alt); }
+.btn:active { scale: 0.97; transition-duration: var(--dur-press); }
+/* Tactile-lite primary: a static highlight and a hairline shadow that the
+   press flattens. Static, so it paints once. */
+.btn-primary {
+  background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.btn-primary:hover { background: color-mix(in srgb, var(--color-primary) 88%, #000); }
+.btn-primary:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
 .btn-ghost { background: transparent; }
-.btn-ghost:hover { background: var(--color-surface-alt); filter: none; }
+.btn-ghost:hover { background: var(--color-surface-alt); }
 .btn-full { width: 100%; }
 
 /* ---- Sidebar ---- */
@@ -248,6 +287,7 @@ button, input, select, textarea { font: inherit; }
 .view-inner { max-width: 640px; margin: 0 auto; }
 
 /* ---- The six-level type ramp (sizes and weights from the tokens) ---- */
+.view-heading, .section-header, .sidebar-title { font-family: var(--font-display); letter-spacing: -0.005em; }
 .view-heading { font-size: var(--type-page-title-size); font-weight: var(--type-page-title-weight); line-height: 1.2; margin-bottom: var(--space-4); }
 .section-header { font-size: var(--type-section-header-size); font-weight: var(--type-section-header-weight); line-height: 1.3; }
 .body-strong { font-size: var(--type-body-strong-size); font-weight: var(--type-body-strong-weight); }
@@ -303,27 +343,30 @@ button, input, select, textarea { font: inherit; }
   background: var(--color-background); color: var(--color-text);
   font-size: var(--type-body-strong-size); font-weight: var(--type-body-strong-weight);
   cursor: pointer; text-align: center;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s, scale 0.12s;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), scale var(--dur-base) var(--ease-spring);
 }
-/* Pressed: the tab gives a little under the finger or pointer. */
-.pw-tab:active { scale: 0.97; }
-.pw-tab::after {
-  content: ''; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 5px;
-  height: 3px; border-radius: 2px; background: var(--color-primary);
-  transform: scaleX(0); transition: transform 0.4s var(--ease-settle);
-  transform-origin: var(--grow-from, center);
+/* Pressed: the tab gives under the finger, then springs back on release. */
+.pw-tab:active { scale: 0.97; transition-duration: var(--dur-press); }
+/* One underline per row that travels to the picked tab (js/pathways.js
+   places it). transform only, so it stays on the compositor. */
+.pw-tabs { position: relative; }
+.pw-indicator {
+  position: absolute; left: 0; top: 0; width: 100px; height: 3px; border-radius: 2px;
+  background: var(--color-primary); pointer-events: none; transform-origin: 0 0; opacity: 0;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
 }
+.pw-indicator.is-on { opacity: 1; }
+.pw-indicator.is-placing { transition: none; }
 .pw-tab:hover:not(.is-selected) { background: var(--color-surface-alt); }
 .pw-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .pw-tab.is-selected {
   border-color: var(--color-primary); background: var(--color-surface-alt); color: var(--color-primary);
 }
-.pw-tab.is-selected::after { transform: scaleX(1); }
 @media (min-width: 600px) {
   .pw-tab { padding: var(--space-3) var(--space-4); }
   /* Owner-approved wide rows (4 to 6 tabs): each tab is as wide as its
      name on one line, and a tab that no longer fits moves to the next row. */
-  .pw-tabs:has(> :nth-child(4)) .pw-tab { flex: 1 1 auto; white-space: nowrap; padding: var(--space-3) var(--space-4); }
+  .pw-tabs:has(> .pw-tab:nth-of-type(4)) .pw-tab { flex: 1 1 auto; white-space: nowrap; padding: var(--space-3) var(--space-4); }
 }
 
 .pw-panel { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
@@ -367,7 +410,7 @@ button, input, select, textarea { font: inherit; }
 .pw-about-text { margin-top: var(--space-1); padding-left: var(--space-3); position: relative; }
 .pw-about-text::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-muted); }
 .pw-about-source .pw-source { margin-top: var(--space-1); }
-.pw-about.pw-reveal { animation: pw-soften 0.45s var(--ease-settle) both; }
+.pw-about.pw-reveal { animation: pw-soften var(--dur-base) var(--ease-out) both; }
 @media (min-width: 1100px) {
   .view-inner:has(#pathways-root) { max-width: 1040px; }
   .pw-row { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-4); align-items: stretch; }
@@ -376,28 +419,23 @@ button, input, select, textarea { font: inherit; }
   .pw-about summary::-webkit-details-marker { display: none; }
 }
 
-/* A new layer manifests: the line draws down, then the card rises out of a
-   soft blur, its tabs follow one by one, and the course box settles last. */
-:root { --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); --ease-draw: cubic-bezier(0.65, 0, 0.35, 1); }
-.pw-enter .pw-connector { animation: pw-grow 0.36s var(--ease-draw) both; }
-.pw-enter .pw-row { animation: pw-manifest 0.75s var(--ease-settle) 0.22s both; will-change: opacity, transform, filter; }
-.pw-enter .pw-tab { animation: pw-rise 0.55s var(--ease-settle) both; }
-.pw-enter .pw-tab:nth-child(1) { animation-delay: 0.36s; }
-.pw-enter .pw-tab:nth-child(2) { animation-delay: 0.42s; }
-.pw-enter .pw-tab:nth-child(3) { animation-delay: 0.48s; }
-.pw-enter .pw-tab:nth-child(4) { animation-delay: 0.54s; }
-.pw-enter .pw-tab:nth-child(5) { animation-delay: 0.60s; }
-.pw-enter .pw-tab:nth-child(6) { animation-delay: 0.66s; }
-.pw-enter .pw-row > .pw-about { animation: pw-soften 0.6s var(--ease-settle) 0.5s both; }
-.pw-panel.pw-reveal { animation: pw-soften 0.45s var(--ease-settle) both; }
+/* A new layer manifests in about 400 ms: the line draws down, the card
+   rises, its tabs follow 35 ms apart (capped at four steps), and the course
+   box settles. Opacity and transform only: no animated blur (report M2, M7). */
+:root { --ease-settle: var(--ease-out); }
+.pw-enter .pw-connector { animation: pw-grow var(--dur-fast) var(--ease-draw) both; }
+.pw-enter .pw-row { animation: pw-manifest var(--dur-enter) var(--ease-out) 60ms both; }
+.pw-enter .pw-tab { animation: pw-rise var(--dur-base) var(--ease-out) both; }
+.pw-enter .pw-tab:nth-of-type(1) { animation-delay: 90ms; }
+.pw-enter .pw-tab:nth-of-type(2) { animation-delay: 125ms; }
+.pw-enter .pw-tab:nth-of-type(3) { animation-delay: 160ms; }
+.pw-enter .pw-tab:nth-of-type(n+4) { animation-delay: 195ms; }
+.pw-enter .pw-row > .pw-about { animation: pw-soften var(--dur-enter) var(--ease-out) 120ms both; }
+.pw-panel.pw-reveal { animation: pw-soften var(--dur-base) var(--ease-out) both; }
 @keyframes pw-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes pw-manifest {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); }
-  60% { filter: blur(0); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes pw-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes pw-soften { from { opacity: 0; transform: translateY(-4px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pw-manifest { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pw-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pw-soften { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* ---- Sidebar: role tabs with saved-plan dropdowns ---- */
 .sidebar-nav { padding: var(--space-2); }
@@ -413,7 +451,11 @@ button, input, select, textarea { font: inherit; }
 .saved-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .saved-count { font-size: var(--type-caption-size); font-variant-numeric: tabular-nums; }
 .saved-list { list-style: none; margin: var(--space-1) 0 var(--space-2) var(--space-6); }
-.saved-list[hidden] { display: none; }
+.saved-list {
+  transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out), display var(--dur-fast) allow-discrete;
+}
+.saved-list[hidden] { display: none; opacity: 0; translate: 0 -4px; }
+@starting-style { .saved-list:not([hidden]) { opacity: 0; translate: 0 -4px; } }
 .saved-empty { padding: var(--space-1) var(--space-2); }
 .saved-item { display: flex; align-items: center; }
 .saved-open {
@@ -444,17 +486,16 @@ button, input, select, textarea { font: inherit; }
 .map-lines path { fill: none; stroke: var(--color-primary); stroke-width: 1.5; opacity: 0.55; stroke-dasharray: 1; }
 /* Picking a course: the center card settles, then the lines draw out of
    it, then the courses they reach rise in one by one, then the chain. */
-.map-animate .map-center { animation: pw-manifest 0.6s var(--ease-settle) both; }
-.map-path-draw { animation: map-draw 0.55s var(--ease-draw) 0.45s both; }
-.map-animate .map-lane-label { animation: pw-rise 0.4s var(--ease-settle) 0.85s both; }
-.map-animate .map-node-group, .map-animate .map-node { animation: pw-rise 0.5s var(--ease-settle) both; }
-.map-animate .map-lane > :nth-child(2) { animation-delay: 0.95s; }
-.map-animate .map-lane > :nth-child(3) { animation-delay: 1.05s; }
-.map-animate .map-lane > :nth-child(4) { animation-delay: 1.15s; }
-.map-animate .map-lane > :nth-child(5) { animation-delay: 1.25s; }
-.map-animate .map-lane > :nth-child(n+6) { animation-delay: 1.35s; }
-.map-animate .map-lane > p.caption:not(.map-lane-label) { animation: pw-rise 0.5s var(--ease-settle) 0.95s both; }
-.map-animate-late { animation: pw-rise 0.5s var(--ease-settle) 1.3s both; }
+.map-animate .map-center { animation: pw-manifest var(--dur-enter) var(--ease-out) both; }
+.map-path-draw { animation: map-draw 300ms var(--ease-draw) 150ms both; }
+.map-animate .map-lane-label { animation: pw-rise var(--dur-base) var(--ease-out) 250ms both; }
+.map-animate .map-node-group, .map-animate .map-node { animation: pw-rise var(--dur-base) var(--ease-out) both; }
+.map-animate .map-lane > :nth-child(2) { animation-delay: 280ms; }
+.map-animate .map-lane > :nth-child(3) { animation-delay: 305ms; }
+.map-animate .map-lane > :nth-child(4) { animation-delay: 330ms; }
+.map-animate .map-lane > :nth-child(n+5) { animation-delay: 355ms; }
+.map-animate .map-lane > p.caption:not(.map-lane-label) { animation: pw-rise var(--dur-base) var(--ease-out) 280ms both; }
+.map-animate-late { animation: pw-rise var(--dur-base) var(--ease-out) 320ms both; }
 @keyframes map-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .map-lane { display: flex; flex-direction: column; gap: var(--space-2); position: relative; z-index: 1; }
 .map-lane-label { font-size: var(--type-caption-size); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -584,24 +625,25 @@ button, input, select, textarea { font: inherit; }
 .view-heading:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
 
 /* ---- Explorer effects: old path fades, finished path pulses ---- */
-.pw-leave { animation: pw-leave 0.18s ease-in both; pointer-events: none; }
-@keyframes pw-leave { to { opacity: 0; transform: translateY(-6px); filter: blur(2px); } }
+.pw-leave { animation: pw-leave var(--dur-exit) var(--ease-in) both; pointer-events: none; }
+@keyframes pw-leave { to { opacity: 0; transform: translateY(-6px); } }
 .pw-complete .pw-layer:not(:last-child) .pw-main::after,
 .pw-complete .pw-layer:not(:last-child) .pw-connector {
-  animation: pw-pulse 0.5s var(--ease-settle) calc(var(--i, 0) * 0.09s) both;
+  animation: pw-pulse 400ms var(--ease-out) calc(var(--i, 0) * 60ms) both;
 }
 @keyframes pw-pulse { 40% { transform: scaleX(2.5); } to { transform: none; } }
-.pw-complete .pw-end .pw-card { animation: pw-ring 0.9s ease-out calc(var(--i, 0) * 0.09s) both; }
-@keyframes pw-ring {
-  from { outline: 2px solid var(--color-primary); outline-offset: 0; }
-  to { outline: 2px solid transparent; outline-offset: 10px; }
+/* The finished plan: one ring expands from the card and fades, drawn on a
+   pseudo-element with transform and opacity (no outline repaint). */
+.pw-end .pw-card { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 6%, var(--color-surface)), var(--color-surface) 65%); }
+.pw-complete .pw-end .pw-card::after {
+  content: ''; position: absolute; inset: -1px; border: 2px solid var(--color-primary); border-radius: inherit;
+  pointer-events: none; animation: pw-ring var(--dur-emphasis) var(--ease-out) calc(var(--i, 0) * 60ms) both;
 }
-.pw-complete .pw-end .pw-summary li { animation: pw-rise 0.45s var(--ease-settle) both; }
-.pw-complete .pw-end .pw-summary li:nth-child(2) { animation-delay: 0.06s; }
-.pw-complete .pw-end .pw-summary li:nth-child(3) { animation-delay: 0.12s; }
-.pw-complete .pw-end .pw-summary li:nth-child(4) { animation-delay: 0.18s; }
-.pw-complete .pw-end .pw-summary li:nth-child(5) { animation-delay: 0.24s; }
-.pw-complete .pw-end .pw-summary li:nth-child(n+6) { animation-delay: 0.3s; }
+@keyframes pw-ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.035); } }
+.pw-complete .pw-end .pw-summary li { animation: pw-rise var(--dur-base) var(--ease-out) both; }
+.pw-complete .pw-end .pw-summary li:nth-child(2) { animation-delay: 40ms; }
+.pw-complete .pw-end .pw-summary li:nth-child(3) { animation-delay: 80ms; }
+.pw-complete .pw-end .pw-summary li:nth-child(n+4) { animation-delay: 120ms; }
 
 /* ---- Trust footer, offline and backup notes, cost, map in words ---- */
 .site-footer { max-width: 1040px; margin: var(--space-6) auto 0; padding: var(--space-4) var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
@@ -625,3 +667,22 @@ button, input, select, textarea { font: inherit; }
   .cost-table td:first-child { font-weight: var(--type-body-strong-weight); }
   .cost-table td:first-child::before { content: none; }
 }
+
+/* ---- Direction B extras ---- */
+/* Accordions open and close smoothly where the browser can size to auto
+   (Chromium); elsewhere they open at once, as before (report M9). */
+:root { interpolate-size: allow-keywords; }
+details::details-content {
+  block-size: 0; overflow-y: clip;
+  transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+}
+details[open]::details-content { block-size: auto; }
+/* Sidebar tool to page heading: the label morphs into the heading (M6). */
+::view-transition-group(atlas-heading) { animation-duration: var(--dur-enter); animation-timing-function: var(--ease-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-base); }
+/* Tracker: a newly met requirement draws its check (M11). */
+.tracker-mark.is-new path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: map-draw var(--dur-fast) var(--ease-out) forwards; }
+/* In-app motion switch in the sidebar footer. */
+.motion-switch { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); cursor: pointer; }
+.motion-switch input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+@media print { .pw-indicator { display: none; } }

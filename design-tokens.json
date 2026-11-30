@@ -1,15 +1,15 @@
 {
-  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. These values are the template's PLACEHOLDER look (a quiet slate on neutral gray), there to be replaced through the make-it-look-like-itself skill.",
+  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. ATLAS's own look (owner, 2026-12-01: research report Direction B, palette 2 \"Terracotta field notes\"): clay red on warm paper, system serif headings over a system sans body, short spring motion. See DECISIONS.md 054.",
   "color": {
     "brand": {
-      "primary":      { "light": "#3F5E78", "dark": "#A7BFD6", "use": "the main action, the selected item, the accent" },
-      "onPrimary":    { "light": "#FFFFFF", "dark": "#0F1720", "use": "text and icons on primary" },
-      "background":   { "light": "#FFFFFF", "dark": "#141619", "use": "the page" },
-      "surface":      { "light": "#F5F6F8", "dark": "#1D2024", "use": "cards, panels, the sidebar" },
-      "surfaceAlt":   { "light": "#EBEDF0", "dark": "#272B30", "use": "hover, a quieter second surface" },
-      "text":         { "light": "#1A1C1F", "dark": "#ECEEF1", "use": "body text" },
-      "textMuted":    { "light": "#5B6270", "dark": "#A2A9B4", "use": "secondary text, captions" },
-      "border":       { "light": "#D3D7DE", "dark": "#3A3F47", "use": "hairlines and outlines" }
+      "primary":    { "light": "#9C3D1E", "dark": "#F09A72", "use": "the main action, the selected item, the accent" },
+      "onPrimary":  { "light": "#FFFFFF", "dark": "#2A1006", "use": "text and icons on primary" },
+      "background": { "light": "#FCFAF7", "dark": "#17120E", "use": "the page" },
+      "surface":    { "light": "#F5EFE7", "dark": "#211A15", "use": "cards, panels, the sidebar" },
+      "surfaceAlt": { "light": "#ECE3D7", "dark": "#2C231C", "use": "hover, a quieter second surface" },
+      "text":       { "light": "#21180F", "dark": "#F3ECE4", "use": "body text" },
+      "textMuted":  { "light": "#65543F", "dark": "#B9AA9B", "use": "secondary text, captions" },
+      "border":     { "light": "#DCCFBE", "dark": "#43372D", "use": "hairlines and outlines" }
     },
     "semantic": {
       "success":      { "light": "#1E7A4F", "dark": "#5CC593", "use": "an operation that worked" },
@@ -22,6 +22,10 @@
     "body": {
       "web": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
       "native": "the platform's system face (SF Pro, Roboto, Segoe UI Variable)"
+    },
+    "display": {
+      "web": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Book Antiqua\", Georgia, \"Noto Serif\", serif",
+      "use": "page titles and section headers only (L1, L2); a system serif, so no font is downloaded"
     },
     "mono": {
       "web": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -37,5 +41,15 @@
     { "id": "tabular",       "level": "L6", "size": 14, "weight": 400, "web": "tabular",        "apple": "body",       "tvos": "body",     "android": "bodySmall",     "windows": "tabular", "mono": true }
   ],
   "space": { "1": 4, "2": 8, "3": 12, "4": 16, "6": 24, "8": 32 },
-  "radius": { "control": 8, "card": 12 }
+  "radius": { "control": 8, "card": 12 },
+  "motion": {
+    "$about": "Durations in ms and easings, shared by every view (research report M1). Frequent actions stay under about 300 ms; nothing that blocks the next tap runs longer than about 400 ms.",
+    "duration": { "press": 90, "fast": 150, "base": 220, "enter": 280, "exit": 180, "emphasis": 480 },
+    "easing": {
+      "out": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "in": "cubic-bezier(0.4, 0, 1, 1)",
+      "draw": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "spring": "linear(0, 0.0185, 0.0697, 0.1464, 0.2401, 0.3437, 0.4507, 0.5562, 0.6563, 0.748, 0.8293, 0.8988, 0.9561, 1.0011, 1.0344, 1.057, 1.0702, 1.0754, 1.0742, 1.068, 1.0581, 1.0459, 1.0325, 1.0189, 1.0059, 0.9941, 0.9925, 0.9934, 0.9957, 0.9984, 1)"
+    }
+  }
 }

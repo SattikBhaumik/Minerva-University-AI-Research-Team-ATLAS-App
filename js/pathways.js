@@ -126,7 +126,10 @@ const Pathways = (() => {
 
   function mount(root, data) {
     const nodes = data.nodes;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Reduced motion: the device setting, or the in-app switch (js/app.js
+    // adds .reduce-motion to <html>). Read at each use, so the switch works live.
+    const reduceMotion = () => document.documentElement.classList.contains('reduce-motion')
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Wide screens show "About these courses" open beside each layer;
     // phones keep it collapsed under the card.
     const wide = window.matchMedia('(min-width: 1100px)');
@@ -162,7 +165,7 @@ const Pathways = (() => {
       const gone = layers.slice(index + 1).map((l) => l.section);
       layers = layers.slice(0, index + 1);
       path = path.slice(0, index);
-      if (!fade || reduceMotion) { gone.forEach((s) => s.remove()); return []; }
+      if (!fade || reduceMotion()) { gone.forEach((s) => s.remove()); return []; }
       gone.forEach((s) => { s.classList.remove('pw-enter'); s.classList.add('pw-leave'); s.inert = true; });
       return gone;
     }
@@ -208,7 +211,7 @@ const Pathways = (() => {
       placeAbout(layers[index]);
 
       if (animate) {
-        section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        section.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
         if (node.kind === 'end') traceComplete();
       }
     }
@@ -216,12 +219,12 @@ const Pathways = (() => {
     // The finished plan: a pulse runs down the line, layer by layer, and
     // the end card's picks settle in one by one.
     function traceComplete() {
-      if (reduceMotion) return;
+      if (reduceMotion()) return;
       layers.forEach((l, i) => l.section.style.setProperty('--i', String(i)));
       stack.classList.remove('pw-complete');
       void stack.offsetWidth;
       stack.classList.add('pw-complete');
-      setTimeout(() => stack.classList.remove('pw-complete'), 600 + layers.length * 90);
+      setTimeout(() => stack.classList.remove('pw-complete'), 700 + layers.length * 60);
     }
 
     // Commit to a guess, then see Minerva's figure and how far off it was.
@@ -272,6 +275,26 @@ const Pathways = (() => {
         tabs.append(b);
         return b;
       });
+      // One underline for the row, moved to the picked tab with a transform
+      // (research report M3). Placed again without animation if the row
+      // reflows (a resize, a wrap, the view becoming visible).
+      const indicator = el('span', 'pw-indicator');
+      indicator.setAttribute('aria-hidden', 'true');
+      tabs.append(indicator);
+      const placeIndicator = (button, animate) => {
+        if (!button || !button.offsetWidth) return;
+        const inset = 12;
+        const x = button.offsetLeft + inset;
+        const y = button.offsetTop + button.offsetHeight - 8;
+        const w = Math.max(8, button.offsetWidth - inset * 2);
+        if (!animate || !indicator.classList.contains('is-on')) indicator.classList.add('is-placing');
+        indicator.style.transform = `translate(${x}px, ${y}px) scaleX(${w / 100})`;
+        indicator.classList.add('is-on');
+        if (indicator.classList.contains('is-placing')) { void indicator.offsetWidth; indicator.classList.remove('is-placing'); }
+      };
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => placeIndicator(buttons.find((b) => b.classList.contains('is-selected')), false)).observe(tabs);
+      }
 
       // Arrow keys move focus along the row; Enter or Space picks.
       tabs.addEventListener('keydown', (e) => {
@@ -284,23 +307,17 @@ const Pathways = (() => {
       });
 
       function select(opt, button, animate) {
-        // The old underline retracts toward the new pick; the new one grows
-        // from the side the old one was on.
         const prev = buttons.find((b) => b.classList.contains('is-selected'));
-        if (animate && prev && prev !== button) {
-          const right = buttons.indexOf(button) > buttons.indexOf(prev);
-          prev.style.setProperty('--grow-from', right ? 'right' : 'left');
-          button.style.setProperty('--grow-from', right ? 'left' : 'right');
-        } else button.style.removeProperty('--grow-from');
         buttons.forEach((b) => {
           const on = b === button;
           b.setAttribute('aria-selected', String(on));
           b.classList.toggle('is-selected', on);
         });
+        placeIndicator(button, animate && Boolean(prev) && !reduceMotion());
         if (animate && prev !== button) {
           if (typeof Haptics !== 'undefined') Haptics.selection();
-          if (!reduceMotion && button.animate) {
-            button.animate([{ scale: '0.96' }, { scale: '1.02', offset: 0.55 }, { scale: '1' }], { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+          if (!reduceMotion() && button.animate) {
+            button.animate([{ scale: '0.97' }, { scale: '1.015', offset: 0.5 }, { scale: '1' }], { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
           }
         }
         panel.setAttribute('aria-labelledby', button.id);
@@ -515,7 +532,7 @@ const Pathways = (() => {
       if (animate) {
         const last = layers[layers.length - 1].section;
         last.classList.add('pw-enter');
-        last.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        last.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
       }
     }
 

@@ -24,12 +24,12 @@
   IgnorableNamespaces="uap uap3 rescap">
 
   <Identity
-    Name="YourPublisher.AppName"
+    Name="io.github.sattikbhaumik.atlas"
     Publisher="CN=AppNameDev"
     Version="1.0.0.0" />
 
   <Properties>
-    <DisplayName>App Name</DisplayName>
+    <DisplayName>ATLAS</DisplayName>
     <PublisherDisplayName>Your Publisher</PublisherDisplayName>
     <Logo>Assets\Windows\StoreLogo.png</Logo>
     <Description>One sentence describing the app.</Description>
@@ -49,7 +49,7 @@
   <Applications>
     <Application Id="AppName" Executable="AppName.App.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="App Name"
+        DisplayName="ATLAS"
         Description="One sentence describing the app."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Windows\Square150x150Logo.png"
@@ -58,7 +58,7 @@
           Wide310x150Logo="Assets\Windows\Wide310x150Logo.png"
           Square71x71Logo="Assets\Windows\Square71x71Logo.png"
           Square310x310Logo="Assets\Windows\Square310x310Logo.png" />
-        <uap:SplashScreen Image="Assets\Windows\SplashScreen.png" BackgroundColor="#3F5E78" />
+        <uap:SplashScreen Image="Assets\Windows\SplashScreen.png" BackgroundColor="#9C3D1E" />
       </uap:VisualElements>
 
       <Extensions>
@@ -67,7 +67,7 @@
              ships (same rule as the Android manifest's intent-filters). -->
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="appname" DesiredView="default">
-            <uap:DisplayName>App Name</uap:DisplayName>
+            <uap:DisplayName>ATLAS</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
 

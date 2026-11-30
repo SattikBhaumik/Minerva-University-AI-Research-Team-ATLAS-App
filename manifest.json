@@ -3,8 +3,8 @@
   "short_name": "ATLAS",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#FCFAF7",
+  "theme_color": "#FCFAF7",
   "icons": [],
   "scope": "./"
 }

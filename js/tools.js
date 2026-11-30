@@ -16,6 +16,7 @@ const Tools = (() => {
   let C = null;          // Catalog.create(...) result
   let P = null;          // pathways data
   let catalogPdf = '';
+  let lastMet = null;     // tracker requirements met at the last render
   const openSections = new Set();   // tracker sections the visitor opened or closed
   const closedSections = new Set();
 
@@ -41,11 +42,11 @@ const Tools = (() => {
     return { wrap, s };
   }
   // Status marks as inline SVG icons (done: check in a circle; to do: circle).
-  function mark(ok) {
-    const span = el('span', `tracker-mark ${ok ? 'is-done' : ''}`);
+  function mark(ok, isNew) {
+    const span = el('span', `tracker-mark ${ok ? 'is-done' : ''}${isNew ? ' is-new' : ''}`);
     span.setAttribute('aria-label', ok ? 'done' : 'not yet');
     span.innerHTML = ok
-      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6" pathLength="1"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
     return span;
   }
@@ -228,18 +229,23 @@ const Tools = (() => {
       list.append(section(`${C.COLLEGES[col].name}${mine ? ' (your major)' : ''}`, relevantCourses(col).map((c) => box([c], title(c))), mine));
     });
     const status = el('div', 'tracker-side');
+    const nowMet = new Set();
     t.majors.forEach((col) => {
       const card = el('div', 'card');
       card.append(el('h3', 'section-header', `${C.COLLEGES[col].name} major`));
       const ul = el('ul', 'tracker-status');
       C.majorProgress(col, have).forEach((r) => {
         const li = el('li', `body ${r.ok ? 'is-done' : ''}`);
-        li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`);
+        // Requirements met by this tick (not on the first render) draw their check.
+        const key = `${col}|${r.label}`;
+        if (r.ok) nowMet.add(key);
+        li.append(mark(r.ok, r.ok && lastMet !== null && !lastMet.has(key)), `${r.label}: ${r.done}/${r.need}`);
         ul.append(li);
       });
       card.append(ul);
       status.append(card);
     });
+    lastMet = nowMet;
     // Credits against the tuition cap and degree, with internship hours.
     const cr = C.creditSummary(have, Number(t.elHours) || 0);
     const credits = el('div', 'card');

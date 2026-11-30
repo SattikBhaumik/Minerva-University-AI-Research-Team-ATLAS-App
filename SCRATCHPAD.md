@@ -22,6 +22,9 @@
   nothing anyone types leaves their browser.
 - **Active milestone**: M0 / first prototype (feature-complete web
   prototype; owner decisions below gate launch).
+- **Look**: Direction B, "Crafted editorial", palette "Terracotta field
+  notes" (owner, 2026-12-01; DECISIONS.md 054). Colors, the serif heading
+  stack and motion timings live in `design-tokens.json`.
 - **What exists**: pathway explorer for all five colleges (Years 1 to 4
   and After Minerva, saved plans, print, backup); Explore: Cities,
   Minerva's answers (FAQ), prerequisite map with an "In words" twin;
@@ -171,17 +174,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-11-30 (owner: "do all")**: offline copy (`sw.js`, versioned
-cache, network-first pages, `js/offline.test.js` guards the data list);
-backup reminder in the sidebar (fingerprint of atlas_* keys vs the last
-backup, Safari 7-day note); map "In words" text twin; site footer:
-unofficial, "Made by Sattik Bhaumik with the Minerva University AI
-Research Team" (owner's choice), Report an error = prefilled public
-GitHub issue (`.github/ISSUE_TEMPLATE/report-an-error.yml`); Four-year
-cost from `data/catalog/costs.json` (Minerva's 2027/28 figures; the
-increase is the visitor's own assumption). Freshness check found
-catalog rev 411: ATLAS still parses 2026.v410.
-
 **2026-12-01: catalog 2026.v411 and the docs.** Found: the weekly
 freshness check reported catalog revision 2026.v411 (published
 2026-11-27; minerva.edu/academics/course-catalog-pdf/ now redirects to
@@ -201,3 +193,16 @@ watched by the freshness check. Docs: status sections added to the
 three reports and the research notes, round 4 added to the pathway
 research, this scratchpad restructured. Left: green; owner decisions
 above.
+
+**2026-12-01 (later): ATLAS's own look.** Found: the template's placeholder
+slate look; motion slow (a new layer done at 970 ms, the map at 1,800 ms)
+and animating blur. Done: owner picked research-report Direction B and
+palette "Terracotta field notes" (three palettes rendered on the real
+explorer, all AA), no overview page, and an in-app Reduce motion switch.
+Tokens: terracotta brand colors, `font.display` (system serif), motion
+durations and easings, generated to every platform. Motion: layer
+entrance 345 ms with no blur, one traveling tab indicator, spring press
+release, capped stagger, map 550 ms, completion ring on a pseudo-element,
+saved-plan lists and accordions transition in CSS, the tracker draws a
+newly met check, sidebar label morphs into the page heading. Reduced
+motion swaps for fades. Left: green; owner to play it on a real phone.
