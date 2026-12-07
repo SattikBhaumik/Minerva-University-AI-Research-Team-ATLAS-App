@@ -334,10 +334,10 @@
     if (!s || s.empty) return;
     const mark = readBackupMark();
     const when = mark && new Date(mark.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    if (mark && mark.sig === s.sig) { note.textContent = `Backed up ${when}.`; return; }
+    if (mark && mark.sig === s.sig) { note.textContent = `Saved to a file ${when}.`; return; }
     note.classList.add('is-stale');
-    note.textContent = mark ? `Changes since your last backup (${when}).` : 'Not backed up yet.';
-    if (isSafari) note.append(' Safari can clear this after 7 days without a visit: back up, or add ATLAS to your Home Screen.');
+    note.textContent = mark ? `Changes since you last saved to a file (${when}).` : 'Not saved to a file yet.';
+    if (isSafari) note.append(' Safari can clear this after 7 days without a visit: save to a file, or add ATLAS to your Home Screen.');
   }
 
   /* ---- Search and link previews: one address per screen. The page's
@@ -513,7 +513,7 @@
       } catch (err) { ok = false; }
       e.target.value = '';
       renderSaved();
-      $('storage-note').textContent = ok ? `Restored ${added} ${added === 1 ? 'plan' : 'plans'} from the file.` : 'That file is not an ATLAS backup.';
+      $('storage-note').textContent = ok ? `Loaded ${added} ${added === 1 ? 'plan' : 'plans'} from the file.` : 'That file is not an ATLAS file.';
       setTimeout(renderStorage, 4000);
     });
 

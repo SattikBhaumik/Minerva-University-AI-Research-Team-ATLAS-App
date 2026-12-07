@@ -240,7 +240,7 @@
         "target": ".sidebar-footer",
         "sidebar": true,
         "title": "Keep your work",
-        "text": "Plans and notes stay in this browser only. Back up to a file to keep them, and restore the file on another device."
+        "text": "Plans and notes stay in this browser only. Save them to a file to keep a copy, and load the file on another device."
       }
     ],
     "done": {

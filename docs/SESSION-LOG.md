@@ -3,6 +3,16 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-01 (access and search):** axe-core over every view (light,
+dark, 320 px, details open) went from 5 rules violated to 0 (heading
+levels, saved-toggle names, unique region names, tracker icons, blocked
+minor contrast); keyboard pass clean (visible focus on every control,
+skip link, explorer by keys). Added "Start here" (keeps a pathway in
+progress) and "Start a pathway" in empty states; canonical, per-view
+description and og:url, WebApplication JSON-LD, `sitemap.xml` (test
+keeps it in step with the screens), a noscript line. Left: green; a real
+screen-reader pass and Search Console are the owner's.
+
 **2026-12-01 (privacy):** at the owner's request, no personal name in
 the product: the app ID is now `app.atlasplanner.atlas` (was
 io.github.<username>.atlas) and the footer reads "Made by the Minerva
