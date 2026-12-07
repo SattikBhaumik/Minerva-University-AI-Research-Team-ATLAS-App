@@ -428,6 +428,7 @@ def build():
     return {
         'courseInfo': info,
         'asOf': AS_OF,
+        'tour': ED['tour'],
         'notice': "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 to 30 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,

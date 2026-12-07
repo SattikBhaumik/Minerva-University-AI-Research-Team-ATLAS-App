@@ -42,8 +42,8 @@
   changed watched page.
 - **Next actions**:
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
-     words: preference questions, interview kit starter questions, still
-     a draft) and confirms the Natural Sciences figure (ATLAS shows the
+     words: preference questions, the Guide me tour's wording, interview
+     kit starter questions, still a draft) and confirms the Natural Sciences figure (ATLAS shows the
      brochure's 43.5% advanced degree and names its conflicting
      "Graduate Education 50%" as a conflict, not as a figure)
   2. Owner decisions from `reports/ATLAS finishing and launch
@@ -176,12 +176,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-01 (privacy):** at the owner's request, no personal name in
-the product: the app ID is now `app.atlasplanner.atlas` (was
-io.github.<username>.atlas) and the footer reads "Made by the Minerva
-University AI Research Team". The repo and site addresses still carry the
-GitHub username, which only moving the repo would change.
-
 **2026-12-01 (access and search):** axe-core over every view (light,
 dark, 320 px, details open) went from 5 rules violated to 0 (heading
 levels, saved-toggle names, unique region names, tracker icons, blocked
@@ -191,3 +185,14 @@ progress) and "Start a pathway" in empty states; canonical, per-view
 description and og:url, WebApplication JSON-LD, `sitemap.xml` (test
 keeps it in step with the screens), a noscript line. Left: green; a real
 screen-reader pass and Search Console are the owner's.
+
+**2026-12-07: Guide me tour.** Owner asked for a first-visit tour with Next
+and "Skip the Tour". Built `js/tour.js`: welcome card, 14 steps (roles,
+explorer, each of the 10 sidebar screens, backup), spotlight ring plus a
+card beside it (a bottom sheet on phones, which open the sidebar for
+sidebar steps), Back/Next/Skip, Esc, arrow keys, focus trap, page inert,
+"Take the tour" link in the sidebar footer. Shown once on a bare first
+visit only; the words are in editorial.json ("tour", the owner's to
+edit); `js/tour.test.js` keeps it in step with the sidebar. Verified in
+Chromium on every step at desktop and phone, axe-clean with the tour
+open. See DECISIONS 055. Left: green; owner to read the wording.
