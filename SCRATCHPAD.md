@@ -176,19 +176,14 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-07: Guide me tour.** Owner asked for a first-visit tour with Next
-and "Skip the Tour". Built `js/tour.js`: welcome card, 14 steps (roles,
-explorer, each of the 10 sidebar screens, backup), spotlight ring plus a
-card beside it (a bottom sheet on phones, which open the sidebar for
-sidebar steps), Back/Next/Skip, Esc, arrow keys, focus trap, page inert,
-"Take the tour" link in the sidebar footer. Shown once on a bare first
-visit only; the words are in editorial.json ("tour", the owner's to
-edit); `js/tour.test.js` keeps it in step with the sidebar. Verified in
-Chromium on every step at desktop and phone, axe-clean with the tour
-open. See DECISIONS 055. Left: green; owner to read the wording.
-
 **2026-12-07 (plain words):** owner: the "Back up" and "Restore" buttons
 are confusing. Now "Save to file" and "Load from file", with the sidebar
 messages and the tour's last step in the same words ("Saved to a file
 <date>", "Not saved to a file yet", "Loaded N plans from the file"). Ids
 and code names unchanged.
+
+**2026-12-07 (menu on small screens):** owner: the open menu hides the
+page; squeeze the page, or blur? Chose a dimmed page (opacity only) plus
+an x button, Esc, tap-outside, focus in and back, page inert; squeeze and
+blur rejected (DECISIONS 056). Tested at 390, 600 and 760 px, axe-clean
+with the menu open, the tour's phone steps unchanged.

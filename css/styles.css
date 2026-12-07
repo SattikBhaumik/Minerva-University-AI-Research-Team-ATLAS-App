@@ -253,7 +253,19 @@ html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-
   .channels-sidebar { transform: translateX(0); }
 }
 .sidebar-footer { margin-top: auto; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
-.sidebar-header { padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.sidebar-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -8px -8px -8px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-text); cursor: pointer; }
+.sidebar-close:hover { background: var(--color-surface-alt); }
+/* The dimmed page behind the open menu: opacity only, no blur (blur is
+   costly on phones). It does not exist once the sidebar is permanent. */
+.sidebar-scrim {
+  position: fixed; inset: 0; z-index: 99; background: rgba(20, 14, 8, 0.5); cursor: pointer;
+  opacity: 0; visibility: hidden; transition: opacity var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+}
+body.menu-open .sidebar-scrim { opacity: 1; visibility: visible; transition-delay: 0s; }
+body:has(.tour-card) .sidebar-scrim { opacity: 0; }
+@media (min-width: 768px) { .sidebar-scrim, .sidebar-close { display: none; } }
+.channels-sidebar { max-width: 86vw; }
 .sidebar-title { font-size: var(--type-section-header-size); font-weight: var(--type-section-header-weight); }
 .sidebar-nav-item {
   display: flex; align-items: center; gap: 12px; width: 100%;
@@ -717,3 +729,5 @@ details[open]::details-content { block-size: auto; }
 .tour-nav { display: flex; gap: var(--space-2); margin-left: auto; }
 @media (forced-colors: active) { .tour-spot { outline: 3px solid Highlight; } }
 @media print { .tour-spot, .tour-card { display: none; } }
+
+@media print { .sidebar-scrim { display: none; } }

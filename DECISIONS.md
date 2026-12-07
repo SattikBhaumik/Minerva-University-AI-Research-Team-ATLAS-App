@@ -1336,3 +1336,27 @@ interface, one click to skip, never shown twice.
 - `js/tour.test.js` fails when a sidebar screen has no tour step: add a
   step to `editorial.json` with every new screen, then run
   `tools/build_pathways.py`.
+
+---
+
+## 056: On small screens the menu is a panel over a dimmed page, not a squeeze and not a blur
+*Date: 2026-12-07*
+
+Below 768 px the sidebar slides over the page. While it is open the page
+behind is dimmed (a plain scrim, opacity only), cannot be tabbed into or
+read (`inert`), and the panel has an x button; Esc, that button, the dim
+area, picking a screen, or widening the window to 768 px all close it, and
+focus goes to the panel on open and back to the Menu button on close.
+
+**Why**: owner, 2026-12-07: the open menu "hides the content of the main
+page"; asked whether the page should resize into the remaining space, or
+blur. Squeezing leaves about 60 px of page at 320 px and re-flows every
+screen each time the menu moves. A blur (backdrop-filter) is the costly
+effect on mid-range phones and has no reliable opt-out outside Chromium
+(`reports/ATLAS UI and animation styles.md`). A dim scrim gives the same
+"this is now secondary" cue at the cost of one opacity fade.
+
+**How to apply**: keep the scrim opacity-only. Above 768 px the sidebar is
+permanent and none of this exists. If the owner wants a roomier
+side-by-side layout at middle widths, lower the 768 px breakpoint in
+`css/styles.css` and `js/app.js` (`smallScreen`) together.
