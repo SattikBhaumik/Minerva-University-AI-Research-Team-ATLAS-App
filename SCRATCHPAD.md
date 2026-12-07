@@ -176,16 +176,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-01 (access and search):** axe-core over every view (light,
-dark, 320 px, details open) went from 5 rules violated to 0 (heading
-levels, saved-toggle names, unique region names, tracker icons, blocked
-minor contrast); keyboard pass clean (visible focus on every control,
-skip link, explorer by keys). Added "Start here" (keeps a pathway in
-progress) and "Start a pathway" in empty states; canonical, per-view
-description and og:url, WebApplication JSON-LD, `sitemap.xml` (test
-keeps it in step with the screens), a noscript line. Left: green; a real
-screen-reader pass and Search Console are the owner's.
-
 **2026-12-07: Guide me tour.** Owner asked for a first-visit tour with Next
 and "Skip the Tour". Built `js/tour.js`: welcome card, 14 steps (roles,
 explorer, each of the 10 sidebar screens, backup), spotlight ring plus a
@@ -196,3 +186,9 @@ visit only; the words are in editorial.json ("tour", the owner's to
 edit); `js/tour.test.js` keeps it in step with the sidebar. Verified in
 Chromium on every step at desktop and phone, axe-clean with the tour
 open. See DECISIONS 055. Left: green; owner to read the wording.
+
+**2026-12-07 (plain words):** owner: the "Back up" and "Restore" buttons
+are confusing. Now "Save to file" and "Load from file", with the sidebar
+messages and the tour's last step in the same words ("Saved to a file
+<date>", "Not saved to a file yet", "Loaded N plans from the file"). Ids
+and code names unchanged.
