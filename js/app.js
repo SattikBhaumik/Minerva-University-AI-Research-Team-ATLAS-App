@@ -124,7 +124,7 @@
     });
 
     // Close mobile sidebar on navigation
-    $('channels-sidebar')?.classList.remove('open');
+    setMenu(false);
 
     if (!fromHistory) {
       const url = name === 'home' ? `?${location.hash}` : `?view=${name}${location.hash}`;
@@ -276,9 +276,25 @@
   const sidebar = $('channels-sidebar');
   const menuBtns = document.querySelectorAll('.menu-btn');
 
+  // Small screens: the menu is a panel over the page. While it is open the
+  // page behind is dimmed (body.menu-open), cannot be tabbed into or read
+  // (inert), and Esc, the close button or a tap on the dim area closes it.
+  const smallScreen = window.matchMedia('(max-width: 767px)');
   function setMenu(open) {
+    const wasOpen = sidebar?.classList.contains('open');
     sidebar?.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
     menuBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    const main = $('main-content');
+    if (main) main.inert = open && smallScreen.matches;
+    const skip = document.querySelector('.skip-link');
+    if (skip) skip.inert = open && smallScreen.matches;
+    // The button that was pressed is now behind the panel: focus moves in.
+    if (open && !wasOpen && smallScreen.matches) $('sidebar-close')?.focus({ preventScroll: true });
+  }
+  function closeMenuToButton() {
+    setMenu(false);
+    document.querySelector('.view:not([hidden]) .menu-btn')?.focus({ preventScroll: true });
   }
 
   function setSavedOpen(role, open) {
@@ -526,6 +542,13 @@
       if (e.detail.ok) setSavedOpen(e.detail.path[0], true);
     });
     menuBtns.forEach((b) => b.addEventListener('click', () => setMenu(!sidebar.classList.contains('open'))));
+    $('sidebar-close')?.addEventListener('click', closeMenuToButton);
+    $('sidebar-scrim')?.addEventListener('click', closeMenuToButton);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar?.classList.contains('open') && smallScreen.matches && !document.querySelector('.tour-card')) closeMenuToButton();
+    });
+    // Widening the window to the permanent sidebar leaves nothing to dim.
+    smallScreen.addEventListener('change', () => { if (!smallScreen.matches) setMenu(false); });
     // Phones: a tap outside the open sidebar closes it.
     document.addEventListener('click', (e) => {
       // A control the click just replaced (rename) is detached: not "outside".
