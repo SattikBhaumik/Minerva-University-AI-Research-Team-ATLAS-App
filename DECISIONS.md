@@ -1298,3 +1298,41 @@ an animated blur, the most expensive effect on mid-range Android.
   `js/pathways.js`).
 - No backdrop-filter glass, no third-party fonts: the serif is a system
   stack, so nothing is downloaded.
+
+---
+
+## 055: A first-visit "Guide me" tour, kept small and skippable
+*Date: 2026-12-07*
+
+ATLAS has a tour (`js/tour.js`): Next and Back through 14 steps, each
+jumping to a real screen, lighting its sidebar item (its heading on a
+phone) and saying in one line what it does. "Skip the tour" ends it at
+any step (and Esc does the same); "Take the tour" at the bottom of the
+sidebar replays it. The words are in `data/catalog/editorial.json`
+("tour"), which the owner edits.
+
+**Why**: owner, 2026-12-07: "Let's add a tour feature ... a Guide Me tour
+where click on Next and it jumps around features to give a description of
+what each module/tab does. There is also a Skip the Tour option in case
+we have already visited the site". It overrides the 2026-12-01 note
+against onboarding entries (the owner removed "Start here" because they
+did not like that button, not tours). Our own research
+(`reports/ATLAS finishing and launch priorities.md`) found that first-run
+tours did not raise task success (a study of 35 people per group), so the
+tour is built to cost little: one sentence per step, anchored on the real
+interface, one click to skip, never shown twice.
+
+**How to apply**:
+- Auto-start only on a bare first visit: no `#path=`, no `?view=`, not a
+  TV, not a crawler or automated browser (`navigator.webdriver`), and
+  only where "seen" can be saved (otherwise it would return every visit).
+  `?tour=1` forces it, for testing.
+- The only thing stored is `atlas_tour` ({state, at}) in this browser;
+  nothing is sent. It is not part of backups.
+- The page behind the tour is `inert`, focus is trapped in the card, Esc
+  skips, arrow keys step, and screen readers hear each step through a
+  polite live region. Jumps use `showView(view, true)`, so the tour adds
+  no browser-history entries and returns to the starting screen.
+- `js/tour.test.js` fails when a sidebar screen has no tour step: add a
+  step to `editorial.json` with every new screen, then run
+  `tools/build_pathways.py`.

@@ -691,3 +691,29 @@ details[open]::details-content { block-size: auto; }
 
 .pw-prompt:focus { outline: none; }
 .pw-prompt:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
+
+/* ---- Guide me tour (js/tour.js) ---- */
+.tour-link { display: block; margin-top: var(--space-2); padding: 2px 0; background: none; border: 0; color: var(--color-primary); text-decoration: underline; cursor: pointer; font: inherit; font-size: var(--type-caption-size); }
+/* The spotlight: a ring around the target, and everything else dimmed. */
+.tour-spot {
+  position: fixed; z-index: 900; pointer-events: none; border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 100vmax rgba(20, 14, 8, 0.55);
+  transition: opacity var(--dur-fast);
+}
+.tour-spot.is-scrim { left: 50%; top: 50%; width: 0; height: 0; box-shadow: 0 0 0 100vmax rgba(20, 14, 8, 0.55); }
+.tour-spot.is-hidden { opacity: 0; }
+.tour-card {
+  position: fixed; z-index: 901; width: min(340px, calc(100vw - 24px));
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); padding: var(--space-4);
+}
+.tour-card.is-moving { opacity: 0; }
+.tour-card.is-in { animation: tour-in var(--dur-base) var(--ease-out) both; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tour-count { text-transform: uppercase; letter-spacing: 0.04em; }
+.tour-title { margin: 2px 0 var(--space-2); }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
+.tour-nav { display: flex; gap: var(--space-2); margin-left: auto; }
+@media (forced-colors: active) { .tour-spot { outline: 3px solid Highlight; } }
+@media print { .tour-spot, .tour-card { display: none; } }

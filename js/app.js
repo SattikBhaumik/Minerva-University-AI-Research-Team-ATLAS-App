@@ -84,10 +84,10 @@
         heading = source ? document.querySelector(`#view-${currentView} .view-heading`) : null;
         if (heading) heading.style.viewTransitionName = NAME;
       });
-      t.finished.finally(() => { if (heading) heading.style.viewTransitionName = ''; if (source) source.style.viewTransitionName = ''; });
-    } else {
-      applyViewSwap(name, fromHistory, focusHeading);
+      return t.finished.finally(() => { if (heading) heading.style.viewTransitionName = ''; if (source) source.style.viewTransitionName = ''; }).catch(() => {});
     }
+    applyViewSwap(name, fromHistory, focusHeading);
+    return Promise.resolve();
   }
 
   function applyViewSwap(name, fromHistory, focusHeading = false) {
@@ -219,6 +219,16 @@
       if (errors.length) throw new Error(errors[0]);
       pathways = Pathways.mount(root, data);
       pathwaysData = data;
+      // The first-visit tour (js/tour.js): steps come with the pathway data.
+      if (data.tour && typeof Tour !== 'undefined') {
+        Tour.init({
+          data: data.tour,
+          // Jumps between screens without adding browser-history entries.
+          go: (view) => (currentView === view ? Promise.resolve() : showView(view, true, false)),
+          menu: setMenu,
+        });
+        Tour.maybeStart();
+      }
       API.getCatalog().then((cat) => {
         const pdf = (Object.values(data.courseInfo)[0] || { url: '' }).url.split('#')[0];
         Tools.init(cat, data, pdf);
@@ -468,6 +478,7 @@
       });
     });
     // Backups: a file the visitor keeps, so clearing the browser loses nothing.
+    $('tour-btn')?.addEventListener('click', () => { setMenu(false); if (typeof Tour !== 'undefined') Tour.start(); });
     $('backup-btn')?.addEventListener('click', () => {
       let reflect = null;
       try { reflect = JSON.parse(localStorage.getItem(Tools.REFLECT_KEY) || 'null'); } catch (err) { reflect = null; }

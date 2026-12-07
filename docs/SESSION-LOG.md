@@ -3,6 +3,12 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-01 (privacy):** at the owner's request, no personal name in
+the product: the app ID is now `app.atlasplanner.atlas` (was
+io.github.<username>.atlas) and the footer reads "Made by the Minerva
+University AI Research Team". The repo and site addresses still carry the
+GitHub username, which only moving the repo would change.
+
 **2026-12-01 (later): ATLAS's own look.** Found: the template's placeholder
 slate look; motion slow (a new layer done at 970 ms, the map at 1,800 ms)
 and animating blur. Done: owner picked research-report Direction B and
