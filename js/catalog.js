@@ -134,36 +134,49 @@ const Catalog = (() => {
       });
     }
 
+    // Each layer a saved path passes through: { id, node, holder }. A choice
+    // added after the plan was saved (addedLater) takes its default and the
+    // saved value moves on to the next layer, as in the explorer.
+    function walkPath(pathways, path) {
+      const out = [];
+      let id = pathways.start;
+      for (let i = 0; i < path.length; i++) {
+        const node = pathways.nodes[id];
+        if (!node) break;
+        let holder = node.kind === 'choice' ? node.options.find((o) => o.id === path[i]) : node;
+        if (!holder && node.addedLater) { holder = node.options.find((o) => o.id === node.addedLater); i--; }
+        if (!holder) break;
+        out.push({ id, node, holder });
+        id = node.kind === 'choice' ? holder.next : node.next;
+      }
+      out.push({ id, node: pathways.nodes[id], holder: null });
+      return out;
+    }
+
     // The courses a saved ATLAS plan names: every course code in the
     // options and steps it passed through.
     function planCourses(pathways, path) {
       const codes = new Set();
-      let id = pathways.start;
-      for (const value of path) {
-        const node = pathways.nodes[id];
-        if (!node) break;
-        const holder = node.kind === 'choice' ? node.options.find((o) => o.id === value) : node;
+      for (const { holder } of walkPath(pathways, path)) {
         if (!holder) break;
         const text = [holder.plan || '', ...(holder.courses || [])].join(' ');
         (text.match(CODE_RE) || []).forEach((c) => { if (course[c]) codes.add(c); });
         if (/Cornerstones/.test(holder.plan || '')) CORNERSTONES.flat().forEach((c) => codes.add(c));
-        id = node.kind === 'choice' ? holder.next : node.next;
       }
       return codes;
     }
 
     // The college a saved plan landed in (its "college-XX" step), or null.
     function planCollege(pathways, path) {
-      let id = pathways.start;
-      for (const value of path) {
-        if (id.startsWith('college-')) return id.slice('college-'.length);
-        const node = pathways.nodes[id];
-        if (!node) break;
-        const holder = node.kind === 'choice' ? node.options.find((o) => o.id === value) : node;
-        if (!holder) break;
-        id = node.kind === 'choice' ? holder.next : node.next;
-      }
-      return id && id.startsWith('college-') ? id.slice('college-'.length) : null;
+      const hit = walkPath(pathways, path).find((l) => l.id && l.id.startsWith('college-'));
+      return hit ? hit.id.slice('college-'.length) : null;
+    }
+
+    // Every major a saved plan names: its college, then a second major if
+    // it picked "Double major".
+    function planMajors(pathways, path) {
+      const second = walkPath(pathways, path).map((l) => l.holder && l.holder.secondMajor).filter(Boolean);
+      return [planCollege(pathways, path), ...second].filter(Boolean);
     }
 
     // Senior Tutorials the catalog lists for a major (Business: its practicum).
@@ -186,7 +199,7 @@ const Catalog = (() => {
     return {
       majorTutorials, CAPSTONE, creditSummary,
       course, COLLEGES, CORNERSTONES, prefixOf, prereqs, unlocks, core, concentrations, concentrationCourses,
-      majorRequirements, majorProgress, openNow, missingFor, minorStatus, planCourses, planCollege, credits,
+      majorRequirements, majorProgress, openNow, missingFor, minorStatus, walkPath, planCourses, planCollege, planMajors, credits,
     };
   }
 
