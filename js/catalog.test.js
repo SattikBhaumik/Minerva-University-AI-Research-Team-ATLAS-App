@@ -63,6 +63,16 @@ test('a saved plan maps back to its courses and college', () => {
   assert(C.planCollege(pathways, p) === 'NS', C.planCollege(pathways, p));
 });
 
+test('a double-major plan names both majors and both concentrations; an older plan still reads as one major', () => {
+  const p = ['applicant', 'build', 'cs', 'ok', 'ok', 'ok', 'ns', 'double', 'matter-and-energy', 'data-science-and-statistics', 'ok', 'grad'];
+  assert(JSON.stringify(C.planMajors(pathways, p)) === '["CS","NS"]', JSON.stringify(C.planMajors(pathways, p)));
+  const codes = C.planCourses(pathways, p);
+  ['NS111', 'NS142', 'CS110'].forEach((c) => assert(codes.has(c), `missing ${c}`));
+  const old = ['applicant', 'world', 'ns', 'ok', 'ok', 'ns110u', 'cs', 'matter-and-energy', 'ok', 'grad'];
+  assert(JSON.stringify(C.planMajors(pathways, old)) === '["NS"]', 'an older plan has one major');
+  assert(C.walkPath(pathways, old).some((l) => l.id === 'y4-NS'), 'an older plan still reaches Year 4');
+});
+
 test('open now drops alternatives of a requirement already met', () => {
   assert(C.openNow(has('NS110U'), ['NS']).includes('NS110L') === false, 'NS110L should drop once NS110U is taken');
   assert(C.openNow(has('NS110U'), []).includes('NS110L'), 'without a major, NS110L is still just a course');

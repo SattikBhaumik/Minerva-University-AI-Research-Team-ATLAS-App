@@ -103,6 +103,28 @@ test('every link shown is one of the verified links', () => {
   assert(unknown.length === 0, `unverified: ${unknown.join(', ')}`);
 });
 
+test('double major: every college pairs with every other, and its facts quote the catalog', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v411.json'), 'utf-8'));
+  const text = JSON.stringify(catalog);
+  const cols = ['AH', 'B', 'CS', 'NS', 'SS'];
+  cols.forEach((a) => cols.filter((b) => b !== a).forEach((b) => {
+    const n = data.nodes[`y2d-${a}-${b}`];
+    assert(n && n.addedLater === 'one', `y2d-${a}-${b}`);
+    const dbl = n.options.find((o) => o.id === 'double');
+    assert(dbl.secondMajor === b && dbl.next === `y3d-${a}-${b}`, `double ${a}-${b}`);
+    dbl.facts.slice(1).forEach((f) => assert(text.includes(JSON.stringify(f).slice(1, -1)), `not in the catalog: ${f}`));
+    assert(data.nodes[`y3d-${a}-${b}`].options.every((o) => o.next === `y3-${a}-1`), `y3d-${a}-${b} leads on to the first major`);
+  }));
+  const pair = data.nodes['y2d-CS-NS'].options.find((o) => o.id === 'double').facts.join(' ');
+  assert(/NS\/CS double majors/.test(pair), 'the CS/NS tutorial note is shown');
+});
+
+test('negative control: addedLater must name an option', () => {
+  const bad = clone(data);
+  bad.nodes['y2d-CS-NS'].addedLater = 'nope';
+  assert(Pathways.validate(bad).some((e) => e.includes('addedLater')), 'a bad addedLater slipped through');
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try { fn(); console.log(`✓ ${name}`); } catch (e) { console.error(`✗ ${name}: ${e.message}`); failed++; }

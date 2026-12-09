@@ -119,6 +119,61 @@ def conc_codes(c):
     return [x['code'] for x in c['courses'] if COURSE[x['code']]['type'] == 'Concentration']
 
 
+DM = ED['doubleMajor']
+
+
+def core_line(col):
+    return 'Core: ' + ', '.join(
+        'NS110U or NS110L' if c == 'NS110U' else f"{c} {COURSE[c]['title']}"
+        for c in core(col) if c != 'NS110L')
+
+
+def sentences(text):
+    return re.split(r'(?<=\.)\s+', text)
+
+
+def concentration_rule(col):
+    """The second major's own sentence on concentration courses."""
+    desc = MAJOR[COLLEGE[col][0]]['description']
+    return next((x for x in sentences(desc) if re.search(r'Majors (?:must complete 3|are required to take)', x)), None)
+
+
+def pair_note(a, b):
+    """The catalog's sentence about this pair of double majors, if any:
+    the second major's description first, then the first major's."""
+    pair = re.compile(rf'\b(?:{a}/{b}|{b}/{a})\b')
+    for col in (b, a):
+        for x in sentences(MAJOR[COLLEGE[col][0]]['description']):
+            if 'double major' in x and pair.search(x):
+                return x
+    return None
+
+
+def double_major_choice(col, o):
+    names = {'first': COLLEGE[col][0], 'second': COLLEGE[o][0]}
+    mins = [m['name'].split(' - ')[-1] for m in minors(o)]
+    minor_rule = CAT['minors'][0]['rules'][0] if CAT['minors'] else ''
+    one_keeps = (f"{COLLEGE[o][0]} minors stay open: {', '.join(mins)}." if mins
+                 else 'Counts toward the 20 credits from other colleges.')
+    double_keeps = 'A degree holds one or two majors and up to two minors.'
+    if mins:
+        double_keeps += f' {COLLEGE[o][0]} minors close. The catalog rule for every minor: "{minor_rule}"'
+    facts = [core_line(o)] + [x for x in (concentration_rule(o), pair_note(col, o)) if x]
+    return {
+        'kind': 'choice', 'stage': ED['years']['y2'],
+        'prompt': DM['prompt'].format(**names),
+        'addedLater': 'one',
+        'options': [
+            {'id': 'one', 'label': DM['oneLabel'], 'whatYouDo': DM['oneText'].format(**names),
+             'facts': [], 'keepsOpen': one_keeps, 'source': CATALOG_SRC, 'next': f'y3-{col}-1'},
+            {'id': 'double', 'label': DM['doubleLabel'], 'whatYouDo': DM['doubleText'].format(**names),
+             'facts': facts, 'keepsOpen': double_keeps, 'source': CATALOG_SRC,
+             'links': [college_link(o)], 'secondMajor': o,
+             'next': f'y3d-{col}-{o}', 'plan': f"second major: {COLLEGE[o][0]}"},
+        ],
+    }
+
+
 def conc_prereqs(c):
     return [x['code'] for x in c['courses'] if COURSE[x['code']]['type'] != 'Concentration']
 
@@ -274,7 +329,7 @@ def build():
             return {'id': o.lower(), 'name': COLLEGE[o][0], 'label': f'{COLLEGE[o][0]} core',
                     'whatYouDo': first_sentence(MAJOR[COLLEGE[o][0]]['description']),
                     'facts': facts, 'keepsOpen': keeps, 'source': CATALOG_SRC, 'links': [college_link(o)],
-                    'next': f'y3-{col}-1', 'plan': 'electives from ' + COLLEGE[o][0]}
+                    'next': f'y2d-{col}-{o}', 'plan': 'electives from ' + COLLEGE[o][0]}
         # Owner exception to the three-tab rule: all four other colleges in one row.
         opts = [elective(o) for o in others]
         for o in opts:
@@ -285,6 +340,12 @@ def build():
             'ownerException': ED['electivesException'],
             'options': opts,
         }
+
+        # One major or two: after picking a college for electives, the
+        # student may make it a second major. Old saved plans and links
+        # that predate this choice replay as "one" (addedLater).
+        for o in others:
+            nodes[f'y2d-{col}-{o}'] = double_major_choice(col, o)
 
         # Year 3 concentrations, catalog order
         concs = concentrations(col)
@@ -387,6 +448,18 @@ def build():
             ],
         }
 
+    # A double major's second concentration row: the second college's own
+    # row, leading on to the first major's.
+    for col in ORDER:
+        for o in ORDER:
+            if o == col:
+                continue
+            src = nodes[f'y3-{o}-1']
+            nodes[f'y3d-{col}-{o}'] = {
+                **src, 'prompt': DM['concentrationPrompt'].format(second=COLLEGE[o][0]) + src['prompt'],
+                'options': [{**opt, 'next': f'y3-{col}-1'} for opt in src['options']],
+            }
+
     nodes['end'] = {'kind': 'end', 'stage': 'Your plan', 'prompt': 'One possible plan, not a promise', 'note': ED['closingQuestion']}
     # Courses behind each tab or step, for the "About these courses" box.
     # Codes after "needs" and in "courses that need these" lines are
@@ -409,7 +482,7 @@ def build():
         return out
     # Only rows whose tabs are courses get the box: physics, electives, concentrations.
     for nid, n in nodes.items():
-        if n['kind'] != 'choice' or not re.match(r'(y2-|y2e-|y3-)', nid):
+        if n['kind'] != 'choice' or not re.match(r'(y2-|y2e-|y2d-|y3-|y3d-)', nid):
             continue
         for holder in n['options']:
             codes = own_codes(holder.get('facts') or holder.get('items') or [])

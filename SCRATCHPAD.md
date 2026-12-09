@@ -42,7 +42,8 @@
   changed watched page.
 - **Next actions**:
   1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
-     words: preference questions, the Guide me tour's wording, interview
+     words: preference questions, the Guide me tour's wording, the
+     double-major choice ("doubleMajor"), interview
      kit starter questions, still a draft) and confirms the Natural Sciences figure (ATLAS shows the
      brochure's 43.5% advanced degree and names its conflicting
      "Graduate Education 50%" as a conflict, not as a figure)
@@ -176,14 +177,22 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-07 (plain words):** owner: the "Back up" and "Restore" buttons
-are confusing. Now "Save to file" and "Load from file", with the sidebar
-messages and the tour's last step in the same words ("Saved to a file
-<date>", "Not saved to a file yet", "Loaded N plans from the file"). Ids
-and code names unchanged.
-
 **2026-12-07 (menu on small screens):** owner: the open menu hides the
 page; squeeze the page, or blur? Chose a dimmed page (opacity only) plus
 an x button, Esc, tap-outside, focus in and back, page inert; squeeze and
 blur rejected (DECISIONS 056). Tested at 390, 600 and 760 px, axe-clean
 with the menu open, the tour's phone steps unchanged.
+
+**2026-12-09: double major in the pathway.** Found: live on 2026-12-07.3,
+all checks green (a full re-check found nothing to fix). Owner asked for
+options in the pathway for people who want to double major. Built: after
+the Year 2 electives pick, "Keep X as electives, or make it a second
+major?" (One major / Double major); Double major shows the second
+college's core and the catalog's own sentences, then a second Year 3
+concentration row. Older saved plans and links replay as One major
+(`addedLater`). The Minors screen shows a plan's second major. Verified
+in Chromium at 1280 and 390 px (click-through to the end card, save,
+Minors screen, an older link), axe-clean light and dark at 320 px, all
+unit tests (new double-major tests with a negative control). See
+DECISIONS 057. Left: owner to read the "doubleMajor" words in
+editorial.json.

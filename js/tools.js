@@ -305,17 +305,9 @@ const Tools = (() => {
   /* ---------------- Compare plans ---------------- */
 
   function planSummary(entry) {
-    const rows = [];
-    let id = P.start;
-    for (const value of entry.path) {
-      const n = P.nodes[id];
-      if (!n) break;
-      const opt = n.kind === 'choice' ? n.options.find((o) => o.id === value) : n;
-      if (!opt) break;
-      if (n.kind === 'choice' && value !== 'more') rows.push([n.stage, opt.label]);
-      id = n.kind === 'choice' ? opt.next : n.next;
-    }
-    return rows;
+    return C.walkPath(P, entry.path)
+      .filter((l) => l.holder && l.node.kind === 'choice' && l.holder.id !== 'more')
+      .map((l) => [l.node.stage, l.holder.label]);
   }
 
   function renderCompare(root, saved) {
@@ -384,29 +376,31 @@ const Tools = (() => {
       (v) => { setQuery({ from: v }); renderMinors(root, saved); }).wrap);
     let have, majors;
     const plan = plans.find((p) => p.id === src);
-    if (plan) { have = C.planCourses(P, plan.path); majors = [C.planCollege(P, plan.path)].filter(Boolean); }
+    if (plan) { have = C.planCourses(P, plan.path); majors = C.planMajors(P, plan.path); }
     else { have = trackerCourses(); majors = loadTracker().majors; }
-    const second = q.get('second') || '';
-    head.append(select('Try a second major', [option('', 'None', !second), ...Object.entries(C.COLLEGES).filter(([k]) => !majors.includes(k)).map(([k, v]) => option(k, v.name, k === second))],
+    // A degree holds at most two majors: a plan that already has two offers no third.
+    const second = majors.length < 2 && !majors.includes(q.get('second')) ? q.get('second') || '' : '';
+    if (majors.length < 2) head.append(select('Try a second major', [option('', 'None', !second), ...Object.entries(C.COLLEGES).filter(([k]) => !majors.includes(k)).map(([k, v]) => option(k, v.name, k === second))],
       (v) => { setQuery({ second: v }); renderMinors(root, saved); }).wrap);
     root.append(head);
     root.append(el('p', 'caption', `Major${majors.length > 1 ? 's' : ''}: ${majors.map((m) => C.COLLEGES[m].name).join(', ') || 'none yet'} · ${have.size} courses counted. A degree allows up to two majors and two minors.`));
 
-    if (second) {
+    // A plan that picked "Double major" shows its second major here too.
+    [...majors.slice(1), second].filter(Boolean).forEach((col) => {
       const card = el('div', 'card');
-      card.append(el('h2', 'section-header', `${C.COLLEGES[second].name} as a second major`));
+      card.append(el('h2', 'section-header', `${C.COLLEGES[col].name} as a second major`));
       const ul = el('ul', 'tracker-status');
-      C.majorProgress(second, have).forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
+      C.majorProgress(col, have).forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
       card.append(ul);
       root.append(card);
-    }
+    });
     const list = el('div', 'minor-grid');
     C.minorStatus(have, majors)
       .sort((x, y) => (x.blocked - y.blocked) || (x.flexible - y.flexible) || (x.missing.length - y.missing.length))
       .forEach((m) => {
         const card = el('div', `card minor-card ${m.blocked ? 'is-blocked' : ''}`);
         card.append(el('p', 'caption', m.college), el('h2', 'body-strong', m.name));
-        if (m.blocked) card.append(el('p', 'caption', 'Not available: a minor must be in a different college from your major.'));
+        if (m.blocked) card.append(el('p', 'caption', `Not available: a minor must be in a different college from your major${majors.length > 1 ? 's' : ''}.`));
         else if (m.flexible) card.append(el('p', 'body', `Interdisciplinary; the catalog says it can be met in multiple ways. Listed: ${m.codes.join(', ')}.`));
         else {
           card.append(el('p', 'body', `${m.done.length} of ${m.codes.length} listed courses${m.missing.length ? '' : ' · complete'}`));

@@ -3,6 +3,12 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-07 (plain words):** owner: the "Back up" and "Restore" buttons
+are confusing. Now "Save to file" and "Load from file", with the sidebar
+messages and the tour's last step in the same words ("Saved to a file
+<date>", "Not saved to a file yet", "Loaded N plans from the file"). Ids
+and code names unchanged.
+
 **2026-12-07: Guide me tour.** Owner asked for a first-visit tour with Next
 and "Skip the Tour". Built `js/tour.js`: welcome card, 14 steps (roles,
 explorer, each of the 10 sidebar screens, backup), spotlight ring plus a

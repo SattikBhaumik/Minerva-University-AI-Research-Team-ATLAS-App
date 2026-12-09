@@ -112,6 +112,15 @@
     "collegeException": "2026-11-22, owner: \"display all five options instead of this branching here\" (Minervans already know Minerva's five colleges by name)."
   },
   "electivesException": "2026-11-23, owner: \"please remove this option of 'More Colleges' that is present anywhere and just give all the options in that row, if there is no space, you can expand the row to the next line\".",
+  "doubleMajor": {
+    "note": "Words for the double-major choice after Year 2 electives (owner, 2026-12-09: \"can you add options in the pathway on people who want to double major? please do so\"). {first} and {second} are college names, filled in by tools/build_pathways.py. Every fact under these tabs is quoted from the course catalog.",
+    "prompt": "Keep {second} as electives, or make it a second major?",
+    "oneLabel": "One major",
+    "oneText": "{second} courses count as electives.",
+    "doubleLabel": "Double major",
+    "doubleText": "Complete the {second} major as well as {first}.",
+    "concentrationPrompt": "Your second major, {second}. "
+  },
   "concentrationsException": "2026-11-22, owner: \"Do the same thing for 'More Concentrations' as you did for 'more Colleges', do it across anywhere where 'More Concentration' is available\".",
   "interviewKit": {
     "status": "draft",

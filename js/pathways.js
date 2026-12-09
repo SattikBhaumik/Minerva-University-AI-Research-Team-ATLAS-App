@@ -38,6 +38,7 @@ const Pathways = (() => {
         if (opts.length < MIN_OPTIONS || opts.length > max) {
           errors.push(`${id}: has ${opts.length} options; must be ${MIN_OPTIONS} to ${max}`);
         }
+        if (node.addedLater && !opts.some((o) => o.id === node.addedLater)) errors.push(`${id}: addedLater "${node.addedLater}" is not an option`);
         const seen = new Set();
         for (const o of opts) {
           if (!o.id || o.id === CONTINUE || seen.has(o.id)) errors.push(`${id}: bad or duplicate option id "${o.id}"`);
@@ -508,13 +509,17 @@ const Pathways = (() => {
     // the concentration picked (if any).
     function planName() {
       const parts = [];
+      const seconds = [];
       layers.forEach((l, i) => {
         const n = nodes[l.nodeId];
         if (n.stage === 'Your college') parts.push(n.prompt);
         if (l.nodeId.startsWith('y3-') && path[i] && path[i] !== 'more') {
           parts.push(n.options.find((o) => o.id === path[i]).label);
         }
+        const second = n.kind === 'choice' && (n.options.find((o) => o.id === path[i]) || {}).secondMajor;
+        if (second) seconds.push(`${nodes[`college-${second}`].prompt} (second major)`);
       });
+      parts.push(...seconds);
       return parts.join(' · ') || 'Untitled plan';
     }
 
@@ -525,9 +530,14 @@ const Pathways = (() => {
       layers = [];
       path = [];
       addLayer(data.start, false);
-      for (const value of values) {
+      for (let i = 0; i < values.length; i++) {
         const layer = layers[layers.length - 1];
-        if (!layer.select || !layer.select(value)) break;
+        if (layer.select && layer.select(values[i])) continue;
+        // A choice added after this link or plan was made (addedLater):
+        // take its stated default and try the same value on the next layer.
+        const added = nodes[layer.nodeId].addedLater;
+        if (added && values[i] !== added && layer.select && layer.select(added)) { i--; continue; }
+        break;
       }
       writePath(path);
       if (animate) {
