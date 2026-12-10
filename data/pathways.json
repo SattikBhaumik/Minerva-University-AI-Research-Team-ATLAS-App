@@ -472,10 +472,10 @@
   },
   "asOf": "2026-11-21",
   "tour": {
-    "about": "ATLAS's own words for the first-visit tour (js/tour.js): one short, factual line per screen. Written by the agent on 2026-12-07 at the owner's request ('add a tour feature'); the owner edits them here. Steps run in this order. A test fails if a sidebar screen has no step.",
+    "about": "ATLAS's own words for the first-visit tour (js/tour.js) and the \"?\" beside each screen's heading. Written by the agent on 2026-12-07 at the owner's request ('add a tour feature'), cut to four steps on 2026-12-10 after user feedback that 14 was too long; the owner edits them here. 'help' holds one line per screen; a test fails if a sidebar screen has none.",
     "welcome": {
       "title": "Welcome to ATLAS",
-      "text": "ATLAS helps you explore Minerva's degree pathways, plan courses and check costs and dates, using Minerva's own sources. A short tour shows what each part does. You can skip it now or take it later."
+      "text": "ATLAS helps you explore Minerva's degree pathways, plan courses and check costs and dates, using Minerva's own sources. Four quick steps show how it works. You can skip them now or take them later."
     },
     "steps": [
       {
@@ -494,105 +494,39 @@
         "text": "Answer a question and the next row opens below. Your picks build one possible plan, from Year 1 to after Minerva."
       },
       {
-        "id": "cities",
-        "view": "cities",
-        "target": ".tool-nav[data-view=\"cities\"]",
-        "phoneTarget": "#view-cities .view-heading",
-        "title": "Cities",
-        "text": "The four-year rotation, stop by stop, in Minerva's words. Add your own notes for each city."
-      },
-      {
-        "id": "faq",
-        "view": "faq",
-        "target": ".tool-nav[data-view=\"faq\"]",
-        "phoneTarget": "#view-faq .view-heading",
-        "title": "Minerva's answers",
-        "text": "Every question on Minerva's FAQ page, word for word. Search it, or browse Minerva's own categories."
-      },
-      {
-        "id": "map",
-        "view": "map",
-        "target": ".tool-nav[data-view=\"map\"]",
-        "phoneTarget": "#view-map .view-heading",
-        "title": "Prerequisite map",
-        "text": "Pick a course to see what it needs and what it opens."
-      },
-      {
-        "id": "tracker",
-        "view": "tracker",
-        "target": ".tool-nav[data-view=\"tracker\"]",
-        "phoneTarget": "#view-tracker .view-heading",
-        "title": "Course tracker",
-        "text": "For Minervans: tick the courses you have taken and see where you stand against your major's rules."
-      },
-      {
-        "id": "minors",
-        "view": "minors",
-        "target": ".tool-nav[data-view=\"minors\"]",
-        "phoneTarget": "#view-minors .view-heading",
-        "title": "Minors & double majors",
-        "text": "See which minors or second majors fit the courses you have planned or taken."
-      },
-      {
-        "id": "week",
-        "view": "week",
-        "target": ".tool-nav[data-view=\"week\"]",
-        "phoneTarget": "#view-week .view-heading",
-        "title": "Weekly workload",
-        "text": "Add up the handbook's hours per course and your own commitments to see what a week could look like."
-      },
-      {
-        "id": "cost",
-        "view": "cost",
-        "target": ".tool-nav[data-view=\"cost\"]",
-        "phoneTarget": "#view-cost .view-heading",
-        "title": "Four-year cost",
-        "text": "Minerva's published cost, with your own aid, travel and yearly increase, over four years."
-      },
-      {
-        "id": "calendar",
-        "view": "calendar",
-        "target": ".tool-nav[data-view=\"calendar\"]",
-        "phoneTarget": "#view-calendar .view-heading",
-        "title": "Deadlines",
-        "text": "Minerva's dates for your class, ready to add to your own calendar, plus the scholarships Minerva lists."
-      },
-      {
-        "id": "compare",
-        "view": "compare",
-        "target": ".tool-nav[data-view=\"compare\"]",
-        "phoneTarget": "#view-compare .view-heading",
-        "title": "Compare plans",
-        "text": "Put two saved plans side by side."
-      },
-      {
-        "id": "reflect",
-        "view": "reflect",
-        "target": ".tool-nav[data-view=\"reflect\"]",
-        "phoneTarget": "#view-reflect .view-heading",
-        "title": "Reflect on plans",
-        "text": "Write why you chose each course, weigh plans against your own criteria, and print a sheet for an advisor."
-      },
-      {
-        "id": "schools",
-        "view": "schools",
-        "target": ".tool-nav[data-view=\"schools\"]",
-        "phoneTarget": "#view-schools .view-heading",
-        "title": "Compare schools",
-        "text": "A blank grid for your own options. ATLAS fills in nothing: you add the schools and what matters to you."
+        "id": "screens",
+        "view": "home",
+        "target": ".sidebar-nav",
+        "sidebar": true,
+        "title": "Explore, Plan, Decide",
+        "text": "The other screens sit in three groups: Explore Minerva, Plan your courses, costs and dates, and Decide between plans and schools."
       },
       {
         "id": "keep",
         "view": "home",
         "target": ".sidebar-footer",
         "sidebar": true,
-        "title": "Keep your work",
-        "text": "Plans and notes stay in this browser only. Save them to a file to keep a copy, and load the file on another device."
+        "title": "Keep your work, find help",
+        "text": "Plans and notes stay in this browser only. Save them to a file to keep a copy. Not sure what a screen does? Tap the ? beside its heading."
       }
     ],
     "done": {
       "title": "That is the tour",
-      "text": "You can take it again any time from the bottom of the sidebar. Everything here is yours to explore in any order."
+      "text": "You can take it again any time from the bottom of the sidebar, and every screen has a ? beside its heading."
+    },
+    "help": {
+      "home": "Answer a question and the next row opens below. Your picks build one possible plan, from Year 1 to after Minerva.",
+      "cities": "The four-year rotation, stop by stop, in Minerva's words. Add your own notes for each city.",
+      "faq": "Every question on Minerva's FAQ page, word for word. Search it, or browse Minerva's own categories.",
+      "map": "Pick a course to see what it needs and what it opens.",
+      "tracker": "For Minervans: tick the courses you have taken and see where you stand against your major's rules.",
+      "minors": "See which minors or second majors fit the courses you have planned or taken.",
+      "week": "Add up the handbook's hours per course and your own commitments to see what a week could look like.",
+      "cost": "Minerva's published cost, with your own aid, travel and yearly increase, over four years.",
+      "calendar": "Minerva's dates for your class, ready to add to your own calendar, plus the scholarships Minerva lists.",
+      "compare": "Put two saved plans side by side.",
+      "reflect": "Write why you chose each course, weigh plans against your own criteria, and print a sheet for an advisor.",
+      "schools": "A blank grid for your own options. ATLAS fills in nothing: you add the schools and what matters to you."
     }
   },
   "notice": "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 to 30 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",

@@ -10,6 +10,9 @@
  * for good; "Take the tour" at the bottom of the sidebar replays it. The only
  * thing remembered is that it was seen: one key in this browser, nothing sent.
  *
+ * Help: a "?" beside each screen's heading opens that screen's one line
+ * ("help" in the same file). Tap or click to open, again or Esc to close.
+ *
  *   Tour.init({ data, go(view) -> Promise, menu(open) })
  *   Tour.maybeStart()   first-visit rules; Tour.start() replays at step 1
  *   ?tour=1             forces the welcome card (also under automation)
@@ -46,7 +49,52 @@ const Tour = (() => {
     try { localStorage.setItem('atlas_probe', '1'); localStorage.removeItem('atlas_probe'); return true; } catch (e) { return false; }
   }
 
-  function init(config) { cfg = config; }
+  function init(config) { cfg = config; addHelp(); }
+
+  /* ---------------- "?" beside each heading ---------------- */
+
+  const ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></svg>';
+  let openHelp = null;   // { btn, pop }
+
+  function setHelp(h, on) {
+    h.pop.hidden = !on;
+    h.btn.setAttribute('aria-expanded', String(on));
+    openHelp = on ? h : null;
+  }
+
+  function addHelp() {
+    const lines = (cfg.data && cfg.data.help) || {};
+    document.querySelectorAll('.view').forEach((view) => {
+      const name = view.id.replace('view-', '');
+      const heading = view.querySelector('.view-heading');
+      if (!lines[name] || !heading || view.querySelector('.help-btn')) return;
+      const wrap = el('span', 'help-wrap');
+      const btn = el('button', 'help-btn');
+      btn.type = 'button';
+      btn.innerHTML = ICON;
+      btn.setAttribute('aria-label', `What is ${heading.textContent}?`);
+      btn.setAttribute('aria-expanded', 'false');
+      const pop = el('p', 'body help-pop', lines[name]);
+      pop.id = `help-${name}`;
+      pop.hidden = true;
+      btn.setAttribute('aria-controls', pop.id);
+      const h = { btn, pop };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const on = pop.hidden;
+        if (openHelp && openHelp !== h) setHelp(openHelp, false);
+        setHelp(h, on);
+      });
+      wrap.append(btn, pop);
+      heading.after(wrap);
+    });
+    document.addEventListener('click', (e) => {
+      if (openHelp && !openHelp.pop.contains(e.target)) setHelp(openHelp, false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openHelp && !ui) { const b = openHelp.btn; setHelp(openHelp, false); b.focus(); }
+    });
+  }
 
   // Only a bare first visit: not a shared link, not a crawler or test
   // browser, not a TV, and only where "seen" can be remembered.

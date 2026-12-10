@@ -3,6 +3,12 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-07 (menu on small screens):** owner: the open menu hides the
+page; squeeze the page, or blur? Chose a dimmed page (opacity only) plus
+an x button, Esc, tap-outside, focus in and back, page inert; squeeze and
+blur rejected (DECISIONS 056). Tested at 390, 600 and 760 px, axe-clean
+with the menu open, the tour's phone steps unchanged.
+
 **2026-12-07 (plain words):** owner: the "Back up" and "Restore" buttons
 are confusing. Now "Save to file" and "Load from file", with the sidebar
 messages and the tour's last step in the same words ("Saved to a file
