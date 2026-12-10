@@ -47,10 +47,10 @@
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-10.3">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-10.4">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-12-10.3" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-12-10.4" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 
@@ -156,6 +156,14 @@
           <label class="btn btn-ghost btn-small" for="restore-input" title="Bring plans and notes back from a file you saved">Load from file</label>
           <input type="file" id="restore-input" accept="application/json,.json" class="sr-only">
         </div>
+        <fieldset class="appearance-switch">
+          <legend class="caption">Appearance</legend>
+          <div class="appearance-options">
+            <label><input type="radio" name="appearance" value="system"><span>System</span></label>
+            <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+            <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+          </div>
+        </fieldset>
         <label class="caption motion-switch"><input type="checkbox" id="motion-switch-input"> Reduce motion</label>
         <button class="tour-link caption" type="button" id="tour-btn">Take the tour</button>
       </div>
@@ -328,21 +336,21 @@
 
   </div>
 
-  <script src="js/compat.js?v=2026-12-10.3"></script>
-  <script src="js/api.js?v=2026-12-10.3"></script>
-  <script src="js/saved.js?v=2026-12-10.3"></script>
-  <script src="js/haptics.js?v=2026-12-10.3"></script>
-  <script src="js/pathways.js?v=2026-12-10.3"></script>
-  <script src="js/catalog.js?v=2026-12-10.3"></script>
-  <script src="js/tools.js?v=2026-12-10.3"></script>
-  <script src="js/guides.js?v=2026-12-10.3"></script>
-  <script src="js/tour.js?v=2026-12-10.3"></script>
-  <script src="js/app.js?v=2026-12-10.3"></script>
+  <script src="js/compat.js?v=2026-12-10.4"></script>
+  <script src="js/api.js?v=2026-12-10.4"></script>
+  <script src="js/saved.js?v=2026-12-10.4"></script>
+  <script src="js/haptics.js?v=2026-12-10.4"></script>
+  <script src="js/pathways.js?v=2026-12-10.4"></script>
+  <script src="js/catalog.js?v=2026-12-10.4"></script>
+  <script src="js/tools.js?v=2026-12-10.4"></script>
+  <script src="js/guides.js?v=2026-12-10.4"></script>
+  <script src="js/tour.js?v=2026-12-10.4"></script>
+  <script src="js/app.js?v=2026-12-10.4"></script>
   <!-- Additive smart-TV layer + Cast sender: both self-disable off-TV
        (tv.js adds html.tv only on a TV runtime; cast-sender no-ops when the
        Cast framework never loads). See docs/TV-PLATFORMS.md. -->
-  <link rel="stylesheet" href="tv.css?v=2026-12-10.3">
-  <script src="tv.js?v=2026-12-10.3"></script>
-  <script src="js/cast-sender.js?v=2026-12-10.3"></script>
+  <link rel="stylesheet" href="tv.css?v=2026-12-10.4">
+  <script src="tv.js?v=2026-12-10.4"></script>
+  <script src="js/cast-sender.js?v=2026-12-10.4"></script>
 </body>
 </html>

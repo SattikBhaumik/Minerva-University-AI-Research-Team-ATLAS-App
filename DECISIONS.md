@@ -1456,3 +1456,25 @@ returns an error from `compute_page` when the tool is missing, and the
 workflow installs that tool. Reproduce a CI-only finding locally with the
 tool hidden from PATH before re-reading the data.
 
+---
+
+## 060: Appearance is System, Light or Dark, chosen in the sidebar
+*Date: 2026-12-10*
+
+The sidebar footer has an Appearance control with three choices. System
+(the default) follows the device; Light and Dark override it.
+
+**Why**: owner, 2026-12-10: "add a system, light and dark mode in the
+site". The design tokens already generated a forced dark theme and a
+"not light" guard, but nothing let a person choose, and the start-up code
+only remembered "dark". Three native radios keep it keyboard and
+screen-reader correct with no custom widget.
+
+**How to apply**: the choice is `app_theme` in localStorage ("light" or
+"dark"; absent means System), applied before first paint in `js/app.js`
+so nothing flashes. It is a per-browser preference, not part of backups.
+A forced choice also sets both `theme-color` tags so the browser bar
+matches. New colors go in `design-tokens.json`, never in a
+`prefers-color-scheme` block of their own, or the switch cannot reach
+them.
+
