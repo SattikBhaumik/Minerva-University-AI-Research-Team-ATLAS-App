@@ -163,38 +163,52 @@ const Guides = (() => {
     const save = () => store('schools', s);
     const redraw = () => renderSchools(root);
 
-    function adder(label, placeholder, list, max) {
+    const del = (name, onClick) => { const b = el('button', 'saved-delete', '×'); b.type = 'button'; b.setAttribute('aria-label', `Remove ${name}`); b.addEventListener('click', onClick); return b; };
+    // What has been added shows at once, under its own box, before the grid
+    // exists; otherwise a first school seemed to vanish (owner, 2026-12-10).
+    function adder(label, placeholder, list, max, remove) {
+      const box = el('div', 'schools-adder');
       const row = el('div', 'tool-controls');
       const input = el('input', 'field-input');
       input.placeholder = placeholder;
       input.setAttribute('aria-label', label);
       const btn = el('button', 'btn btn-ghost', label); btn.type = 'button';
-      const add = () => { const v = input.value.trim(); if (v && list.length < max) { list.push({ id: uid(), name: v.slice(0, 60) }); save(); redraw(); } };
+      const add = () => { const v = input.value.trim(); if (v && list.length < max) { list.push({ id: uid(), name: v.slice(0, 60) }); save(); redraw(); root.querySelector(`input[aria-label="${label}"]`)?.focus(); } };
       btn.addEventListener('click', add);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
       if (list.length >= max) { input.disabled = true; btn.disabled = true; }
       row.append(input, btn);
-      return row;
+      box.append(row);
+      if (list.length) {
+        const chips = el('ul', 'schools-chips');
+        list.forEach((it) => { const li = el('li', 'schools-chip body'); li.append(it.name, del(it.name, () => remove(it.id))); chips.append(li); });
+        box.append(chips);
+      }
+      return box;
     }
+    const removeSchool = (id) => { s.schools = s.schools.filter((x) => x.id !== id); save(); redraw(); };
+    const removeCriterion = (id) => { s.criteria = s.criteria.filter((x) => x.id !== id); save(); redraw(); };
     const card = el('div', 'card');
-    card.append(adder('Add a school', 'Every school you are weighing, Minerva included', s.schools, MAX_SCHOOLS),
-      adder('Add a criterion', 'What matters to you: cost, class size, a city, a program', s.criteria, MAX_CRITERIA));
+    card.append(adder('Add a school', 'Every school you are weighing, Minerva included', s.schools, MAX_SCHOOLS, removeSchool),
+      adder('Add a criterion', 'What matters to you: cost, class size, a city, a program', s.criteria, MAX_CRITERIA, removeCriterion));
     root.append(card);
     if (!s.schools.length || !s.criteria.length) {
-      root.append(el('p', 'body', 'Add at least one school and one criterion. ATLAS fills in nothing: the facts come from each school\'s own pages, and the judgment is yours.'));
+      const need = !s.schools.length && !s.criteria.length ? 'Add at least one school and one criterion to start the grid.'
+        : !s.criteria.length ? 'Now add a criterion, such as cost or class size, to start the grid.'
+          : 'Now add a school to start the grid.';
+      root.append(el('p', 'body', `${need} ATLAS fills in nothing: the facts come from each school's own pages, and the judgment is yours.`));
       return;
     }
-    const del = (name, onClick) => { const b = el('button', 'saved-delete', '×'); b.type = 'button'; b.setAttribute('aria-label', `Remove ${name}`); b.addEventListener('click', onClick); return b; };
     const table = el('table', 'reflect-table schools-table');
     const hr = el('tr'); hr.append(el('th', null, 'Criterion'));
     s.schools.forEach((sc) => {
-      const th = el('th'); th.append(`${sc.name} `, del(sc.name, () => { s.schools = s.schools.filter((x) => x.id !== sc.id); save(); redraw(); }));
+      const th = el('th'); th.append(`${sc.name} `, del(sc.name, () => removeSchool(sc.id)));
       hr.append(th);
     });
     table.append(hr);
     s.criteria.forEach((cr) => {
       const tr = el('tr');
-      const th = el('th'); th.append(`${cr.name} `, del(cr.name, () => { s.criteria = s.criteria.filter((x) => x.id !== cr.id); save(); redraw(); }));
+      const th = el('th'); th.append(`${cr.name} `, del(cr.name, () => removeCriterion(cr.id)));
       tr.append(th);
       s.schools.forEach((sc) => {
         const td = el('td');
