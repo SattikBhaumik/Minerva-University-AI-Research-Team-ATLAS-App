@@ -639,12 +639,38 @@ const Tools = (() => {
       card.append(ul, srcp);
       root.append(card);
     }
+    // Search sites run by others: closed, then closed again per group, so
+    // nobody faces thirty links at once (owner rule against overwhelming applicants).
+    if (SITES && SITES.groups.length) {
+      const total = SITES.groups.reduce((n, g) => n + g.items.length, 0);
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `Scholarship search sites beyond Minerva (${total})`),
+        el('p', 'caption', 'Run by other organizations; neither Minerva nor ATLAS checks their listings. Many awards are only for US citizens or one country, so check that an award accepts international students at a university like Minerva. Never pay to apply.'));
+      SITES.groups.forEach((g) => {
+        const group = el('details', 'sch-group');
+        group.append(el('summary', 'body-strong', `${g.label} (${g.items.length})`));
+        const ul = el('ul', 'sch-list');
+        g.items.forEach((it) => {
+          const li = el('li', 'body');
+          const a = el('a', 'body-strong', it.name); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+          li.append(a);
+          if (it.says) li.append(el('span', 'caption sch-meta', `“${it.says}”`));
+          ul.append(li);
+        });
+        group.append(ul);
+        card.append(group);
+      });
+      card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${SITES.readOn}.`));
+      root.append(card);
+    }
     const src = el('p', 'caption pw-source');
     Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); const a = el('a', null, s.label); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; src.append(a); });
     root.append(src);
   }
 
   let SCH = null;
+  let SITES = null;
+  function setScholarshipSites(d) { SITES = d; }
   function setCalendar(cal) { CAL = cal; }
   function setScholarships(sch) { SCH = sch; }
 
@@ -654,5 +680,5 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, icsFor, ruleDates, TRACKER_KEY, REFLECT_KEY };
+  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, icsFor, ruleDates, TRACKER_KEY, REFLECT_KEY };
 })();

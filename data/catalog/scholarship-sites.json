@@ -1,0 +1,178 @@
+{
+  "readOn": "2026-12-10",
+  "about": "Scholarship search sites run by other organizations. Chosen by the agent on 2026-12-10 at the owner's request ('search the web and find scholarship databases that we can link'); each was opened on that date and its line ('says') is the site's own title or description, unedited. A draft: the owner approves, removes or adds entries here.",
+  "groups": [
+    {
+      "label": "For international students",
+      "items": [
+        {
+          "name": "IEFA",
+          "url": "https://www.iefa.org/",
+          "says": "Search our database for scholarships for international students - Find Financial Aid, International Scholarships, Loans and more"
+        },
+        {
+          "name": "InternationalScholarships.com",
+          "url": "https://www.internationalscholarships.com/",
+          "says": "Over 2000 scholarships for international students - Find Scholarships, Financial Aid Resources and Study Abroad Loans all in one place"
+        },
+        {
+          "name": "Funding for US Study (Institute of International Education)",
+          "url": "https://fundingusstudy.org/",
+          "says": "Funding for US Study Online is an extensive database of scholarships, fellowships and grants organized and maintained by the Institute of International Education."
+        },
+        {
+          "name": "InternationalStudent.com",
+          "url": "https://www.internationalstudent.com/scholarships/",
+          "says": "International Student Scholarship Search"
+        },
+        {
+          "name": "Scholars4Dev",
+          "url": "https://www.scholars4dev.com/",
+          "says": "International Scholarships for International Students 2027-2028 Undergraduate, Masters, PhD Scholarships"
+        },
+        {
+          "name": "WeMakeScholars",
+          "url": "https://www.wemakescholars.com/",
+          "says": "Discover and apply for thousands of International scholarships and connect with education loan lenders, making study abroad simpler than ever!"
+        },
+        {
+          "name": "IDP Hotcourses Abroad",
+          "url": "https://www.hotcoursesabroad.com/",
+          "says": "Explore study abroad options: 4,800+ universities, 32,000 courses, 7,000 scholarships, plus expert guides, advice, and tips worldwide."
+        },
+        {
+          "name": "ScholarshipsAds",
+          "url": "https://www.scholarshipsads.com/",
+          "says": "Fully funded Scholarships for international Students 2026 - 2027"
+        },
+        {
+          "name": "Scholarship Region",
+          "url": "https://www.scholarshipregion.com/",
+          "says": "Scholarship Region explores around the world to bring you the latest Scholarship opportunities and support you through the application process."
+        },
+        {
+          "name": "Opportunity Desk",
+          "url": "https://opportunitydesk.org/"
+        },
+        {
+          "name": "Youth Opportunities",
+          "url": "https://www.youthop.com/",
+          "says": "Youth Opportunities is the largest opportunity discovery platform for youth from all over the world. Browse different opportunities around the world."
+        },
+        {
+          "name": "Mladiinfo",
+          "url": "https://mladiinfo.eu/",
+          "says": "Scholarships, Jobs, Internships, Grants, Trainings, Contests - Your link to free education"
+        }
+      ]
+    },
+    {
+      "label": "Guides to paying for US study",
+      "items": [
+        {
+          "name": "EducationUSA (US Department of State)",
+          "url": "https://educationusa.state.gov/"
+        },
+        {
+          "name": "NAFSA: Financial Aid for Undergraduate International Students",
+          "url": "https://www.nafsa.org/about/about-international-education/financial-aid-undergraduate-international-students"
+        },
+        {
+          "name": "eduPASS",
+          "url": "https://www.edupass.org/",
+          "says": "eduPASS's guide is a resource for international students looking to study in the USA -- providing academic, cultural, and financial tips."
+        },
+        {
+          "name": "Study in the USA",
+          "url": "https://www.studyusa.com/en"
+        }
+      ]
+    },
+    {
+      "label": "By region",
+      "items": [
+        {
+          "name": "Opportunities for Africans",
+          "url": "https://www.opportunitiesforafricans.com/"
+        },
+        {
+          "name": "After School Africa",
+          "url": "https://www.afterschoolafrica.com/",
+          "says": "Apply for Scholarship Opportunities and Funding"
+        },
+        {
+          "name": "Buddy4Study (India)",
+          "url": "https://www.buddy4study.com/",
+          "says": "Buddy4Study is India's largest scholarship platform that connects scholarship and education loan providers with seekers. Find online scholarships and apply now."
+        },
+        {
+          "name": "Becas y Convocatorias (Latin America)",
+          "url": "https://becasyconvocatorias.org/",
+          "says": "Tenemos toda la información que necesitas para más de 2000 becas y convocatorias en 40 países. Dedicadas únicamente para latinoamericanos."
+        },
+        {
+          "name": "ICETEX (Colombia)",
+          "url": "https://web.icetex.gov.co/portal"
+        },
+        {
+          "name": "Estudar Fora (Brazil)",
+          "url": "https://www.estudarfora.org.br/",
+          "says": "Rumo às melhores universidades do mundo!"
+        }
+      ]
+    },
+    {
+      "label": "US search sites (most awards need US citizenship)",
+      "items": [
+        {
+          "name": "Fastweb",
+          "url": "https://www.fastweb.com/"
+        },
+        {
+          "name": "BigFuture Scholarship Search (College Board)",
+          "url": "https://bigfuture.collegeboard.org/scholarships"
+        },
+        {
+          "name": "Appily (formerly Cappex)",
+          "url": "https://www.appily.com/scholarships"
+        },
+        {
+          "name": "Scholarships360",
+          "url": "https://scholarships360.org/",
+          "says": "Scholarships360 is a scholarships website dedicated to finding great scholarship opportunities for students & providing financial aid advice."
+        },
+        {
+          "name": "Peterson's",
+          "url": "https://www.petersons.com/scholarship-search.aspx",
+          "says": "Scholarship Search Engine | Find Scholarships, Grant & Awards"
+        },
+        {
+          "name": "CollegeXpress",
+          "url": "https://www.collegexpress.com/scholarships/"
+        },
+        {
+          "name": "Unigo",
+          "url": "https://www.unigo.com/scholarships",
+          "says": "Scholarships for College 2026"
+        },
+        {
+          "name": "Sallie",
+          "url": "https://www.sallie.com/scholarships"
+        }
+      ]
+    },
+    {
+      "label": "In the US without citizenship",
+      "items": [
+        {
+          "name": "Immigrants Rising",
+          "url": "https://immigrantsrising.org/"
+        },
+        {
+          "name": "MALDEF Scholarship Resource Guide",
+          "url": "https://www.maldef.org/resources/scholarship-resource-guide-2026-2027/"
+        }
+      ]
+    }
+  ]
+}

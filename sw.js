@@ -21,6 +21,7 @@ const DATA = [
   'data/catalog/rotation.json',
   'data/catalog/faq.json',
   'data/catalog/scholarships.json',
+  'data/catalog/scholarship-sites.json',
   'data/catalog/costs.json',
 ];
 

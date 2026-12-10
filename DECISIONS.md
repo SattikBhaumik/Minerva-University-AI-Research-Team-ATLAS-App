@@ -1478,3 +1478,31 @@ matches. New colors go in `design-tokens.json`, never in a
 `prefers-color-scheme` block of their own, or the switch cannot reach
 them.
 
+---
+
+## 061: Scholarship search sites are linked, closed by default, in their own words
+*Date: 2026-12-10*
+
+The Deadlines screen has a second closed card, "Scholarship search sites
+beyond Minerva", under Minerva's own list. Inside, five closed groups
+hold 32 sites, each with its own one-line description in quotes.
+
+**Why**: owner, 2026-12-10: "lets go with option A, search the web and
+find scholarship databases that we can link ... atleast 50-100 if you can
+for international students". It meets the owner's standing rule against
+overwhelming applicants by staying closed twice over (card, then group),
+and the rule against AI-written copy by quoting each site's own title or
+description. Only sites that opened, are free, and list awards for
+students studying in the US were kept, so the count is 32, not 50: a
+padded list would point applicants at dead ends.
+
+**How to apply**:
+- Data: `data/catalog/scholarship-sites.json`, a draft the owner
+  approves. Add a site only after opening it; `says` is copied, never
+  written. One entry per host (checked by `js/guides.test.js`).
+- Keep out: sites that charge, sites for studying in another country,
+  sites for US students going abroad, and single programs (those belong
+  in Minerva's list or nowhere).
+- These links are not in `links.json`: many sit behind bot checks, so the
+  weekly freshness check would cry wolf. Re-open them by hand each term.
+

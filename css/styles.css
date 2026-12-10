@@ -613,6 +613,10 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .sch-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
 .sch-list li { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
 .sch-meta { display: block; }
+.sch-list a { color: var(--color-primary); }
+.sch-group { margin-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.sch-group > summary { cursor: pointer; padding: var(--space-2) 0; }
+.sch-group .sch-list { margin-top: 0; }
 .week-own { align-items: center; }
 .week-own .field-input:first-child { flex: 1 1 160px; }
 .week-hours { width: 5em; flex: 0 0 auto; }
