@@ -720,6 +720,9 @@ details[open]::details-content { block-size: auto; }
 .appearance-options input:checked + span { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--type-body-strong-weight); }
 .appearance-options label:hover input:not(:checked) + span { background: var(--color-surface-alt); color: var(--color-text); }
 .appearance-options input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: -3px; }
+.schools-adder + .schools-adder { margin-top: var(--space-3); }
+.schools-chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); padding: 0; }
+.schools-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px 4px 2px var(--space-3); border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); overflow-wrap: anywhere; }
 .motion-switch { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); cursor: pointer; }
 .motion-switch input { width: 18px; height: 18px; accent-color: var(--color-primary); }
 @media print { .pw-indicator { display: none; } }
