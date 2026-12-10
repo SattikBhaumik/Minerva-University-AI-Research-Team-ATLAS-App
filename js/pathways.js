@@ -392,7 +392,19 @@ const Pathways = (() => {
         k.forEach((code) => list.append(item(code, false)));
         reveal(animate, k.length > 0);
       }
-      // Nothing picked yet: every tab's courses, grouped under the tab's name.
+      // Nothing picked yet: one closed dropdown per tab, so a person opens
+      // only the one they want (owner, 2026-12-10: "it is too much information").
+      function group(label, codes) {
+        const li = el('li', 'pw-about-option');
+        const d = el('details');
+        const s = el('summary', 'body-strong pw-about-option-name');
+        s.append(label, el('span', 'caption pw-about-count', ` · ${codes.length} ${codes.length === 1 ? 'course' : 'courses'}`));
+        const ul = el('ul', 'pw-about-list');
+        codes.forEach((code) => ul.append(item(code, true)));
+        d.append(s, ul);
+        li.append(d);
+        return li;
+      }
       function preview(options, animate) {
         list.textContent = '';
         let any = false;
@@ -402,15 +414,13 @@ const Pathways = (() => {
           : [];
         if (common.length) {
           any = true;
-          list.append(el('li', 'caption pw-about-group', withCourses.length === 2 ? 'Common to both paths' : 'Common to all paths'));
-          common.forEach((code) => list.append(item(code, true)));
+          list.append(group(withCourses.length === 2 ? 'Common to both paths' : 'Common to all paths', common));
         }
         withCourses.forEach((opt) => {
           const own = known(opt.courses).filter((c) => !common.includes(c));
           if (!own.length) return;
           any = true;
-          list.append(el('li', 'caption pw-about-group', common.length ? `Only in ${opt.label}` : opt.label));
-          own.forEach((code) => list.append(item(code, true)));
+          list.append(group(common.length ? `Only in ${opt.label}` : opt.label, own));
         });
         reveal(animate, any);
       }

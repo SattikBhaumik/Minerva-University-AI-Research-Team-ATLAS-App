@@ -422,13 +422,17 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .pw-about-text { margin-top: var(--space-1); padding-left: var(--space-3); position: relative; }
 .pw-about-text::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-muted); }
 .pw-about-source .pw-source { margin-top: var(--space-1); }
+.pw-about-option + .pw-about-option { border-top: 1px solid var(--color-border); }
+.pw-about-option summary { padding: var(--space-2) 0; cursor: pointer; }
+.pw-about-count { color: var(--color-text-muted); font-weight: normal; white-space: nowrap; }
+.pw-about-option .pw-about-list { margin: 0 0 var(--space-3); }
 .pw-about.pw-reveal { animation: pw-soften var(--dur-base) var(--ease-out) both; }
 @media (min-width: 1100px) {
   .view-inner:has(#pathways-root) { max-width: 1040px; }
   .pw-row { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-4); align-items: stretch; }
   .pw-about { margin-top: 0; max-height: 70vh; overflow-y: auto; align-self: start; }
-  .pw-about summary { pointer-events: none; list-style: none; }
-  .pw-about summary::-webkit-details-marker { display: none; }
+  .pw-about > summary { pointer-events: none; list-style: none; }
+  .pw-about > summary::-webkit-details-marker { display: none; }
 }
 
 /* A new layer manifests in about 400 ms: the line draws down, the card
@@ -554,7 +558,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 @media print {
   body { height: auto; overflow: visible; display: block; }
   #main-content { overflow: visible; }
-  .channels-sidebar, .menu-btn, .pw-actions, .pw-about, .pw-notice, .skip-link, .pw-connector, .pw-continue { display: none !important; }
+  .channels-sidebar, .menu-btn, .help-wrap, .pw-actions, .pw-about, .pw-notice, .skip-link, .pw-connector, .pw-continue { display: none !important; }
   .view { padding: 0 !important; }
   .pw-card, .card { break-inside: avoid; border-color: #999; }
   .pw-tab:not(.is-selected) { display: none; }
@@ -705,6 +709,16 @@ details[open]::details-content { block-size: auto; }
 .pw-prompt:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
 
 /* ---- Guide me tour (js/tour.js) ---- */
+.view-head { position: relative; }
+.help-wrap { display: inline-flex; align-self: center; margin-right: auto; }
+.help-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-background); color: var(--color-text-muted); cursor: pointer; }
+.help-btn:hover, .help-btn[aria-expanded="true"] { color: var(--color-primary); border-color: var(--color-primary); }
+.help-pop {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: max-content; max-width: min(360px, 100%);
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  background: var(--color-background); box-shadow: 0 8px 24px rgba(20, 14, 8, 0.14);
+}
+.help-pop[hidden] { display: none; }
 .tour-link { display: block; margin-top: var(--space-2); padding: 2px 0; background: none; border: 0; color: var(--color-primary); text-decoration: underline; cursor: pointer; font: inherit; font-size: var(--type-caption-size); }
 /* The spotlight: a ring around the target, and everything else dimmed. */
 .tour-spot {

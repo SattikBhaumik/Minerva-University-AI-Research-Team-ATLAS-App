@@ -22,8 +22,9 @@ content hash and moves on every republish, so the page that links to it
 Normalization (so cosmetic churn is not a finding): HTML drops comments (Webflow
 "Last Published"), script/style/noscript/svg blocks and tags, unescapes entities,
 removes data-wf-* style ids and "Last Published" stamps, and collapses
-whitespace; PDFs use `pdftotext` text with whitespace collapsed (raw bytes if
-pdftotext is missing, which is then stable only for byte-identical files).
+whitespace; PDFs use `pdftotext` text with whitespace collapsed. Without
+pdftotext a PDF cannot be compared (the fingerprint is of its text), so the
+page is reported as unreadable, never as changed (CI installs poppler-utils).
 `--update-fingerprints` rewrites the file after a human re-checks the data.
 Watched-page network failures are findings only if other URLs answered; if no
 URL at all is reachable the run is exit 2 as before.
@@ -123,6 +124,8 @@ def compute_page(entry):
         if link is None:
             return None, None, "PDF link not found on linking page"
         url = link
+    if entry["kind"] == "pdf" and not shutil.which("pdftotext"):
+        return None, link, "cannot compare: pdftotext is not installed (poppler-utils)"
     status, _, body = fetch(url, raw=True)
     if status != 200:
         return None, link, "network error" if status is None else f"HTTP {status}"

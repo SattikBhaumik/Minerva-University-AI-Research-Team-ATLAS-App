@@ -1400,3 +1400,59 @@ tabs is quoted from the catalog; the prompt and tab words are in
 - `planMajors` gives a plan's majors; the Minors screen shows the second
   major's progress and hides "Try a second major" once a plan has two (a
   degree holds at most two).
+
+---
+
+## 058: A four-step tour, a "?" beside every heading, and course lists folded per option
+*Date: 2026-12-10*
+
+The Guide me tour is four steps: Applicant or Minervan, the pathway, the
+three sidebar groups, and saving to a file plus the "?". Each screen's
+heading has a "?" button that opens that screen's one line. Before a tab
+is picked, "About these courses" shows one closed dropdown per option
+("Matter and Energy · 3 courses") instead of every course at once.
+
+**Why**: owner, 2026-12-10: "I got user feedback that the tour is too
+long, how about we reduce it, and we can add a circular icon with
+question mark on it ... Or ... after clicking each tab on the left
+side-panel, there is a small box on the top right telling us what this
+information is about, and maybe when we click on the tab for the first
+time, the site dims". The "?" won: help on request, at the moment of the
+question. The dimming box would have been ten interruptions in place of
+one long tour, and a standing box costs phone space. Same day, on the
+course panel: "it is too much information, instead maybe give it a drop
+down option". This amends 055 (14 steps, one per screen).
+
+**How to apply**:
+- Words: `data/catalog/editorial.json` "tour": `steps` (at most four,
+  checked by `js/tour.test.js`) and `help` (one line per screen, keyed by
+  view; the test fails when a sidebar screen has none). Then run
+  `tools/build_pathways.py`.
+- The "?" opens on tap or click, never hover (phones and keyboards have
+  none); Esc or a tap elsewhere closes it and focus returns to the button.
+  It is hidden in print.
+- A picked tab still shows its own courses in full; the dropdowns are
+  only for the before-picking preview, so no one reads six lists to
+  choose one.
+
+---
+
+## 059: A freshness check that cannot read a page says so, never "changed"
+*Date: 2026-12-10*
+
+When the checker lacks a tool it needs (pdftotext for the handbook PDF),
+it reports the page as unreadable, and the weekly workflow installs
+poppler-utils.
+
+**Why**: issue #29 flagged the Undergraduate Student Handbook as changed
+every week. It had not changed: the fingerprint is of the PDF's text,
+CI had no pdftotext, and the checker silently fell back to hashing raw
+bytes. A false "Minerva changed something" teaches the owner to ignore
+the issue, which is worse than no check (an instrument says when it is
+blind; docs/DEVICE-HARNESSES.md).
+
+**How to apply**: any new watched page whose digest depends on a tool
+returns an error from `compute_page` when the tool is missing, and the
+workflow installs that tool. Reproduce a CI-only finding locally with the
+tool hidden from PATH before re-reading the data.
+

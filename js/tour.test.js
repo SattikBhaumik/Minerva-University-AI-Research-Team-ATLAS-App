@@ -1,6 +1,7 @@
 /**
- * The Guide me tour must stay in step with the app: every sidebar screen has
- * a step, every step points at something real, and the words stay short.
+ * The Guide me tour must stay short and in step with the app: at most four
+ * steps (user feedback, 2026-12-10: 14 was too long), every step points at
+ * something real, every screen has a "?" line, and the words stay short.
  * Run: node js/tour.test.js
  */
 const fs = require('node:fs');
@@ -20,10 +21,18 @@ test('pathways.json carries the tour from editorial.json', () => {
   assert(tour && JSON.stringify(tour) === JSON.stringify(editorial), 'run tools/build_pathways.py');
 });
 
-test('every sidebar screen has exactly one tour step, in sidebar order', () => {
-  const stepViews = tour.steps.map((s) => s.view).filter((v) => v !== 'home');
+test('the tour has at most four steps', () => {
+  assert(tour.steps.length >= 1 && tour.steps.length <= 4, `${tour.steps.length} steps`);
+});
+
+test('every screen has exactly one "?" line, and nothing else does', () => {
+  const views = ['home', ...sidebarViews];
   assert(sidebarViews.length >= 10, `found ${sidebarViews.length} sidebar screens`);
-  assert(JSON.stringify(stepViews) === JSON.stringify(sidebarViews), `steps ${stepViews} vs sidebar ${sidebarViews}`);
+  assert(JSON.stringify(Object.keys(tour.help).sort()) === JSON.stringify(views.slice().sort()), `help ${Object.keys(tour.help)} vs ${views}`);
+  Object.entries(tour.help).forEach(([v, t]) => {
+    assert(html.includes(`id="view-${v}"`), `no view ${v}`);
+    assert(t && t.length <= 200 && !/—|–/.test(t), `help ${v}`);
+  });
 });
 
 test('every step has an id, title and one short sentence or two; no em-dashes', () => {
@@ -43,6 +52,7 @@ test('every target selector names something in index.html', () => {
     const id = /#([\w-]+)/.exec(sel);
     if (id && !sel.includes(' .pw-layer')) return html.includes(`id="${id[1]}"`);
     if (sel.startsWith('.sidebar-nav .nav-group')) return html.includes('class="nav-group"');
+    if (sel === '.sidebar-nav') return /class="sidebar-nav[" ]/.test(html);
     if (sel === '.sidebar-footer') return html.includes('class="sidebar-footer"');
     if (sel === '#pathways-root .pw-layer') return html.includes('id="pathways-root"');
     return false;

@@ -156,6 +156,10 @@ never steals focus) are stated explicitly so they don't get
 
 ## Out of scope (intentionally)
 
+- A box per screen that dims the page on first visit (2026-12-10): ten
+  interruptions instead of one long tour; the "?" beside each heading
+  answers the same need on request. DECISIONS 058.
+
 Document explicitly-rejected ideas so future sessions don't
 re-litigate them. "We thought about this and chose not to design it
 now" is far more useful than silently re-arriving at the same answer.
@@ -177,12 +181,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-07 (menu on small screens):** owner: the open menu hides the
-page; squeeze the page, or blur? Chose a dimmed page (opacity only) plus
-an x button, Esc, tap-outside, focus in and back, page inert; squeeze and
-blur rejected (DECISIONS 056). Tested at 390, 600 and 760 px, axe-clean
-with the menu open, the tour's phone steps unchanged.
-
 **2026-12-09: double major in the pathway.** Found: live on 2026-12-07.3,
 all checks green (a full re-check found nothing to fix). Owner asked for
 options in the pathway for people who want to double major. Built: after
@@ -196,3 +194,29 @@ Minors screen, an older link), axe-clean light and dark at 320 px, all
 unit tests (new double-major tests with a negative control). See
 DECISIONS 057. Left: owner to read the "doubleMajor" words in
 editorial.json.
+
+**2026-12-10: shorter tour, "?" help, course dropdowns.** Found: PR #41
+(double major) open, all checks green. Owner: user feedback says the
+14-step tour is too long; suggested a "?" icon or a dimming info box per
+screen; also "About these courses" shows every option's courses at once,
+"too much information", wants a dropdown per option. Built: tour cut to
+4 steps (roles, pathway, the three sidebar groups, save to file and the
+"?"); a "?" button beside every screen heading opens that screen's one
+line (tap or click, Esc closes, focus returns); the per-screen lines moved
+to `tour.help` in editorial.json, unchanged words. Before a tab is
+picked, "About these courses" now lists one closed dropdown per option
+with its course count. The dim-on-first-visit box was rejected (DECISIONS
+058, SCRATCHPAD Out of scope). Verified in Chromium at 1280 (light) and
+390 px (dark): 4 tour steps, 12 "?" buttons, dropdowns open one at a time,
+axe 0 violations, no console errors; tour test with a negative control.
+Left: owner to read the new tour words in editorial.json.
+Later the same day: PR #41 had merged before the tour commit was pushed,
+so the tour work waits on a new PR. Freshness issue #29: the FAQ change
+was real (category "Waiting List" became "Wait List"; new answers on the
+application deadline and graduate aid), and the extractor broke on a
+renamed class; fixed and re-extracted. The financial aid change was the
+Regular Decision I deadline (January 5 to January 12), which ATLAS does
+not show. The handbook "change" was a false alarm: CI had no pdftotext,
+so it hashed raw bytes; reproduced locally, CI now installs poppler-utils
+and the checker says "cannot compare" instead of "changed" (DECISIONS 059).
+Fingerprints re-read 2026-12-10; a local run reports unchanged.
