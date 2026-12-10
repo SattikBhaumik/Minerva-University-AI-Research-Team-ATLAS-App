@@ -1,5 +1,5 @@
 {
-  "readOn": "2026-11-30",
+  "readOn": "2026-12-10",
   "pages": [
     {
       "label": "Academic calendar",
@@ -12,7 +12,7 @@
       "label": "Financial aid and tuition",
       "url": "https://www.minerva.edu/undergraduate/financial-aid/",
       "kind": "html",
-      "sha256": "33a1f282a74750585ce56e829fa046369726d4c3244582f35bd6f4246b95b40e",
+      "sha256": "4de7c460a5467a5a416e4d991962bf9ee8191c5774e70f5c140f70ab9e76ad38",
       "notes": "data/catalog/costs.json (cost of attendance, extras, aid deadline); tuition-fees redirects here"
     },
     {
@@ -35,7 +35,7 @@
       "label": "FAQs",
       "url": "https://www.minerva.edu/faqs/",
       "kind": "html",
-      "sha256": "a30293d9de4b1b29dfc3101d7415a4fdc0aaa51a9154a7e1393196e9fe4d8630",
+      "sha256": "e1558a32f84dc4fcf2ea744bceaed2f5483972063e7abde3f3978f39436b44b7",
       "notes": "data/catalog/faq.json (re-run tools/extract_faq.py)"
     },
     {

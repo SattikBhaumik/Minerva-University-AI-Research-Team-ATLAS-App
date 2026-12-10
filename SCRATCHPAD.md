@@ -210,3 +210,13 @@ with its course count. The dim-on-first-visit box was rejected (DECISIONS
 390 px (dark): 4 tour steps, 12 "?" buttons, dropdowns open one at a time,
 axe 0 violations, no console errors; tour test with a negative control.
 Left: owner to read the new tour words in editorial.json.
+Later the same day: PR #41 had merged before the tour commit was pushed,
+so the tour work waits on a new PR. Freshness issue #29: the FAQ change
+was real (category "Waiting List" became "Wait List"; new answers on the
+application deadline and graduate aid), and the extractor broke on a
+renamed class; fixed and re-extracted. The financial aid change was the
+Regular Decision I deadline (January 5 to January 12), which ATLAS does
+not show. The handbook "change" was a false alarm: CI had no pdftotext,
+so it hashed raw bytes; reproduced locally, CI now installs poppler-utils
+and the checker says "cannot compare" instead of "changed" (DECISIONS 059).
+Fingerprints re-read 2026-12-10; a local run reports unchanged.

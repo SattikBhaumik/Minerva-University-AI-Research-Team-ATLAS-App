@@ -27,7 +27,7 @@ for i, s in enumerate(starts):
     items = []
     for it in re.split(r'<div role="listitem" class="w-dyn-item">', seg)[1:]:
         q = re.search(r'line-break---pre-wrap">(.*?)</div>', it, re.S)
-        a = re.search(r'<div class="w-richtext">(.*?)</div></div></div></nav>', it, re.S)
+        a = re.search(r'<div class="[^"]*\bw-richtext">(.*?)</div></div></div></nav>', it, re.S)
         links = []
         for l in re.findall(r'<a [^>]*?href="([^"]+)"', a.group(1)):
             l = unescape(l)

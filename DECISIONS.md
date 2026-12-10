@@ -1435,3 +1435,24 @@ down option". This amends 055 (14 steps, one per screen).
   only for the before-picking preview, so no one reads six lists to
   choose one.
 
+---
+
+## 059: A freshness check that cannot read a page says so, never "changed"
+*Date: 2026-12-10*
+
+When the checker lacks a tool it needs (pdftotext for the handbook PDF),
+it reports the page as unreadable, and the weekly workflow installs
+poppler-utils.
+
+**Why**: issue #29 flagged the Undergraduate Student Handbook as changed
+every week. It had not changed: the fingerprint is of the PDF's text,
+CI had no pdftotext, and the checker silently fell back to hashing raw
+bytes. A false "Minerva changed something" teaches the owner to ignore
+the issue, which is worse than no check (an instrument says when it is
+blind; docs/DEVICE-HARNESSES.md).
+
+**How to apply**: any new watched page whose digest depends on a tool
+returns an error from `compute_page` when the tool is missing, and the
+workflow installs that tool. Reproduce a CI-only finding locally with the
+tool hidden from PATH before re-reading the data.
+

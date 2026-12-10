@@ -30,6 +30,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      # The handbook fingerprint is of its text, so pdftotext must be here.
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
       - name: Check Minerva pages against ATLAS data
         id: check
         run: |

@@ -1,5 +1,5 @@
 {
-  "readOn": "2026-11-22",
+  "readOn": "2026-12-10",
   "source": {
     "label": "Minerva University FAQs",
     "url": "https://www.minerva.edu/faqs/"
@@ -83,8 +83,9 @@
         },
         {
           "q": "When is the application deadline?",
-          "a": "Minerva offers multiple admission cycles for students who would like to start in the Fall semester each year. Students can submit only one application per academic year. Review the current application deadlines here.",
+          "a": "Undergraduate: Minerva offers multiple admission cycles (Early Action, Regular Decision) for students who would like to start in the Fall semester each year. Students can submit only one application per academic year. Review the current undergraduate application deadlines here.\nGraduate (MDA and CDA): Applications open on September 1 and admissions decisions are made on a rolling basis, so applying earlier means hearing back sooner. The priority deadline for scholarship funding is January 15. Applications submitted after that date are still welcome, but scholarship funding will be limited. Review the current graduate application deadlines and key dates here.",
           "links": [
+            "https://www.minerva.edu/undergraduate/admissions/",
             "https://www.minerva.edu/graduate/admissions/#Admissions-Cycles"
           ]
         },
@@ -221,8 +222,13 @@
       ]
     },
     {
-      "name": "Waiting List",
+      "name": "Wait List",
       "items": [
+        {
+          "q": "Does Minerva University have a waitlist for admissions?",
+          "a": "Yes, Minerva University utilizes a waitlist for admissions. This allows us to provide opportunities to more students as spaces become available.",
+          "links": []
+        },
         {
           "q": "I joined the waitlist but no longer want to be considered for admission by Minerva University. What should I do?",
           "a": "If you are on the active waitlist and no longer wish to be, please email enroll@minerva.edu to request to be withdrawn from the waitlist.",
@@ -247,12 +253,14 @@
         },
         {
           "q": "When can I expect to hear back from Minerva University regarding the waitlist?",
-          "a": "We anticipate being in touch with waitlisted candidates beginning in early May. We will communicate with students on the active waitlist frequently in order to provide updates. If you have any further questions or need assistance, please contact our admissions team at enroll@minerva.edu.",
-          "links": []
+          "a": "We anticipate being in touch with waitlisted candidates on a rolling basis beginning in early 2027. We will communicate with students on the active waitlist frequently in order to provide updates. If you have any further questions or need assistance, please contact our admissions team at enroll@minerva.edu.",
+          "links": [
+            "mailto:enroll@minerva.edu"
+          ]
         },
         {
           "q": "What steps do I need to take to be on the waitlist?",
-          "a": "Students who are offered the option of joining the active waitlist must confirm their interest in joining the list no later than May 1. Instructions on how to join the waitlist are outlined in the decision letter. Only students who take action by this date will continue to be considered for admission.",
+          "a": "Students who are offered the option of joining the active waitlist must confirm their interest in joining the list. Instructions on how to join the waitlist are outlined in the decision letter. Only students who take action will continue to be considered for admission. We recommend joining the waitlist as soon as possible in order to have the highest chance of being considered for admission.",
           "links": []
         },
         {
@@ -263,11 +271,6 @@
         {
           "q": "How does the Minerva University waitlist work?",
           "a": "The waitlist is a tool we use to offer admission to qualified students if spots become available after the initial decision deadline. Applicants on the waitlist are not guaranteed admission but remain in consideration.",
-          "links": []
-        },
-        {
-          "q": "Does Minerva University have a waitlist for admissions?",
-          "a": "Yes, Minerva University utilizes a waitlist for admissions. This allows us to provide opportunities to more students as spaces become available.",
           "links": []
         }
       ]
@@ -389,8 +392,10 @@
       "items": [
         {
           "q": "Do you offer financial aid for the graduate or executive education programs?",
-          "a": "No. We do not offer financial aid for our graduate or executive education programs.",
-          "links": []
+          "a": "Yes. All admitted MDA students are automatically evaluated for scholarship support, with no separate application or essays required. Low-interest student loans, installment payment plans, and named scholarships are also available here.",
+          "links": [
+            "https://www.minerva.edu/graduate/tuition-finances/"
+          ]
         },
         {
           "q": "What is Minerva’s tuition for the World Wise Executive Leadership program?",
