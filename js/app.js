@@ -183,6 +183,7 @@
     rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: 'cities' },
     faq: { get: () => API.getFaq(), set: (d) => Guides.setData('faq', d), view: 'faq' },
     scholarships: { get: () => API.getScholarships(), set: (d) => Tools.setScholarships(d), view: 'calendar' },
+    scholarshipSites: { get: () => API.getScholarshipSites(), set: (d) => Tools.setScholarshipSites(d), view: 'calendar' },
     costs: { get: () => API.getCosts(), set: (d) => Guides.setData('costs', d), view: 'cost' },
   };
   const lazyStarted = new Set();
@@ -206,7 +207,7 @@
     if (name === 'calendar') Tools.renderCalendar(root);
     if (name === 'cities') { Guides.renderCities(root); loadOnce('rotation'); }
     if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); }
-    if (name === 'calendar') loadOnce('scholarships');
+    if (name === 'calendar') { loadOnce('scholarships'); loadOnce('scholarshipSites'); }
     if (name === 'schools') Guides.renderSchools(root);
     if (name === 'week') Guides.renderWeek(root, handbookUrl);
     if (name === 'cost') { Guides.renderCost(root); loadOnce('costs'); }

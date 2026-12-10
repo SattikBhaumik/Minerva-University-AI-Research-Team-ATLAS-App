@@ -71,6 +71,22 @@ test('faq.json: every category has answered questions from minerva.edu', () => {
   });
 });
 
+test('scholarship-sites.json: grouped https links, no repeats, at most a few groups', () => {
+  const s = read('scholarship-sites.json');
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(s.readOn), 'readOn');
+  assert(s.groups.length >= 1 && s.groups.length <= 6, `groups ${s.groups.length}`);
+  const seen = new Set();
+  s.groups.forEach((g) => {
+    assert(g.label && g.items.length, `empty group ${g.label}`);
+    g.items.forEach((it) => {
+      assert(it.name && /^https:\/\//.test(it.url), `bad link ${it.name}`);
+      const host = new URL(it.url).hostname.replace(/^www\./, '');
+      assert(!seen.has(host), `repeat ${host}`); seen.add(host);
+      assert(!it.says || !/minerva\.edu/i.test(it.url), 'Minerva pages belong in scholarships.json');
+    });
+  });
+});
+
 test('scholarships.json: names, and dates only when complete', () => {
   const s = read('scholarships.json');
   assert(s.items.length > 0, 'items');
