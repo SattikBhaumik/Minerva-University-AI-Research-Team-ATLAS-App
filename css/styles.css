@@ -674,6 +674,10 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .cost-table td:nth-child(n+2), .cost-table th:nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .map-words { margin-top: var(--space-3); }
 .map-words p + p { margin-top: var(--space-2); }
+/* Wide screens: clear the fixed sidebar, as the views do, and center in what is left. */
+@media (min-width: 768px) {
+  .site-footer { margin-left: max(calc(var(--sidebar-width) + var(--space-4)), calc((100% + var(--sidebar-width) - 1040px) / 2)); margin-right: max(var(--space-4), calc((100% - var(--sidebar-width) - 1040px) / 2)); }
+}
 @media print { .site-footer { display: none; } }
 @media (max-width: 599px) {
   /* Phones: each year becomes a labeled block instead of a wide row. */
@@ -710,7 +714,7 @@ details[open]::details-content { block-size: auto; }
 
 /* ---- Guide me tour (js/tour.js) ---- */
 .view-head { position: relative; }
-.help-wrap { display: inline-flex; align-self: center; margin-right: auto; }
+.help-wrap { display: inline-flex; align-self: flex-start; margin-right: auto; margin-top: calc((var(--type-page-title-size) * 1.2 - 32px) / 2); }
 .help-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-background); color: var(--color-text-muted); cursor: pointer; }
 .help-btn:hover, .help-btn[aria-expanded="true"] { color: var(--color-primary); border-color: var(--color-primary); }
 .help-pop {

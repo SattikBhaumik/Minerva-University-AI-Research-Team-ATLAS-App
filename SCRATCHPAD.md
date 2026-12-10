@@ -220,3 +220,8 @@ not show. The handbook "change" was a false alarm: CI had no pdftotext,
 so it hashed raw bytes; reproduced locally, CI now installs poppler-utils
 and the checker says "cannot compare" instead of "changed" (DECISIONS 059).
 Fingerprints re-read 2026-12-10; a local run reports unchanged.
+After PR #42 went live the owner saw the footer under the sidebar and the
+"?" sitting below the heading's text. Footer now clears the sidebar and
+centers in the rest (as the views do); the "?" is centered on the
+heading's first line. Measured at 390, 806, 1280 and 1600 px: button and
+line centers match exactly, footer starts right of the sidebar.
