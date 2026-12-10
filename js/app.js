@@ -20,7 +20,8 @@
   let saved = null;
   let motion = null;
   try { saved = localStorage.getItem('app_theme'); motion = localStorage.getItem('atlas_motion'); } catch (e) { saved = null; }
-  if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  // Appearance: 'light' or 'dark' if chosen in the sidebar; nothing means follow the device.
+  if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
   // The in-app "Reduce motion" switch, applied before anything animates.
   if (motion === 'reduce') document.documentElement.classList.add('reduce-motion');
 })();
@@ -576,6 +577,34 @@
       });
       deviceReduces.addEventListener('change', syncMotion);
       syncMotion();
+    }
+    // Appearance: System follows the device; Light or Dark is remembered in this browser only.
+    const themeInputs = document.querySelectorAll('input[name="appearance"]');
+    if (themeInputs.length) {
+      const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+      metas.forEach((m) => { m.dataset.content = m.content; });
+      const applyTheme = (value) => {
+        const root = document.documentElement;
+        if (value === 'light' || value === 'dark') root.setAttribute('data-theme', value); else root.removeAttribute('data-theme');
+        // The browser bar follows the page: a forced choice paints both theme-color tags.
+        const forced = metas.find((m) => (m.getAttribute('media') || '').includes(value));
+        metas.forEach((m) => { m.content = forced ? forced.dataset.content : m.dataset.content; });
+      };
+      let current = 'system';
+      try { current = localStorage.getItem('app_theme') || 'system'; } catch (err) { current = 'system'; }
+      if (current !== 'light' && current !== 'dark') current = 'system';
+      themeInputs.forEach((input) => {
+        input.checked = input.value === current;
+        input.addEventListener('change', () => {
+          if (!input.checked) return;
+          applyTheme(input.value);
+          try {
+            if (input.value === 'system') localStorage.removeItem('app_theme'); else localStorage.setItem('app_theme', input.value);
+          } catch (err) { /* storage blocked: the choice lasts until reload */ }
+          if (typeof Haptics !== 'undefined') Haptics.selection();
+        });
+      });
+      applyTheme(current);
     }
     // Typing in any tool changes what a backup would hold; recheck shortly after.
     let backupTimer = null;
