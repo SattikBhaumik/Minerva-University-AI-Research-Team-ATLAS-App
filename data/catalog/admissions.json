@@ -1,0 +1,367 @@
+{
+  "readOn": "2026-12-11",
+  "sources": {
+    "admissions": {
+      "label": "Minerva Undergraduate Admissions",
+      "url": "https://www.minerva.edu/undergraduate/admissions/"
+    },
+    "aid": {
+      "label": "Minerva Tuition & Financial Aid",
+      "url": "https://www.minerva.edu/undergraduate/financial-aid/"
+    },
+    "admitWelcome": {
+      "label": "Minerva Admit Welcome",
+      "url": "https://www.minerva.edu/admit-welcome/"
+    },
+    "parents": {
+      "label": "Minerva Parents of Admits",
+      "url": "https://www.minerva.edu/parents-of-admits/"
+    },
+    "blog": {
+      "label": "Minerva blog: Applying to Minerva? 5 Tips Before You Hit Submit",
+      "url": "https://www.minerva.edu/blog/applying-to-minerva-5-tips-before-you-hit-submit/",
+      "published": "2026-12-02"
+    }
+  },
+  "roundsNote": {
+    "quote": "Deadlines and decision timelines vary by cycle.",
+    "sources": [
+      "admissions",
+      "aid"
+    ]
+  },
+  "rounds": [
+    {
+      "round": "Early Action (Binding Optional)",
+      "admissionsDeadline": {
+        "text": "November 1",
+        "start": "2026-11-01",
+        "yearInferred": true
+      },
+      "aidDeadline": {
+        "text": "November 8",
+        "start": "2026-11-08",
+        "yearInferred": true
+      },
+      "decisionBy": {
+        "text": "December 18",
+        "start": "2026-12-18",
+        "yearInferred": true
+      },
+      "sources": [
+        "admissions",
+        "aid"
+      ]
+    },
+    {
+      "round": "Regular Decision I",
+      "admissionsDeadline": {
+        "text": "January 12",
+        "start": "2027-01-12",
+        "yearInferred": true
+      },
+      "aidDeadline": {
+        "text": "January 12",
+        "start": "2027-01-12",
+        "yearInferred": true
+      },
+      "decisionBy": {
+        "text": "February 26",
+        "start": "2027-02-26",
+        "yearInferred": true
+      },
+      "sources": [
+        "admissions",
+        "aid"
+      ],
+      "conflict": "rd1-deadline"
+    },
+    {
+      "round": "Regular Decision II",
+      "admissionsDeadline": {
+        "text": "March 2",
+        "start": "2027-03-02",
+        "yearInferred": true
+      },
+      "aidDeadline": {
+        "text": "March 9",
+        "start": "2027-03-09",
+        "yearInferred": true
+      },
+      "decisionBy": {
+        "text": "April 12",
+        "start": "2027-04-12",
+        "yearInferred": true
+      },
+      "sources": [
+        "admissions",
+        "aid"
+      ]
+    }
+  ],
+  "cssProfileOpens": {
+    "quote": "The CSS Profile opens on October 1, 2026.",
+    "start": "2026-10-01",
+    "yearInferred": false,
+    "sources": [
+      "aid"
+    ]
+  },
+  "afterDecision": [
+    {
+      "id": "agreement",
+      "what": "Enrollment Agreement",
+      "quote": "Sign the enrollment agreement by May 1",
+      "start": "2027-05-01",
+      "yearInferred": true,
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "id": "deposit",
+      "what": "Enrollment deposit",
+      "quote": "All admitted students are required to pay the Enrollment Deposit by May 1, 2027, to secure their place at Minerva.",
+      "start": "2027-05-01",
+      "yearInferred": false,
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "id": "aid-accept",
+      "what": "Accept aid",
+      "quote": "Accept your financial aid package by May 8 (if applicable)",
+      "start": "2027-05-08",
+      "yearInferred": true,
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "id": "aid-appeal",
+      "what": "Aid appeal",
+      "quote": "Appeals must be submitted within 10 calendar days of the financial aid decision release date.",
+      "start": null,
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "id": "deferral",
+      "what": "Deferral petition",
+      "quote": "Students have until June 15 to file a petition to defer their matriculation to a future year.",
+      "start": "2027-06-15",
+      "yearInferred": true,
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "id": "binding",
+      "what": "Binding enrollment",
+      "quote": "If admitted through the binding option, you are required to enroll and withdraw applications to other institutions within 10 days of receiving your admissions decision.",
+      "start": null,
+      "sources": [
+        "admissions"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "rd1-deadline",
+      "what": "Regular Decision I deadline",
+      "sides": [
+        {
+          "quote": "January 12",
+          "start": "2027-01-12",
+          "yearInferred": true,
+          "sources": [
+            "admissions",
+            "aid"
+          ]
+        },
+        {
+          "quote": "Minerva University’s Regular Decision I deadline is Jan. 5, 2027.",
+          "start": "2027-01-05",
+          "yearInferred": false,
+          "sources": [
+            "blog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "early-round-name",
+      "what": "Early round name",
+      "sides": [
+        {
+          "quote": "Minerva offers multiple application rounds throughout the admissions cycle, including Early Decision and Regular Decision.",
+          "sources": [
+            "admissions"
+          ]
+        },
+        {
+          "quote": "Early Action (Binding Optional)",
+          "sources": [
+            "admissions"
+          ]
+        }
+      ]
+    }
+  ],
+  "aidFacts": [
+    {
+      "id": "css-code",
+      "quote": "Use Minerva School Code: 6033",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "id": "no-fee-waiver",
+      "quote": "Minerva does not offer CSS Profile fee waivers.",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "id": "income-statements",
+      "quote": "Income statements (e.g., tax returns, W-2s, or local equivalents)",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "id": "bank-statements",
+      "quote": "Parent or guardian bank statements (last 12 months, including checking, savings, and investments)",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "id": "admissions-cycle-only",
+      "quote": "Financial aid applications are only considered during your admissions cycle and cannot be submitted afterward.",
+      "sources": [
+        "aid"
+      ]
+    }
+  ],
+  "applicationTips": [
+    {
+      "id": "one-attempt",
+      "tip": "Tip 2. Set aside uninterrupted time for Minerva’s admissions challenges",
+      "quote": "What surprises applicants most is that they get one attempt at each timed challenge.",
+      "sources": [
+        "blog"
+      ]
+    },
+    {
+      "id": "why-it-mattered",
+      "tip": "Tip 4. Explain why each accomplishment mattered",
+      "quote": "One of the most common missed opportunities is listing an accomplishment without explaining why it mattered.",
+      "sources": [
+        "blog"
+      ]
+    },
+    {
+      "id": "six-slots",
+      "tip": "Tip 4. Explain why each accomplishment mattered",
+      "quote": "Use all six accomplishment slots to share experiences you’ve put time and care into.",
+      "sources": [
+        "blog"
+      ]
+    }
+  ],
+  "costConflicts": [
+    {
+      "id": "cost-year",
+      "what": "Cost of attendance",
+      "sides": [
+        {
+          "quote": "Annual cost of attendance (2024-25)",
+          "total": "$56,200",
+          "sources": [
+            "parents"
+          ]
+        },
+        {
+          "quote": "Estimated cost of attendance for the 2027/2028 Academic Year",
+          "total": "$59,600",
+          "sources": [
+            "aid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aid-later-years",
+      "what": "Applying for aid after Year 1",
+      "sides": [
+        {
+          "quote": "Students who missed the opportunity to apply for financial aid for their first year of study will have the opportunity to apply for financial aid in their 2nd, 3rd, and 4th years at Minerva.",
+          "sources": [
+            "parents"
+          ]
+        },
+        {
+          "quote": "Financial aid applications are only considered during your admissions cycle and cannot be submitted afterward.",
+          "sources": [
+            "aid"
+          ]
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "email": "admissions@minerva.edu",
+      "quote": "Questions about transferring?",
+      "sources": [
+        "admissions"
+      ]
+    },
+    {
+      "email": "enroll@minerva.edu",
+      "quote": "Enrollment Process Questions",
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "email": "newstudentaid@minerva.edu",
+      "quote": "Financial Aid",
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "email": "prepare@minerva.edu",
+      "quote": "General Questions and Technical Issues",
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "email": "summerprep@minerva.edu",
+      "quote": "Summer Assessments & Prep Questions",
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "email": "visas@minerva.edu",
+      "quote": "F-1 Visa Questions",
+      "sources": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "email": "bursar@minerva.edu",
+      "quote": "Finances & Term Bill",
+      "sources": [
+        "admitWelcome"
+      ]
+    }
+  ]
+}

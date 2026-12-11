@@ -1,0 +1,7 @@
+Minerva University logo, taken from www.minerva.edu (owner: the team has Minerva's permission, 2026-12-11, DECISION D5).
+Mark and wordmark (vector, used for every PNG here, redrawn in the page ink color #21180F on #FCFAF7):
+  https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/69f4c03133fa120f04215ed6_minerva.svg
+The site's own apple-touch-icon (same ring mark, 256 px), checked against it:
+  https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/69f4c03133fa120f0421603e_webclip.png
+Files: icon-192, icon-512, icon-maskable-512 (mark at 52% for the safe zone), apple-touch-icon (180),
+favicon-32.png, favicon.ico (16, 32, 48), preview.png (1200x630, wordmark centered, nothing else).

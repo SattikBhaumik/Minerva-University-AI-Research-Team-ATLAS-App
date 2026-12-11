@@ -138,6 +138,91 @@ test('deadlines: an applicant starts a year later than the default', () => {
   eq(Tools.defaultStartYear(new Date(2027, 2, 1), true), 2027);
 });
 
+const fs = require('node:fs');
+const ADM = JSON.parse(fs.readFileSync(`${__dirname}/../data/catalog/admissions.json`, 'utf-8'));
+
+test('deadlines tab: an applicant lands on Applying, everyone else on At Minerva, and ?tab= wins', () => {
+  eq(Tools.calendarTab(null, 'applicant'), 'applying');
+  eq(Tools.calendarTab(null, 'minervan'), 'minerva');
+  eq(Tools.calendarTab(null, ''), 'minerva');
+  eq(Tools.calendarTab('minerva', 'applicant'), 'minerva');
+  eq(Tools.calendarTab('applying', 'minervan'), 'applying');
+  eq(Tools.calendarTab('junk', 'applicant'), 'applying');
+  if (Tools.calendarTab(null, 'applicant') === Tools.calendarTab(null, 'minervan')) throw new Error('control: role must change the default');
+});
+
+test('applying: every dated round, CSS Profile and after-decision step becomes an event, year-inferred ones approximate', () => {
+  const ev = Tools.admissionEvents(ADM);
+  const by = (t) => ev.find((e) => e.title === t);
+  eq(ev.length, 9 + 1 + 4 + 1, 'nine round dates, CSS Profile, four dated steps, the blog\'s January 5');
+  eq(by('Early Action (Binding Optional): admission deadline').start, '2026-11-01');
+  eq(by('Regular Decision II: decision by').start, '2027-04-12');
+  eq(by('Regular Decision I: aid deadline').approximate, true);
+  eq(by('CSS Profile opens').approximate, false, 'a date with its year stated is exact');
+  eq(by('Enrollment deposit').approximate, false);
+  if (ev.some((e) => !e.start || !e.title || !e.keys.length)) throw new Error('an event lacks a date, title or source');
+  if (ev.some((e) => e.title === 'Aid appeal' || e.title === 'Binding enrollment')) throw new Error('control: a relative date has no calendar day');
+  eq(ev.map((e) => e.start), [...ev.map((e) => e.start)].sort(), 'sorted by date');
+});
+
+test('applying: January 12 is listed, the blog\'s January 5 follows as its own row, and the row is flagged', () => {
+  const ev = Tools.admissionEvents(ADM);
+  const jan5 = ev.find((e) => e.start === '2027-01-05');
+  eq(jan5.title, 'Regular Decision I deadline (Blog)');
+  eq(jan5.flag, 'sources differ');
+  eq(ev.find((e) => e.title === 'Regular Decision I: admission deadline').flag, 'sources differ');
+  eq(ev.find((e) => e.title === 'Regular Decision II: admission deadline').flag, undefined, 'control: an agreed date is not flagged');
+});
+
+test('ics: an admissions event names the admissions pages as its source, the other kinds keep theirs', () => {
+  const lines = (src) => ics([{ start: '2027-01-12', title: 'T', source: src }]).join('\r\n').replace(/\r\n /g, '');
+  if (!lines('admissions').includes('Source: Minerva admissions pages.')) throw new Error('admissions source missing');
+  if (!lines('handbook').includes('Undergraduate Student Handbook')) throw new Error('handbook source changed');
+  if (lines('calendar').includes('admissions pages')) throw new Error('control: calendar events must not claim the admissions pages');
+});
+
+test('shortlist: a mark is stored under its own key, changed, and cleared', () => {
+  store = {};
+  eq(Tools.SHORTLIST_KEY, 'atlas_shortlist');
+  Tools.setMark('Gates', 'interested');
+  Tools.setMark('Coolidge', 'applied');
+  eq(JSON.parse(store.atlas_shortlist), { Gates: 'interested', Coolidge: 'applied' });
+  Tools.setMark('Gates', 'applied');
+  eq(Tools.marks().Gates, 'applied');
+  Tools.setMark('Gates', '');
+  eq(Tools.marks(), { Coolidge: 'applied' });
+  Tools.setMark('Coolidge', 'maybe');
+  eq(Tools.marks(), {}, 'control: a state that is not one of the two clears the mark');
+});
+
+test('shortlist: a refused write is still read back for the visit', () => {
+  store = {}; blocked = true;
+  try {
+    eq(Tools.setMark('Gates', 'interested'), false);
+    eq(Tools.marks(), { Gates: 'interested' });
+  } finally { blocked = false; }
+  eq(localStorage.getItem('atlas_shortlist'), null, 'control: nothing reached storage');
+});
+
+test('shortlist: restore keeps local marks and adds the file\'s, ignoring bad entries', () => {
+  store = {};
+  Tools.setMark('Gates', 'applied');
+  Tools.restoreShortlist({ Gates: 'interested', Coolidge: 'interested', Bad: 'maybe', [`x${'y'.repeat(120)}`]: 'applied' });
+  eq(JSON.parse(store.atlas_shortlist), { Gates: 'applied', Coolidge: 'interested' });
+  store = {};
+  Tools.setMark('Gates', '');
+  store = {};
+  Tools.restoreShortlist(null); Tools.restoreShortlist([1]); Tools.restoreShortlist('x');
+  eq(store, {}, 'control: a file that is not a shortlist writes nothing');
+});
+
+test('shortlist: the count covers only programs on the list', () => {
+  store = {};
+  Tools.setMark('Gates', 'interested'); Tools.setMark('Removed since', 'applied');
+  eq(Tools.markedCount([{ name: 'Gates' }, { name: 'Coolidge' }]), 1);
+  eq(Tools.markedCount([{ name: 'Coolidge' }]), 0);
+});
+
 test('reflect: a plan slot never repeats a plan already placed in an earlier slot', () => {
   const plans = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
   eq(Tools.pickPlans(plans, ['b', 'b', 'x'], 3).map((p) => p.id), ['b', 'a', 'c']);
@@ -147,6 +232,29 @@ test('reflect: a plan slot never repeats a plan already placed in an earlier slo
 
 test('readOn dates show as "D Mon YYYY", the format of the home notice', () => {
   eq(Tools.readDate('2026-11-22'), '22 Nov 2026');
+});
+
+test('ics: the visitor\'s own if-then event names no Minerva source', () => {
+  const text = (src) => ics([{ start: '2027-01-20', title: 'If I fall behind, then I will email my advisor', detail: 'Plan: SS', source: src }]).join('\r\n').replace(/\r\n /g, '');
+  if (/Source: Minerva|Check with Minerva/.test(text('mine'))) throw new Error('an own event must not claim a Minerva source');
+  if (!text('mine').includes('DESCRIPTION:Plan: SS')) throw new Error('detail lost');
+  if (!/Source: Minerva/.test(text('calendar'))) throw new Error('control: a calendar event keeps its source');
+});
+
+test('what-if major: both columns use the tracker\'s own counts, and nothing is saved', () => {
+  const raw = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'data', 'catalog', 'catalog-2026.v411.json'), 'utf-8'));
+  Tools.init(raw, { nodes: {} }, '');
+  const C = Catalog.create(raw);
+  const t = { majors: ['NS'], minors: [], taken: ['NS110', 'NS111', 'SS110', 'CS110'] };
+  store = { [Tools.TRACKER_KEY]: JSON.stringify(t) };
+  const before = JSON.stringify(store);
+  const cols = Tools.whatIf(t, 'SS');
+  eq(cols.map((c) => c.col), ['NS', 'SS']);
+  eq(cols[0].rows, C.majorProgress('NS', new Set(t.taken)));
+  eq(cols[1].rows, C.majorProgress('SS', new Set(t.taken)));
+  eq(JSON.stringify(store), before, 'nothing written');
+  if (JSON.stringify(cols[0].rows) === JSON.stringify(cols[1].rows)) throw new Error('control: the other major must not repeat the first');
+  eq(Tools.whatIf(t, 'NS').length, 1, 'the current major is not compared with itself');
 });
 
 let failed = 0;

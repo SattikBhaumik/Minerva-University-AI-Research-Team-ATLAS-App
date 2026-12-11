@@ -1,0 +1,27 @@
+{
+  "readOn": "2026-12-11",
+  "sources": {
+    "graduate": {
+      "label": "Minerva Graduate Programs",
+      "url": "https://www.minerva.edu/graduate/"
+    }
+  },
+  "programs": [
+    {
+      "name": "Master of Science in Decision Making and Applied Analytics (MDA)",
+      "quote": "A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.",
+      "url": "https://www.minerva.edu/graduate/mda/",
+      "sources": [
+        "graduate"
+      ]
+    },
+    {
+      "name": "Certificate in Decision Making and Applied Analytics (CDA)",
+      "quote": "A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.",
+      "url": "https://www.minerva.edu/graduate/cda/",
+      "sources": [
+        "graduate"
+      ]
+    }
+  ]
+}

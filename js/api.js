@@ -89,6 +89,17 @@ const API = (() => {
   async function getScholarshipSites() {
     return get('data/catalog/scholarship-sites.json', { v: ASSET_VERSION });
   }
+  // Admissions rounds and the handbook's stay-on-track lines (data/catalog/admissions.json, stay-on-track.json).
+  async function getAdmissions() {
+    return get('data/catalog/admissions.json', { v: ASSET_VERSION });
+  }
+  async function getStayOnTrack() {
+    return get('data/catalog/stay-on-track.json', { v: ASSET_VERSION });
+  }
+  // Terms Minerva defines or the official sources for them (data/catalog/glossary.json).
+  async function getGlossary() {
+    return get('data/catalog/glossary.json', { v: ASSET_VERSION });
+  }
   // Minerva's published cost of attendance (data/catalog/costs.json).
   async function getCosts() {
     return get('data/catalog/costs.json', { v: ASSET_VERSION });
@@ -119,7 +130,9 @@ const API = (() => {
     getRotation,
     getFaq,
     getScholarships, getScholarshipSites,
+    getAdmissions, getStayOnTrack,
     getCosts,
+    getGlossary,
     version: ASSET_VERSION,
   };
 })();

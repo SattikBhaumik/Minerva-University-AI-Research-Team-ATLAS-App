@@ -108,6 +108,73 @@ test('importAll merges a backup, skips bad entries and duplicates', () => {
   assert(SavedPaths.importAll('nope').ok === false, 'non-array rejected');
 });
 
+test('main and alternatives: one main, at most two alternatives, stored on the plan', () => {
+  store = {};
+  ['a', 'b', 'c', 'd'].forEach((x) => SavedPaths.save(['applicant', x], x));
+  const id = (n) => SavedPaths.list().find((e) => e.name === n).id;
+  const rank = (n) => SavedPaths.list().find((e) => e.name === n).rank;
+  assert(SavedPaths.setRank(id('a'), 'main') && rank('a') === 'main', 'a is main');
+  assert(SavedPaths.setRank(id('b'), 'main') && rank('b') === 'main' && rank('a') === undefined, 'a second main replaces the first');
+  assert(SavedPaths.setRank(id('a'), 'alt') && SavedPaths.setRank(id('c'), 'alt'), 'two alternatives');
+  assert(SavedPaths.setRank(id('d'), 'alt') === false && rank('d') === undefined, 'a third alternative is refused');
+  assert(SavedPaths.setRank(id('b'), 'alt') === false && rank('b') === 'main', 'the main cannot become a third alternative');
+  assert(SavedPaths.setRank(id('c'), '') && rank('c') === undefined, 'an empty rank clears it');
+  assert(SavedPaths.setRank(id('d'), 'alt') && rank('d') === 'alt', 'room again after clearing');
+  assert(SavedPaths.setRank(id('d'), 'favorite') === false && rank('d') === 'alt', 'control: an unknown rank is refused and changes nothing');
+  SavedPaths.save(['applicant', 'b'], 'b');
+  assert(rank('b') === 'main', 'a re-save keeps the rank');
+});
+
+test('byRank: main first, then alternatives, then the rest in saved order', () => {
+  const plans = [{ id: 1 }, { id: 2, rank: 'alt' }, { id: 3 }, { id: 4, rank: 'main' }, { id: 5, rank: 'alt' }];
+  assert(SavedPaths.byRank(plans).map((p) => p.id).join() === '4,2,5,1,3', SavedPaths.byRank(plans).map((p) => p.id).join());
+  assert(SavedPaths.byRank([{ id: 1 }, { id: 2 }]).map((p) => p.id).join() === '1,2', 'control: no ranks keeps the order');
+  assert(plans[0].id === 1, 'the input is not reordered');
+});
+
+test('if-then: the visitor\'s own words and date, trimmed and capped, stored on the plan', () => {
+  store = {};
+  SavedPaths.save(['minervan', 'know', 'ss'], 'SS');
+  const id = SavedPaths.list()[0].id;
+  assert(SavedPaths.setIfThen(id, { obstacle: '  I fall behind  ', action: 'email my advisor', date: '2027-01-20' }), 'stored');
+  const it = SavedPaths.list()[0].ifThen;
+  assert(it.obstacle === 'I fall behind' && it.action === 'email my advisor' && it.date === '2027-01-20', JSON.stringify(it));
+  SavedPaths.setIfThen(id, { obstacle: 'x'.repeat(500), action: 'y', date: 'next week' });
+  const capped = SavedPaths.list()[0].ifThen;
+  assert(capped.obstacle.length === SavedPaths.MAX_IF && capped.date === '', `control: a long text is capped and a non-date dropped: ${JSON.stringify(capped)}`);
+  SavedPaths.setIfThen(id, { obstacle: ' ', action: '', date: '' });
+  assert(!('ifThen' in SavedPaths.list()[0]), 'all empty removes it');
+  assert(SavedPaths.setIfThen('nope', { action: 'a' }) === false, 'unknown plan');
+});
+
+test('shareLink: the pathway choices only, never notes, ranks or if-then words', () => {
+  const entry = { id: 'x', path: ['minervan', 'know', 'ss'], name: 'My secret plan name', rank: 'main', ifThen: { obstacle: 'privateobstacle', action: 'privateaction', date: '2027-02-02' } };
+  const link = SavedPaths.shareLink(entry, 'https://example.org/atlas/');
+  assert(link === 'https://example.org/atlas/#path=minervan.know.ss', link);
+  const leaks = (l) => ['secret', 'private', 'main', '2027'].filter((w) => l.includes(w));
+  assert(leaks(link).length === 0, `leaks ${leaks(link)}`);
+  assert(leaks(`https://example.org/atlas/#plan=${encodeURIComponent(JSON.stringify(entry))}`).length === 4, 'control: a link that carried the entry would be caught');
+});
+
+test('importAll carries if-then and ranks, keeping what is here', () => {
+  store = {};
+  SavedPaths.save(['applicant', 'world', 'ns'], 'Mine');
+  SavedPaths.setRank(SavedPaths.list()[0].id, 'main');
+  const r = SavedPaths.importAll([
+    { path: ['applicant', 'world', 'ns'], name: 'Mine', rank: 'alt', ifThen: { obstacle: 'o', action: 'a', date: '2027-03-01' } },
+    { path: ['minervan', 'know', 'ss'], name: 'Two', rank: 'main', ifThen: { obstacle: 'p', action: 'b', date: 'bad' } },
+    { path: ['minervan', 'know', 'cs'], name: 'Three', rank: 'alt', ifThen: 'junk' },
+  ]);
+  const by = (n) => SavedPaths.list().find((e) => e.name === n);
+  assert(r.ok && r.added === 2, JSON.stringify(r));
+  assert(by('Mine').rank === 'main' && by('Mine').ifThen.action === 'a', `local rank kept, missing if-then added: ${JSON.stringify(by('Mine'))}`);
+  assert(by('Two').rank === undefined && by('Two').ifThen.date === '', `control: a second main from the file is dropped, a bad date cleaned: ${JSON.stringify(by('Two'))}`);
+  assert(by('Three').rank === 'alt' && !('ifThen' in by('Three')), JSON.stringify(by('Three')));
+  SavedPaths.setIfThen(by('Mine').id, { obstacle: 'local', action: 'keep', date: '' });
+  SavedPaths.importAll([{ path: ['applicant', 'world', 'ns'], name: 'Mine', ifThen: { obstacle: 'file', action: 'file', date: '' } }]);
+  assert(by('Mine').ifThen.obstacle === 'local', 'a local if-then is kept over the file\'s');
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try { fn(); console.log(`✓ ${name}`); } catch (e) { console.error(`✗ ${name}: ${e.message}`); failed++; }

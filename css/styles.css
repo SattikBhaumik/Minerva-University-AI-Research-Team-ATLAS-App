@@ -599,6 +599,12 @@ main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { d
 }
 .cal-deadline .body, .cal-lottery .body { font-weight: var(--type-body-strong-weight); }
 .cal-cat { text-transform: uppercase; letter-spacing: 0.04em; }
+.cal-tabs { margin-bottom: var(--space-3); }
+.cal-quote { grid-column: 1 / -1; }
+.cal-links a, .conflict-sides a { color: var(--color-primary); }
+.sch-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.sch-main { flex: 1 1 14em; min-width: 0; }
+.sch-mark { width: auto; flex: 0 0 auto; }
 .advisor-sheet { display: none; }
 @media print {
   body.printing-advisor > *:not(.advisor-sheet) { display: none !important; }
@@ -690,6 +696,10 @@ main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { d
 .backup-note.is-stale { color: var(--color-warning); }
 .cost-warning { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--color-warning); background: var(--color-surface); border-radius: var(--radius-control); margin-bottom: var(--space-3); }
 .cost-inputs .tool-field { flex: 1 1 200px; }
+.cost-fold { margin-top: var(--space-3); border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
+.cost-fold > summary { cursor: pointer; }
+.cost-fold .tool-controls { margin-top: var(--space-2); }
+.cost-conv { display: block; }
 .cost-table td:nth-child(n+2), .cost-table th:nth-child(n+2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .map-words { margin-top: var(--space-3); }
 .map-words p + p { margin-top: var(--space-2); }

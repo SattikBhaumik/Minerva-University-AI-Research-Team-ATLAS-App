@@ -25,6 +25,7 @@ ED = json.loads((ROOT / 'data/catalog/editorial.json').read_text())
 RES = json.loads((ROOT / 'data/catalog/research.json').read_text())
 LINKS = json.loads((ROOT / 'data/catalog/links.json').read_text())
 STORIES = json.loads((ROOT / 'data/catalog/stories.json').read_text())
+MASTERS = json.loads((ROOT / 'data/catalog/masters.json').read_text())
 RESEARCH_SRC = {'label': 'Minerva: Research', 'url': RES['source']}
 
 AS_OF = '2026-11-21'
@@ -108,6 +109,15 @@ def outcome_source(col):
 
 def major_source(col):
     return {'label': COLLEGE[col][0], 'url': MAJORS_URL + (f"?tab={TABS[col]}" if col in TABS else '')}
+
+
+def masters_lines():
+    """Minerva's own sentence on its master's and certificate, and the pages that say it."""
+    src, read = MASTERS['sources']['graduate'], date.fromisoformat(MASTERS['readOn'])
+    facts = [f"{p['name']}: “{p['quote']}”" for p in MASTERS['programs']]
+    links = [{'label': f"{src['label']}, read {read.day} {read:%b} {read.year}", 'url': src['url']}] + \
+        [{'label': re.search(r'\((\w+)\)$', p['name']).group(1), 'url': p['url']} for p in MASTERS['programs']]
+    return facts, links
 
 
 def college_link(col):
@@ -450,8 +460,9 @@ def build():
             'note': "Minerva's own figures, from its March 2026 brochures. No outside source has checked them, and each college counts its headline differently.",
             'options': [
                 {'id': 'grad', 'label': 'Graduate study', 'whatYouDo': "A master's or Ph.D.",
-                 'facts': grad + ([oc['gradSchools']] if oc['gradSchools'] else []) + [sample],
-                 'keepsOpen': 'Research, teaching and specialist roles.', 'source': outcome_source(col), 'next': 'end'},
+                 'facts': grad + ([oc['gradSchools']] if oc['gradSchools'] else []) + [sample] + masters_lines()[0],
+                 'keepsOpen': 'Research, teaching and specialist roles.', 'source': outcome_source(col),
+                 'links': masters_lines()[1], 'next': 'end'},
                 {'id': 'work', 'label': 'Work', 'whatYouDo': 'Straight into a job.',
                  'facts': work + ([f'Industries: {ind}'] if ind else []) + ['Fields named: ' + ', '.join(oc['careers'])] + [sample],
                  'keepsOpen': 'Graduate study later, with work experience behind you.', 'source': outcome_source(col), 'next': 'end'},
@@ -517,6 +528,7 @@ def build():
         'courseInfo': info,
         'asOf': AS_OF,
         'tour': ED['tour'],
+        'ifThen': ED['ifThen']['prompt'] if ED.get('ifThen', {}).get('status') == 'approved' else '',
         'notice': f"For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from {read_range()}; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,

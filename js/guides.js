@@ -15,8 +15,8 @@
 const Guides = (() => {
   'use strict';
 
-  const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week', cost: 'atlas_cost' };
-  const DATA = { rotation: null, faq: null, costs: null };
+  const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week', cost: 'atlas_cost', aidDocs: 'atlas_aid_docs' };
+  const DATA = { rotation: null, faq: null, costs: null, admissions: null, glossary: null };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -129,6 +129,8 @@ const Guides = (() => {
     const src = el('p', 'caption pw-source');
     src.append(el('span', 'caption-label', 'Source: '), link(F.source.label, F.source.url), ` · read ${readDate(F.readOn)}`);
     root.append(src);
+    if (DATA.glossary) root.append(termsCard(DATA.glossary));
+    if (DATA.admissions) root.append(askCard(DATA.admissions));
 
     function draw() {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -356,11 +358,13 @@ const Guides = (() => {
   }
   function costYears(costs, c) {
     const r = Math.max(0, Number(c.increase) || 0) / 100;
-    const own = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
+    const yours = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
     const aid = Math.max(0, Number(c.aid) || 0);
     const living = costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
     const setup = setupCost(costs);
     return [1, 2, 3, 4].map((k) => {
+      const trip = (c.trips || {})[k] || {};
+      const own = yours + Math.max(0, Number(trip.visa) || 0) + Math.max(0, Number(trip.flight) || 0);
       const minerva = Math.round((costs.total - living) * (1 + r) ** (k - 1)) + living - (k > 1 ? setup : 0);
       const items = costs.counted.filter((i) => i.years.includes(k));
       const low = items.reduce((t, i) => t + i.low, 0);
@@ -368,6 +372,105 @@ const Guides = (() => {
       return { year: k, minerva, extrasLow: low, extrasHigh: high, own, aid,
         netLow: Math.max(0, minerva + low + own - aid), netHigh: Math.max(0, minerva + high + own - aid) };
     });
+  }
+
+  // A rate and a code the visitor typed; both, or no conversion.
+  function currency(c) {
+    const rate = Number(c.rate);
+    const code = String(c.code || '').toUpperCase();
+    return rate > 0 && /^[A-Z]{3}$/.test(code) ? { rate, code } : null;
+  }
+  const convert = (usd, cur) => Math.round(usd * cur.rate);
+
+  function aidTicks() { const t = stored('aidDocs'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; }
+  function setAidTick(id, on) {
+    const t = Object.assign({}, aidTicks());
+    if (on) t[id] = true; else delete t[id];
+    store('aidDocs', t);
+  }
+
+  const SHORT = { admissions: 'Admissions', aid: 'Financial aid', admitWelcome: 'Admit welcome', parents: 'Parents', blog: 'Blog' };
+  // "Financial aid, Blog 2 Dec 2026" links for the sources an item names.
+  function sourceLinks(keys, sources) {
+    const p = el('span', 'caption sch-meta');
+    keys.forEach((k, i) => { if (i) p.append(', '); p.append(link((SHORT[k] || sources[k].label) + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url)); });
+    return p;
+  }
+  const readLine = (A) => el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`);
+
+  function aidCard(A) {
+    const card = el('details', 'card sch-card');
+    card.append(el('summary', 'section-header', 'Before you apply: aid documents'));
+    const ticks = aidTicks();
+    const ul = el('ul', 'sch-list');
+    A.aidFacts.forEach((f) => {
+      const li = el('li', 'body');
+      const row = el('label', 'tracker-row');
+      const cb = el('input');
+      cb.type = 'checkbox'; cb.checked = !!ticks[f.id];
+      cb.addEventListener('change', () => setAidTick(f.id, cb.checked));
+      row.append(cb, el('span', 'body', `“${f.quote}”`));
+      li.append(row, sourceLinks(f.sources, A.sources));
+      ul.append(li);
+    });
+    card.append(ul);
+    const tips = el('ul', 'sch-list');
+    A.applicationTips.forEach((t) => {
+      const li = el('li', 'body', `“${t.quote}”`);
+      li.append(el('span', 'caption sch-meta', t.tip), sourceLinks(t.sources, A.sources));
+      tips.append(li);
+    });
+    card.append(tips, readLine(A));
+    return card;
+  }
+
+  function conflictsCard(A) {
+    const card = el('details', 'card sch-card');
+    card.append(el('summary', 'section-header', 'Where Minerva\'s pages differ on cost'));
+    const ul = el('ul', 'conflict-list');
+    A.costConflicts.forEach((c) => {
+      const li = el('li', 'body');
+      li.append(el('span', 'body-strong', c.what));
+      const sub = el('ul', 'conflict-sides');
+      c.sides.forEach((side) => {
+        const s = el('li', 'body', `“${side.quote}”${side.total ? ` ${side.total}` : ''}`);
+        s.append(sourceLinks(side.sources, A.sources));
+        sub.append(s);
+      });
+      li.append(sub);
+      ul.append(li);
+    });
+    card.append(ul, readLine(A));
+    return card;
+  }
+
+  // A term Minerva defines gets Minerva's words; any other term gets the official link only.
+  function termsCard(G) {
+    const card = el('details', 'card sch-card');
+    card.append(el('summary', 'section-header', 'Terms'));
+    const ul = el('ul', 'sch-list');
+    G.terms.forEach((t) => {
+      const li = el('li', 'body');
+      li.append(el('span', 'body-strong', t.term));
+      if (t.quote) li.append(' ', `“${t.quote}”`);
+      li.append(sourceLinks(t.sources, G.sources));
+      ul.append(li);
+    });
+    card.append(ul, readLine(G));
+    return card;
+  }
+
+  function askCard(A) {
+    const card = el('details', 'card sch-card');
+    card.append(el('summary', 'section-header', 'Where to ask'));
+    const ul = el('ul', 'sch-list');
+    A.contacts.forEach((c) => {
+      const li = el('li', 'body');
+      li.append(link(c.email, `mailto:${c.email}`), ` “${c.quote}”`, sourceLinks(c.sources, A.sources));
+      ul.append(li);
+    });
+    card.append(ul, readLine(A));
+    return card;
   }
 
   function renderCost(root) {
@@ -392,18 +495,47 @@ const Guides = (() => {
     const form = el('div', 'card');
     form.append(el('h2', 'section-header', 'Your numbers'), el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
     const row = el('div', 'tool-controls cost-inputs');
-    const num = (label, key, max, step) => {
+    const num = (label, key, max, step, holder = c) => {
       const f = el('label', 'tool-field');
       f.append(el('span', 'caption-label', label));
       const i = el('input', 'field-input');
-      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(c[key] || 0);
-      i.addEventListener('input', () => { c[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); if (i.value !== '' && Number(i.value) !== c[key]) i.value = String(c[key]); store('cost', c); draw(); });
+      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(holder[key] || 0);
+      i.addEventListener('input', () => { holder[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); if (i.value !== '' && Number(i.value) !== holder[key]) i.value = String(holder[key]); store('cost', c); draw(); });
       f.append(i);
       return f;
+    };
+    const fold = (title, ...fields) => {
+      const d = el('details', 'cost-fold');
+      const r = el('div', 'tool-controls cost-inputs');
+      r.append(...fields);
+      d.append(el('summary', 'body-strong', title), r);
+      return d;
     };
     row.append(num('Aid you expect each year ($)', 'aid', 200000, 100), num('Yearly increase you assume (%)', 'increase', 20, 0.5),
       num('Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
     form.append(row);
+    const rateField = el('label', 'tool-field');
+    rateField.append(el('span', 'caption-label', 'Rate: units per 1 USD'));
+    const rate = el('input', 'field-input');
+    rate.type = 'number'; rate.min = '0'; rate.step = 'any'; rate.value = c.rate ? String(c.rate) : '';
+    rate.addEventListener('input', () => { c.rate = Math.max(0, Number(rate.value) || 0); store('cost', c); draw(); });
+    rateField.append(rate);
+    const codeField = el('label', 'tool-field');
+    codeField.append(el('span', 'caption-label', 'Currency code (3 letters)'));
+    const code = el('input', 'field-input');
+    code.type = 'text'; code.maxLength = 3; code.placeholder = 'e.g. EUR'; code.value = c.code || '';
+    code.addEventListener('input', () => { c.code = code.value.toUpperCase().replace(/[^A-Z]/g, ''); code.value = c.code; store('cost', c); draw(); });
+    codeField.append(code);
+    form.append(fold('Show in my currency', rateField, codeField));
+    const trips = c.trips = c.trips && typeof c.trips === 'object' ? c.trips : {};
+    const tripFields = [];
+    (DATA.rotation ? DATA.rotation.current : []).forEach((r) => {
+      const named = /^(.*?)\s*\((.+)\)$/.exec(r.city);
+      const city = named ? named[1] : r.city;
+      const t = trips[r.year] = trips[r.year] && typeof trips[r.year] === 'object' ? trips[r.year] : {};
+      tripFields.push(num(`Visa, Year ${r.year} ${city} ($)`, 'visa', 50000, 50, t), num(`Flights, Year ${r.year} ${city} ($)`, 'flight', 50000, 50, t));
+    });
+    if (tripFields.length) form.append(fold('My visa and flight costs by city', ...tripFields));
     if (K.increase) {
       const inc = el('p', 'caption');
       inc.append(`Minerva's older cost page says: "${K.increase.text}." `, link('Source', K.increase.source.url));
@@ -416,6 +548,7 @@ const Guides = (() => {
     function draw() {
       out.textContent = '';
       const ys = costYears(K, c);
+      const cur = currency(c);
       const sumLow = ys.reduce((t, y) => t + y.netLow, 0);
       const sumHigh = ys.reduce((t, y) => t + y.netHigh, 0);
       out.append(el('h2', 'section-header', `Four years, after your aid: ${range(sumLow, sumHigh)}`));
@@ -425,8 +558,10 @@ const Guides = (() => {
       table.append(hr);
       ys.forEach((y) => {
         const tr = el('tr');
-        [`Year ${y.year}`, money(y.minerva), range(y.extrasLow, y.extrasHigh), money(y.own), `minus ${money(y.aid)}`, range(y.netLow, y.netHigh)]
-          .forEach((t, i) => { const td = el('td', i === 5 ? 'body-strong' : null, t); td.dataset.label = ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'][i]; tr.append(td); });
+        const both = (a, b) => [range(a, b), cur && (a === b ? `${cur.code} ${convert(a, cur).toLocaleString('en-US')}` : `${cur.code} ${convert(a, cur).toLocaleString('en-US')} to ${convert(b, cur).toLocaleString('en-US')}`)];
+        const one = (n, pre = '') => both(n, n).map((t) => t && `${pre}${t}`);
+        [[`Year ${y.year}`], one(y.minerva), both(y.extrasLow, y.extrasHigh), one(y.own), one(y.aid, 'minus '), both(y.netLow, y.netHigh)]
+          .forEach(([t, conv], i) => { const td = el('td', i === 5 ? 'body-strong' : null); if (conv) { const v = el('span', null, t); v.append(el('span', 'caption cost-conv', conv)); td.append(v); } else td.textContent = t; td.dataset.label = ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'][i]; tr.append(td); });
         table.append(tr);
       });
       const wrap = el('div', 'reflect-table-wrap');
@@ -434,6 +569,7 @@ const Guides = (() => {
       const r = Number(c.increase) || 0;
       const living = K.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
       out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs in Year 1 and ${money(living - setupCost(K))} after + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
+      if (cur) out.append(el('p', 'caption', `${cur.code} figures use the rate you typed: 1 USD = ${cur.rate} ${cur.code}. Minerva publishes USD only.`));
     }
     draw();
 
@@ -448,6 +584,7 @@ const Guides = (() => {
     src.append(el('span', 'caption-label', 'Source: '), link(K.source.label, K.source.url), ` · read ${readDate(K.readOn)}`);
     extra.append(src);
     root.append(extra);
+    if (DATA.admissions) root.append(aidCard(DATA.admissions), conflictsCard(DATA.admissions));
   }
 
   /* ---------------- Interview kit (beside Minerva's stories) ---------------- */
@@ -506,7 +643,14 @@ const Guides = (() => {
     if (isObj(extras.cost)) {
       const have = stored('cost');
       const n = (v) => Math.max(0, Number(v) || 0);
-      if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other) });
+      const trips = {};
+      [1, 2, 3, 4].forEach((k) => { const t = isObj(extras.cost.trips) && isObj(extras.cost.trips[k]) ? extras.cost.trips[k] : null; if (t) trips[k] = { visa: n(t.visa), flight: n(t.flight) }; });
+      if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other), rate: n(extras.cost.rate), code: String(extras.cost.code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3), trips });
+    }
+    if (isObj(extras.aidDocs)) {
+      const mine = aidTicks();
+      Object.entries(extras.aidDocs).slice(0, 20).forEach(([id, v]) => { if (v === true && id.length <= 60) mine[id] = true; });
+      store('aidDocs', mine);
     }
     if (isObj(extras.week)) {
       const have = stored('week');
@@ -516,7 +660,7 @@ const Guides = (() => {
 
   function setData(name, value) { DATA[name] = value; }
 
-  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS };
+  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, currency, convert, aidTicks, setAidTick, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS };
 })();
 
 if (typeof module !== 'undefined') module.exports = Guides;

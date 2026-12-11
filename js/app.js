@@ -196,18 +196,22 @@
   // Data only one view reads is fetched the first time that view opens,
   // so a visit that never opens it never downloads it.
   const LAZY = {
-    rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: 'cities' },
+    rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: ['cities', 'cost'] },
     faq: { get: () => API.getFaq(), set: (d) => Guides.setData('faq', d), view: 'faq' },
     scholarships: { get: () => API.getScholarships(), set: (d) => Tools.setScholarships(d), view: 'calendar' },
     scholarshipSites: { get: () => API.getScholarshipSites(), set: (d) => Tools.setScholarshipSites(d), view: 'calendar' },
+    admissions: { get: () => API.getAdmissions(), set: (d) => Tools.setAdmissions(d), view: 'calendar' },
+    stayOnTrack: { get: () => API.getStayOnTrack(), set: (d) => Tools.setStayOnTrack(d), view: 'calendar' },
     costs: { get: () => API.getCosts(), set: (d) => Guides.setData('costs', d), view: 'cost' },
+    guidesAdmissions: { get: () => API.getAdmissions(), set: (d) => Guides.setData('admissions', d), view: ['cost', 'faq'] },
+    glossary: { get: () => API.getGlossary(), set: (d) => Guides.setData('glossary', d), view: 'faq' },
   };
   const lazyStarted = new Set();
   function loadOnce(key) {
     if (lazyStarted.has(key)) return;
     lazyStarted.add(key);
     const l = LAZY[key];
-    l.get().then((d) => { l.set(d); if (currentView === l.view) renderTool(l.view); })
+    l.get().then((d) => { l.set(d); if ([].concat(l.view).includes(currentView)) renderTool(currentView); })
       .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); });
   }
   // The catalog and calendar are fetched together, once, when a tool opens
@@ -245,11 +249,11 @@
     if (name === 'reflect') Tools.renderReflect(root, SavedPaths);
     if (name === 'calendar') Tools.renderCalendar(root, SavedPaths);
     if (name === 'cities') { Guides.renderCities(root); loadOnce('rotation'); }
-    if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); }
-    if (name === 'calendar') { loadOnce('scholarships'); loadOnce('scholarshipSites'); }
+    if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); loadOnce('guidesAdmissions'); loadOnce('glossary'); }
+    if (name === 'calendar') { loadOnce('scholarships'); loadOnce('scholarshipSites'); loadOnce('admissions'); loadOnce('stayOnTrack'); }
     if (name === 'schools') Guides.renderSchools(root);
     if (name === 'week') Guides.renderWeek(root, handbookUrl);
-    if (name === 'cost') { Guides.renderCost(root); loadOnce('costs'); }
+    if (name === 'cost') { Guides.renderCost(root); loadOnce('costs'); loadOnce('rotation'); loadOnce('guidesAdmissions'); }
   }
 
   async function loadPathways() {
@@ -350,7 +354,7 @@
      Safari can clear site data after 7 days without a visit. */
   const BACKUP_KEY = 'atlas_backup';
   // The one list: what the backup file writes and restores, and what the reminder watches.
-  const backupKeys = () => [SavedPaths.KEY, Tools.REFLECT_KEY, Tools.TRACKER_KEY, ...Object.values(Guides.KEYS)];
+  const backupKeys = () => [SavedPaths.KEY, Tools.REFLECT_KEY, Tools.TRACKER_KEY, Tools.SHORTLIST_KEY, ...Object.values(Guides.KEYS)];
   function atlasSignature() {
     try {
       const keys = backupKeys().filter((k) => localStorage.getItem(k) !== null);
@@ -463,7 +467,7 @@
         name.textContent = entry.name;
         const when = document.createElement('span');
         when.className = 'caption';
-        when.textContent = new Date(entry.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        when.textContent = `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${new Date(entry.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
         open.append(name, when);
         open.addEventListener('click', () => {
           if (currentView !== 'home') showView('home');
@@ -513,7 +517,34 @@
           lastSaveFailed = false;
           renderSaved();
         });
-        li.append(open, ren, del);
+        // The explorer's own #path= link: choices only, never notes, ranks or if-then words.
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'saved-delete';
+        copy.setAttribute('aria-label', `Copy link to ${entry.name}`);
+        copy.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+        copy.addEventListener('click', () => {
+          const link = SavedPaths.shareLink(entry, `${location.origin}${location.pathname}`);
+          const say = (text) => { $('storage-note').textContent = text; setTimeout(renderStorage, 4000); };
+          // No clipboard: show the link selected, for the visitor to copy.
+          const fallback = () => {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.readOnly = true;
+            input.className = 'field-input saved-input';
+            input.value = link;
+            input.setAttribute('aria-label', `Link to ${entry.name}`);
+            input.addEventListener('blur', () => renderSaved());
+            input.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            li.replaceChildren(input);
+            input.focus();
+            input.select();
+            say('Copy the selected link.');
+          };
+          if (!navigator.clipboard) { fallback(); return; }
+          navigator.clipboard.writeText(link).then(() => say('Link copied'), fallback);
+        });
+        li.append(open, copy, ren, del);
         list.append(li);
       });
     });
@@ -530,7 +561,7 @@
     // Backups: a file the visitor keeps, so clearing the browser loses nothing.
     $('tour-btn')?.addEventListener('click', () => { setMenu(false); if (typeof Tour !== 'undefined') Tour.start(); });
     $('backup-btn')?.addEventListener('click', () => {
-      const file = { atlas: 'saved-plans', version: 4, plans: SavedPaths.list(), reflect: Tools.stored(Tools.REFLECT_KEY), tracker: Tools.stored(Tools.TRACKER_KEY), extras: Guides.backupData() };
+      const file = { atlas: 'saved-plans', version: 4, plans: SavedPaths.list(), reflect: Tools.stored(Tools.REFLECT_KEY), tracker: Tools.stored(Tools.TRACKER_KEY), shortlist: Tools.stored(Tools.SHORTLIST_KEY), extras: Guides.backupData() };
       const blob = new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -557,7 +588,7 @@
           };
           Tools.writeStored(Tools.REFLECT_KEY, merged);
         }
-        if (ok) { Guides.restoreData(parsed.extras); Tools.restoreTracker(parsed.tracker); }
+        if (ok) { Guides.restoreData(parsed.extras); Tools.restoreTracker(parsed.tracker); Tools.restoreShortlist(parsed.shortlist); }
       } catch (err) { ok = false; }
       e.target.value = '';
       renderSaved();
@@ -566,6 +597,7 @@
       setTimeout(renderStorage, 4000);
     });
 
+    window.addEventListener('atlas:saved', renderSaved);
     window.addEventListener('pathways:save', (e) => {
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
       lastSaveFailed = !e.detail.ok;

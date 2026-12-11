@@ -69,14 +69,14 @@ test('every course code shown exists in the catalog', () => {
   assert(planted.some((c) => !known.has(c)), 'negative control: an invented code should be caught');
 });
 
-test('sitemap.xml lists every screen once, and index.html names a canonical address', () => {
+test('sitemap.xml lists every screen once (its static page), and index.html names a canonical address', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
   const xml = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf-8');
   const canonical = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
   assert(canonical && canonical.endsWith('/'), 'canonical link');
   const views = [...html.matchAll(/<section id="view-(\w+)" class="view"/g)].map((m) => m[1]);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const want = views.map((v) => (v === 'home' ? canonical : `${canonical}?view=${v}`)).sort();
+  const want = views.map((v) => (v === 'home' ? canonical : `${canonical}${v}/`)).sort();
   assert(JSON.stringify(locs.slice().sort()) === JSON.stringify(want), `sitemap ${locs.length} vs screens ${want.length}`);
 });
 
@@ -97,6 +97,8 @@ test('every link shown is one of the verified links', () => {
   Object.values(data.courseInfo).forEach((c) => shown.push(c.url.replace(/#page=\d+$/, '')));
   const stories = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'stories.json'), 'utf-8'));
   Object.values(stories.colleges).flat().forEach((st) => verified.add(st.url));
+  const masters = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'masters.json'), 'utf-8'));
+  [masters.sources.graduate.url, ...masters.programs.map((p) => p.url)].forEach((u) => verified.add(u));
   Object.values(data.nodes).forEach((n) => ((n.aside || {}).groups || []).forEach((g) => g.items.forEach((it) => { if (it && it.url) shown.push(it.url); })));
   const unknown = [...new Set(shown)].filter((u) => !verified.has(u));
   assert(shown.length > 50, `expected many links, got ${shown.length}`);
@@ -123,6 +125,27 @@ test('negative control: addedLater must name an option', () => {
   const bad = clone(data);
   bad.nodes['y2d-CS-NS'].addedLater = 'nope';
   assert(Pathways.validate(bad).some((e) => e.includes('addedLater')), 'a bad addedLater slipped through');
+});
+
+test('Graduate study on After Minerva quotes Minerva\'s own master\'s and certificate, with the links', () => {
+  const masters = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'masters.json'), 'utf-8'));
+  const check = (d) => ['AH', 'B', 'CS', 'NS', 'SS'].filter((col) => {
+    const grad = d.nodes[`after-${col}`].options.find((o) => o.id === 'grad');
+    const urls = (grad.links || []).map((l) => l.url);
+    return !masters.programs.every((p) => grad.facts.some((f) => f.includes(`“${p.quote}”`)) && urls.includes(p.url)) || !urls.includes(masters.sources.graduate.url);
+  });
+  assert(check(data).length === 0, `missing on ${check(data).join(', ')}: run tools/build_pathways.py`);
+  const bad = clone(data);
+  bad.nodes['after-NS'].options.find((o) => o.id === 'grad').facts.pop();
+  assert(check(bad).join() === 'NS', 'control: a missing quote is caught');
+});
+
+test('the if-then prompt reaches the page only once the owner approves it', () => {
+  const ed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'editorial.json'), 'utf-8')).ifThen;
+  assert(ed && ed.prompt, 'editorial.json has ifThen.prompt');
+  const ok = (d) => d.ifThen === (ed.status === 'approved' ? ed.prompt : '');
+  assert(ok(data), 'run tools/build_pathways.py');
+  assert(!ok({ ifThen: ed.status === 'approved' ? '' : ed.prompt }), 'control: a draft shown early is caught');
 });
 
 let failed = 0;
