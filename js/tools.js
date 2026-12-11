@@ -26,6 +26,8 @@ const Tools = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  // readOn dates in the one format the home notice uses: "10 Dec 2026".
+  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${d} ${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1, 3)} ${y}`; }
   function option(value, label, selected) {
     const o = el('option', null, label);
     o.value = value;
@@ -73,7 +75,7 @@ const Tools = (() => {
 
   function renderMap(root, code) {
     root.textContent = '';
-    const start = C.course[code] ? code : 'NS142';
+    const start = C.course[code] && C.COLLEGES[C.prefixOf(code)] ? code : 'NS142';
     const col = C.prefixOf(start);
     const head = el('div', 'tool-controls');
     const colSel = select('College', Object.entries(C.COLLEGES).map(([k, v]) => option(k, v.name, k === col)), (k) => renderMap(root, relevantCourses(k)[0]));
@@ -183,13 +185,40 @@ const Tools = (() => {
 
   /* ---------------- Course tracker ---------------- */
 
+  // What a blocked or full storage refused, kept for the visit so a redraw does not lose it.
+  const unsaved = {};
+  function stored(key) {
+    try { return JSON.parse(key in unsaved ? unsaved[key] : (localStorage.getItem(key) || 'null')); } catch (e) { return null; }
+  }
+  function writeStored(key, value) {
+    const text = JSON.stringify(value);
+    try { localStorage.setItem(key, text); delete unsaved[key]; return true; } catch (e) { unsaved[key] = text; return false; }
+  }
   function loadTracker() {
-    try { return Object.assign({ majors: ['NS'], minors: [], taken: [] }, JSON.parse(localStorage.getItem(TRACKER_KEY) || '{}')); } catch (e) { return { majors: ['NS'], minors: [], taken: [] }; }
+    const t = Object.assign({ majors: [], minors: [], taken: [] }, stored(TRACKER_KEY) || {});
+    t.majors = [...new Set(t.majors)];
+    return t;
   }
-  function saveTracker(t) {
-    try { localStorage.setItem(TRACKER_KEY, JSON.stringify(t)); return true; } catch (e) { return false; }
-  }
+  function saveTracker(t) { return writeStored(TRACKER_KEY, t); }
   const trackerCourses = () => new Set(loadTracker().taken);
+
+  // From a backup file: keep what is here, add the ticks the file has that are not.
+  function restoreTracker(file) {
+    if (!file || typeof file !== 'object' || Array.isArray(file)) return;
+    const strings = (a, ok) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && ok(x)) : []);
+    const isCourse = (x) => /^[A-Z]{1,3}\d{2,5}[A-Z]?$/.test(x);
+    const isCollege = (x) => Object.keys(Catalog.COLLEGES).includes(x);
+    const fresh = stored(TRACKER_KEY) === null;
+    const t = loadTracker();
+    t.taken = [...new Set([...t.taken, ...strings(file.taken, isCourse)])];
+    if (fresh) {
+      const majors = strings(file.majors, isCollege).slice(0, 2);
+      if (majors.length) t.majors = majors;
+      t.minors = strings(file.minors, isCollege).slice(0, 2);
+    }
+    if (!(Number(t.elHours) > 0) && Number(file.elHours) > 0) t.elHours = Number(file.elHours);
+    saveTracker(t);
+  }
 
   function renderTracker(root) {
     const t = loadTracker();
@@ -198,9 +227,9 @@ const Tools = (() => {
     const colOpts = (cur, none) => [...(none ? [option('', 'None', !cur)] : []), ...Object.entries(C.COLLEGES).map(([k, v]) => option(k, v.name, k === cur))];
     const update = (fn) => { fn(t); saveTracker(t); renderTracker(root); };
     head.append(
-      select('Major', colOpts(t.majors[0]), (v) => update((x) => { x.majors[0] = v; })).wrap,
-      select('Second major (optional)', colOpts(t.majors[1], true), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap,
+      select('Major', colOpts(t.majors[0], true).filter((o) => !o.value || o.value !== t.majors[1]), (v) => update((x) => { x.majors = [v, x.majors[1]].filter(Boolean); })).wrap,
     );
+    if (t.majors.length) head.append(select('Second major (optional)', colOpts(t.majors[1], true).filter((o) => o.value !== t.majors[0]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
     root.append(head);
 
     const have = new Set(t.taken);
@@ -260,10 +289,10 @@ const Tools = (() => {
     const credits = el('div', 'card');
     credits.append(el('h2', 'section-header', 'Credits'));
     const cl = el('ul', 'tracker-status');
-    [[`${cr.attempted} of 120 attempted credits (what tuition covers)`, cr.attempted <= 120],
+    [[`${cr.attempted} of 120 attempted credits (what tuition covers)`],
       [`${cr.total} of 120 credits toward the degree`, cr.total >= 120],
-      [`Internship (EL199): ${cr.el} credits; at most 8 from transfer, prior learning and internships`, cr.el <= 8]]
-      .forEach(([text, ok]) => { const li = el('li', `body ${ok ? 'is-done' : ''}`); li.append(mark(ok), text); cl.append(li); });
+      [`Internship (EL199): ${cr.el} credits; at most 8 from transfer, prior learning and internships`]]
+      .forEach(([text, ok]) => { const li = el('li', `body ${ok ? 'is-done' : ''}`); if (ok !== undefined) li.append(mark(ok)); li.append(text); cl.append(li); });
     credits.append(cl);
     const hours = el('label', 'tool-field');
     hours.append(el('span', 'caption-label', 'Internship hours logged (240 hours = 4 credits, 120 = 2)'));
@@ -321,10 +350,10 @@ const Tools = (() => {
     let a = plans.find((p) => p.id === q.get('a')) || plans[0];
     let b = plans.find((p) => p.id === q.get('b') && p.id !== a.id) || plans.find((p) => p.id !== a.id);
     const head = el('div', 'tool-controls');
-    const opts = (cur) => plans.map((p) => option(p.id, p.name, p.id === cur.id));
+    const opts = (cur, not) => plans.filter((p) => p.id !== not).map((p) => option(p.id, p.name, p.id === cur.id));
     head.append(
       select('Plan A', opts(a), (v) => { setQuery({ a: v }); renderCompare(root, saved); }).wrap,
-      select('Plan B', opts(b), (v) => { setQuery({ b: v }); renderCompare(root, saved); }).wrap,
+      select('Plan B', opts(b, a.id), (v) => { setQuery({ b: v }); renderCompare(root, saved); }).wrap,
     );
     root.append(head);
     const ca = C.planCourses(P, a.path), cb = C.planCourses(P, b.path);
@@ -379,9 +408,13 @@ const Tools = (() => {
     if (plan) { have = C.planCourses(P, plan.path); majors = C.planMajors(P, plan.path); }
     else { have = trackerCourses(); majors = loadTracker().majors; }
     // A degree holds at most two majors: a plan that already has two offers no third.
-    const second = majors.length < 2 && !majors.includes(q.get('second')) ? q.get('second') || '' : '';
-    if (majors.length < 2) head.append(select('Try a second major', [option('', 'None', !second), ...Object.entries(C.COLLEGES).filter(([k]) => !majors.includes(k)).map(([k, v]) => option(k, v.name, k === second))],
+    // With no major yet, the one picked here is the major, so nothing shows blocked before then.
+    const noMajor = !majors.length;
+    const picked = majors.length < 2 && !majors.includes(q.get('second')) ? q.get('second') || '' : '';
+    const second = noMajor ? '' : picked;
+    if (majors.length < 2) head.append(select(noMajor ? 'Major' : 'Try a second major', [option('', 'None', !picked), ...Object.entries(C.COLLEGES).filter(([k]) => !majors.includes(k)).map(([k, v]) => option(k, v.name, k === picked))],
       (v) => { setQuery({ second: v }); renderMinors(root, saved); }).wrap);
+    if (noMajor && picked) majors = [picked];
     root.append(head);
     root.append(el('p', 'caption', `Major${majors.length > 1 ? 's' : ''}: ${majors.map((m) => C.COLLEGES[m].name).join(', ') || 'none yet'} · ${have.size} courses counted. A degree allows up to two majors and two minors.`));
 
@@ -415,10 +448,19 @@ const Tools = (() => {
 
   const REFLECT_KEY = 'atlas_reflect';
   function loadReflect() {
-    try { return Object.assign({ notes: {}, criteria: [], ratings: {} }, JSON.parse(localStorage.getItem(REFLECT_KEY) || '{}')); } catch (e) { return { notes: {}, criteria: [], ratings: {} }; }
+    return Object.assign({ notes: {}, criteria: [], ratings: {} }, stored(REFLECT_KEY) || {});
   }
-  function saveReflect(r) { try { localStorage.setItem(REFLECT_KEY, JSON.stringify(r)); } catch (e) { /* storage blocked: notes just do not persist */ } }
+  function saveReflect(r) { writeStored(REFLECT_KEY, r); }
   const pkey = (entry) => entry.path.join('.');
+
+  // `n` plans for the comparison: each wanted id in turn, else the first plan not yet placed.
+  function pickPlans(plans, wanted, n) {
+    const out = [];
+    for (let i = 0; i < n && out.length < plans.length; i++) {
+      out.push(plans.find((p) => p.id === wanted[i] && !out.includes(p)) || plans.find((p) => !out.includes(p)));
+    }
+    return out;
+  }
 
   function renderReflect(root, saved) {
     root.textContent = '';
@@ -458,13 +500,33 @@ const Tools = (() => {
     const crit = el('div', 'card');
     crit.append(el('h2', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
     const addRow = el('div', 'tool-controls');
+    const cinField = el('label', 'tool-field');
     const cin = el('input', 'field-input'); cin.placeholder = 'e.g. research experience, time for art, cost of extra courses';
     cin.setAttribute('aria-label', 'New criterion');
+    cinField.append(el('span', 'caption-label', 'New criterion'), cin);
     const add = el('button', 'btn btn-ghost', 'Add criterion'); add.type = 'button';
-    add.addEventListener('click', () => { const v = cin.value.trim(); if (v && r.criteria.length < 6) { r.criteria.push({ name: v.slice(0, 60), weight: 2 }); saveReflect(r); renderReflect(root, saved); } });
-    addRow.append(cin, add);
-    crit.append(addRow);
-    const compared = plans.slice(0, 3);
+    const note = el('p', 'caption');
+    note.setAttribute('role', 'status');
+    if (r.criteria.length >= 6) note.textContent = 'Six criteria at most.';
+    const addCriterion = () => {
+      const v = cin.value.trim().slice(0, 60);
+      if (!v) return;
+      if (r.criteria.length >= 6) { note.textContent = 'Six criteria at most.'; return; }
+      if (r.criteria.some((c) => c.name.toLowerCase() === v.toLowerCase())) { note.textContent = 'Already listed.'; return; }
+      r.criteria.push({ name: v, weight: 2 }); saveReflect(r); renderReflect(root, saved);
+    };
+    add.addEventListener('click', addCriterion);
+    cin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCriterion(); } });
+    addRow.append(cinField, add);
+    crit.append(addRow, note);
+    const slotKeys = ['ra', 'rb', 'rc'];
+    const compared = pickPlans(plans, slotKeys.map((k) => q.get(k)), 3);
+    if (plans.length > 3) {
+      const slots = el('div', 'tool-controls');
+      compared.forEach((p, i) => slots.append(select(`Plan ${'ABC'[i]}`, plans.filter((x) => x === p || !compared.slice(0, i).includes(x)).map((x) => option(x.id, x.name, x === p)),
+        (v) => { setQuery({ [slotKeys[i]]: v }); renderReflect(root, saved); }).wrap));
+      crit.append(slots);
+    }
     if (r.criteria.length) {
       const table = el('table', 'reflect-table');
       const hr = el('tr'); hr.append(el('th', null, 'Criterion'), el('th', null, 'Weight'));
@@ -477,12 +539,14 @@ const Tools = (() => {
         del.addEventListener('click', () => { r.criteria.splice(i, 1); saveReflect(r); renderReflect(root, saved); });
         name.append(del);
         const w = el('td'); const ws = el('select', 'field-input');
+        ws.setAttribute('aria-label', `Weight for ${cr.name}`);
         [1, 2, 3].forEach((n) => ws.append(option(String(n), String(n), n === cr.weight)));
         ws.addEventListener('change', () => { cr.weight = Number(ws.value); saveReflect(r); renderReflect(root, saved); });
         w.append(ws);
         tr.append(name, w);
         compared.forEach((p) => {
           const td = el('td'); const rs = el('select', 'field-input');
+          rs.setAttribute('aria-label', `Rating for ${p.name}, ${cr.name}`);
           const cur0 = ((r.ratings[pkey(p)] || {})[cr.name]) || 0;
           [0, 1, 2, 3, 4, 5].forEach((n) => rs.append(option(String(n), n ? String(n) : '-', n === cur0)));
           rs.addEventListener('change', () => { (r.ratings[pkey(p)] = r.ratings[pkey(p)] || {})[cr.name] = Number(rs.value); saveReflect(r); renderReflect(root, saved); });
@@ -547,29 +611,73 @@ const Tools = (() => {
     });
   }
 
+  // RFC 5545 3.1: no line over 75 octets; a fold is CRLF plus a space, and never cuts a character.
+  function fold(line) {
+    const enc = new TextEncoder();
+    const parts = [];
+    let cur = '', n = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (n + b > (parts.length ? 74 : 75)) { parts.push(cur); cur = ''; n = 0; }
+      cur += ch; n += b;
+    }
+    parts.push(cur);
+    return parts.join('\r\n ');
+  }
+
   function icsFor(events) {
     const esc = (t) => String(t || '').replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, '\\n');
     const day = (s) => s.replace(/-/g, '');
     const next = (s) => { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ATLAS//Minerva dates//EN', 'CALSCALE:GREGORIAN'];
-    events.forEach((e, i) => {
-      lines.push('BEGIN:VEVENT', `UID:atlas-${day(e.start)}-${i}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
+    events.forEach((e) => {
+      lines.push('BEGIN:VEVENT', `UID:atlas-${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
         `DTEND;VALUE=DATE:${e.end ? next(e.end) : next(e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
         `DESCRIPTION:${esc([e.detail, `Source: Minerva ${e.source === 'handbook' ? 'Undergraduate Student Handbook' : 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
-    return lines.join('\r\n');
+    return lines.map(fold).join('\r\n');
   }
 
-  function renderCalendar(root) {
+  // Minerva lists scholarship deadlines as "Deadline: December 15", without a
+  // year. A cycle runs August to July, as ruleDates counts a class's years: a date this cycle that is already
+  // behind today is "passed for this cycle", and its next occurrence is next year's.
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function scholarshipTimeline(items, now) {
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const cycle = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+    const rows = items.map((item, i) => {
+      const m = /^Deadline:\s*([A-Za-z]+)\s+(\d{1,2})\b/.exec(item.deadlineText || '');
+      const month = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1;
+      if (month < 0) return { item, mark: '', at: Infinity, i };
+      let at = Date.UTC(cycle + (month < 7 ? 1 : 0), month, Number(m[2]));
+      const passed = at < todayUtc;
+      if (passed) at = Date.UTC(cycle + 1 + (month < 7 ? 1 : 0), month, Number(m[2]));
+      const days = Math.round((at - todayUtc) / 86400000);
+      return { item, mark: passed ? 'passed for this cycle' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`, at, i };
+    });
+    return rows.sort((a, b) => (a.at - b.at) || (a.i - b.i)).map(({ item, mark }) => ({ item, mark }));
+  }
+
+  // The class's fall start: this academic year's, or the next for an applicant.
+  const defaultStartYear = (now, applicant) => (now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1) + (applicant ? 1 : 0);
+  // The role of the pathway being explored (the URL fragment), else of the latest saved plan.
+  function recentRole(saved) {
+    const m = /(?:^#|&)path=([^&.]*)/.exec(window.location.hash);
+    if (m && m[1]) return decodeURIComponent(m[1]);
+    const latest = saved && saved.list()[0];
+    return latest ? latest.role : '';
+  }
+
+  function renderCalendar(root, saved) {
     root.textContent = '';
     if (!CAL) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
     const q = new URLSearchParams(window.location.search);
     const thisYear = new Date().getFullYear();
     const years = [0, 1, 2, 3, 4].map((k) => thisYear - 3 + k);
     const asked = Number(q.get('start'));
-    const startYear = years.includes(asked) ? asked : (new Date().getMonth() >= 7 ? thisYear : thisYear - 1);
+    const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), recentRole(saved) === 'applicant');
     const head = el('div', 'tool-controls');
     head.append(select('I started at Minerva in fall', years.map((y) => option(String(y), String(y), y === startYear)),
       (v) => { setQuery({ start: v }); renderCalendar(root); }).wrap);
@@ -626,16 +734,16 @@ const Tools = (() => {
       card.append(el('summary', 'section-header', `External scholarships Minerva lists (${SCH.items.length})`),
         el('p', 'caption', `${SCH.note} Deadlines are as Minerva lists them, without a year, so they are not in the .ics file. Check each program's page.`));
       const ul = el('ul', 'sch-list');
-      SCH.items.forEach((it) => {
+      scholarshipTimeline(SCH.items, new Date()).forEach(({ item: it, mark }) => {
         const li = el('li', 'body');
         li.append(it.url ? (() => { const a = el('a', 'body-strong', it.name); a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; return a; })() : el('span', 'body-strong', it.name));
-        const meta = [it.deadlineText, it.eligibility].filter(Boolean).join(' · ');
+        const meta = [it.deadlineText, mark, it.eligibility].filter(Boolean).join(' · ');
         if (meta) li.append(el('span', 'caption sch-meta', meta));
         ul.append(li);
       });
       const srcp = el('p', 'caption pw-source');
       const a = el('a', null, SCH.source.label); a.href = SCH.source.url; a.target = '_blank'; a.rel = 'noopener';
-      srcp.append(el('span', 'caption-label', 'Source: '), a, ` · read ${SCH.readOn}`);
+      srcp.append(el('span', 'caption-label', 'Source: '), a, ` · read ${readDate(SCH.readOn)}`);
       card.append(ul, srcp);
       root.append(card);
     }
@@ -660,7 +768,7 @@ const Tools = (() => {
         group.append(ul);
         card.append(group);
       });
-      card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${SITES.readOn}.`));
+      card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${readDate(SITES.readOn)}.`));
       root.append(card);
     }
     const src = el('p', 'caption pw-source');
@@ -680,5 +788,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, icsFor, ruleDates, TRACKER_KEY, REFLECT_KEY };
+  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY };
 })();
+
+if (typeof module !== 'undefined') module.exports = Tools;

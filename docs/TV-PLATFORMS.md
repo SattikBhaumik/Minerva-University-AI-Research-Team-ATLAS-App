@@ -270,6 +270,13 @@ and share it across Samsung and LG, with small per-platform shims for key codes,
 lifecycle events and packaging. A single Tizen + webOS build is realistic if the
 app stays vanilla (skipping LG's optional Enact framework).
 
+In ATLAS, `index.html` writes the `tv.css`, `tv.js` and `js/cast-sender.js`
+tags into the page only on a TV user agent (Tizen, webOS, VIDAA) or `?tv=1`,
+so other visitors never download them. That gate repeats the `PLATFORM` test
+in `tv.js`; `tools/test_tv_ua.mjs` fails when the two disagree. The written
+tags keep quoted `?v=` URLs so `sw.js` still precaches the TV files at install
+(`js/offline.test.js` checks it), and a TV stays usable offline after one visit.
+
 ### Samsung Tizen
 
 - **Package:** `.wgt` widget (signed zip: `config.xml` plus signature files),

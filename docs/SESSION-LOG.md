@@ -3,6 +3,20 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-09: double major in the pathway.** Found: live on 2026-12-07.3,
+all checks green (a full re-check found nothing to fix). Owner asked for
+options in the pathway for people who want to double major. Built: after
+the Year 2 electives pick, "Keep X as electives, or make it a second
+major?" (One major / Double major); Double major shows the second
+college's core and the catalog's own sentences, then a second Year 3
+concentration row. Older saved plans and links replay as One major
+(`addedLater`). The Minors screen shows a plan's second major. Verified
+in Chromium at 1280 and 390 px (click-through to the end card, save,
+Minors screen, an older link), axe-clean light and dark at 320 px, all
+unit tests (new double-major tests with a negative control). See
+DECISIONS 057. Left: owner to read the "doubleMajor" words in
+editorial.json.
+
 **2026-12-07 (menu on small screens):** owner: the open menu hides the
 page; squeeze the page, or blur? Chose a dimmed page (opacity only) plus
 an x button, Esc, tap-outside, focus in and back, page inert; squeeze and

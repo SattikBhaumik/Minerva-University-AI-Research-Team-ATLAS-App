@@ -18,7 +18,9 @@ extension Color {
     nonisolated static let brandSurfaceAlt = Color.tokenPair(light: 0xECE3D7, dark: 0x2C231C)
     nonisolated static let brandText = Color.tokenPair(light: 0x21180F, dark: 0xF3ECE4)
     nonisolated static let brandTextMuted = Color.tokenPair(light: 0x65543F, dark: 0xB9AA9B)
+    nonisolated static let brandPlaceholder = Color.tokenPair(light: 0x6F5E49, dark: 0xA89888)
     nonisolated static let brandBorder = Color.tokenPair(light: 0xDCCFBE, dark: 0x43372D)
+    nonisolated static let brandFieldBorder = Color.tokenPair(light: 0x8C7A63, dark: 0x85766A)
 
     // Semantic: content meaning only, never chrome.
     nonisolated static let semanticSuccess = Color.tokenPair(light: 0x1E7A4F, dark: 0x5CC593)

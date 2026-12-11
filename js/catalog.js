@@ -37,14 +37,15 @@ const Catalog = (() => {
     };
 
     // Prerequisites as clauses of alternatives: [[NS110L, NS110U], [NS113]].
-    // A clause marked "(corequisite)" may be taken in the same term.
+    // A clause marked "(corequisite)" may be taken in the same term. A clause
+    // with a foundation alternative (AH166: "MC51 ... or AH112") is met.
     function prereqs(code) {
       const c = course[code];
       if (!c || !c.prerequisites || c.prerequisites === 'None') return [];
       return c.prerequisites.split(/, (?=[A-Z]{1,3}\d)/).map((clause) => ({
-        codes: [...new Set((clause.match(CODE_RE) || []).filter((x) => course[x] && !foundation(x)))],
+        codes: [...new Set((clause.match(CODE_RE) || []).filter((x) => course[x]))],
         coreq: /corequisite/.test(clause),
-      })).filter((g) => g.codes.length);
+      })).filter((g) => g.codes.length && !g.codes.some(foundation));
     }
 
     const unlockIndex = {};
@@ -136,7 +137,8 @@ const Catalog = (() => {
 
     // Each layer a saved path passes through: { id, node, holder }. A choice
     // added after the plan was saved (addedLater) takes its default and the
-    // saved value moves on to the next layer, as in the explorer.
+    // saved value moves on to the next layer, as in the explorer. A removed
+    // option (more) is skipped, so its next value is tried on the same layer.
     function walkPath(pathways, path) {
       const out = [];
       let id = pathways.start;
@@ -145,6 +147,7 @@ const Catalog = (() => {
         if (!node) break;
         let holder = node.kind === 'choice' ? node.options.find((o) => o.id === path[i]) : node;
         if (!holder && node.addedLater) { holder = node.options.find((o) => o.id === node.addedLater); i--; }
+        if (!holder && path[i] === 'more') continue;
         if (!holder) break;
         out.push({ id, node, holder });
         id = node.kind === 'choice' ? holder.next : node.next;

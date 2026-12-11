@@ -129,7 +129,7 @@
     "AH166": {
       "title": "Artistic Communication from Page to Practice",
       "description": "This course examines various modes of artistic expression and communication—including protest, propaganda and humor.",
-      "needs": "AH112",
+      "needs": "",
       "url": "https://course-resources.minerva.edu/uploaded_files/mu/00418873-7468/course-catalog-rev-411.pdf#page=37",
       "page": 37
     },
@@ -171,7 +171,7 @@
     "AH144": {
       "title": "Ethical Worldviews, Moral Dilemmas",
       "description": "Normative ethics is the study of ethical systems that provide answers to the question of how one ought to act in situations of moral significance. Moral dilemmas involve choices between mutually exclusive alternatives, each of which carries significant burdens.",
-      "needs": "AH111",
+      "needs": "",
       "url": "https://course-resources.minerva.edu/uploaded_files/mu/00418873-7468/course-catalog-rev-411.pdf#page=34",
       "page": 34
     },
@@ -529,7 +529,7 @@
       "schools": "A blank grid for your own options. ATLAS fills in nothing: you add the schools and what matters to you."
     }
   },
-  "notice": "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 to 30 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
+  "notice": "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 Nov to 10 Dec 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
   "start": "start",
   "nodes": {
     "start": {
@@ -1348,7 +1348,7 @@
           "facts": [
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144",
             "AH156 Socioeconomic Influences on Art and Literature · needs AH110 or AH112 or AH142 or AH146 or AH152 or AH162 or AH166",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Design Across the Humanities; AH156 with Global and Comparative Humanities; AH146 with Interpretation and Meaning. Also offered as a minor.",
           "source": {
@@ -1377,7 +1377,7 @@
           "facts": [
             "AH162 Public and Applied History · needs AH110 or AH113 or AH142 or AH152",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Arts and Literature; AH162 with Historical Forces; AH164 with Philosophy, Ethics, and the Law. Also offered as a minor.",
           "source": {
@@ -1463,7 +1463,7 @@
           "whatYouDo": "Approach the arts, literature, history, ethics, law, and philosophy from an analytical perspective.",
           "facts": [
             "AH142 The Craft of Historical Analysis · needs AH110 or AH152 or AH162",
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144"
           ],
           "keepsOpen": "Shares AH146 with Arts and Literature; AH142 with Historical Forces; AH144 with Philosophy, Ethics, and the Law.",
@@ -1491,7 +1491,7 @@
           "label": "Philosophy, Ethics, and the Law",
           "whatYouDo": "Examine the origins of moral beliefs, the relationship of ethics, philosophy, and law to one another, and the relevance of all three to decision-making.",
           "facts": [
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH154 Law and Ethics from a Global Perspective · needs AH111 or AH144 or AH164 or SS166",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112"
           ],
@@ -5382,7 +5382,7 @@
           "facts": [
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144",
             "AH156 Socioeconomic Influences on Art and Literature · needs AH110 or AH112 or AH142 or AH146 or AH152 or AH162 or AH166",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Design Across the Humanities; AH156 with Global and Comparative Humanities; AH146 with Interpretation and Meaning. Also offered as a minor.",
           "source": {
@@ -5411,7 +5411,7 @@
           "facts": [
             "AH162 Public and Applied History · needs AH110 or AH113 or AH142 or AH152",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Arts and Literature; AH162 with Historical Forces; AH164 with Philosophy, Ethics, and the Law. Also offered as a minor.",
           "source": {
@@ -5497,7 +5497,7 @@
           "whatYouDo": "Approach the arts, literature, history, ethics, law, and philosophy from an analytical perspective.",
           "facts": [
             "AH142 The Craft of Historical Analysis · needs AH110 or AH152 or AH162",
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144"
           ],
           "keepsOpen": "Shares AH146 with Arts and Literature; AH142 with Historical Forces; AH144 with Philosophy, Ethics, and the Law.",
@@ -5525,7 +5525,7 @@
           "label": "Philosophy, Ethics, and the Law",
           "whatYouDo": "Examine the origins of moral beliefs, the relationship of ethics, philosophy, and law to one another, and the relevance of all three to decision-making.",
           "facts": [
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH154 Law and Ethics from a Global Perspective · needs AH111 or AH144 or AH164 or SS166",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112"
           ],
@@ -6056,7 +6056,7 @@
           "facts": [
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144",
             "AH156 Socioeconomic Influences on Art and Literature · needs AH110 or AH112 or AH142 or AH146 or AH152 or AH162 or AH166",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Design Across the Humanities; AH156 with Global and Comparative Humanities; AH146 with Interpretation and Meaning. Also offered as a minor.",
           "source": {
@@ -6085,7 +6085,7 @@
           "facts": [
             "AH162 Public and Applied History · needs AH110 or AH113 or AH142 or AH152",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Arts and Literature; AH162 with Historical Forces; AH164 with Philosophy, Ethics, and the Law. Also offered as a minor.",
           "source": {
@@ -6171,7 +6171,7 @@
           "whatYouDo": "Approach the arts, literature, history, ethics, law, and philosophy from an analytical perspective.",
           "facts": [
             "AH142 The Craft of Historical Analysis · needs AH110 or AH152 or AH162",
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144"
           ],
           "keepsOpen": "Shares AH146 with Arts and Literature; AH142 with Historical Forces; AH144 with Philosophy, Ethics, and the Law.",
@@ -6199,7 +6199,7 @@
           "label": "Philosophy, Ethics, and the Law",
           "whatYouDo": "Examine the origins of moral beliefs, the relationship of ethics, philosophy, and law to one another, and the relevance of all three to decision-making.",
           "facts": [
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH154 Law and Ethics from a Global Perspective · needs AH111 or AH144 or AH164 or SS166",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112"
           ],
@@ -6730,7 +6730,7 @@
           "facts": [
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144",
             "AH156 Socioeconomic Influences on Art and Literature · needs AH110 or AH112 or AH142 or AH146 or AH152 or AH162 or AH166",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Design Across the Humanities; AH156 with Global and Comparative Humanities; AH146 with Interpretation and Meaning. Also offered as a minor.",
           "source": {
@@ -6759,7 +6759,7 @@
           "facts": [
             "AH162 Public and Applied History · needs AH110 or AH113 or AH142 or AH152",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Arts and Literature; AH162 with Historical Forces; AH164 with Philosophy, Ethics, and the Law. Also offered as a minor.",
           "source": {
@@ -6845,7 +6845,7 @@
           "whatYouDo": "Approach the arts, literature, history, ethics, law, and philosophy from an analytical perspective.",
           "facts": [
             "AH142 The Craft of Historical Analysis · needs AH110 or AH152 or AH162",
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144"
           ],
           "keepsOpen": "Shares AH146 with Arts and Literature; AH142 with Historical Forces; AH144 with Philosophy, Ethics, and the Law.",
@@ -6873,7 +6873,7 @@
           "label": "Philosophy, Ethics, and the Law",
           "whatYouDo": "Examine the origins of moral beliefs, the relationship of ethics, philosophy, and law to one another, and the relevance of all three to decision-making.",
           "facts": [
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH154 Law and Ethics from a Global Perspective · needs AH111 or AH144 or AH164 or SS166",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112"
           ],
@@ -7462,7 +7462,7 @@
           "facts": [
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144",
             "AH156 Socioeconomic Influences on Art and Literature · needs AH110 or AH112 or AH142 or AH146 or AH152 or AH162 or AH166",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Design Across the Humanities; AH156 with Global and Comparative Humanities; AH146 with Interpretation and Meaning. Also offered as a minor.",
           "source": {
@@ -7491,7 +7491,7 @@
           "facts": [
             "AH162 Public and Applied History · needs AH110 or AH113 or AH142 or AH152",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112",
-            "AH166 Artistic Communication from Page to Practice · needs AH112"
+            "AH166 Artistic Communication from Page to Practice"
           ],
           "keepsOpen": "Shares AH166 with Arts and Literature; AH162 with Historical Forces; AH164 with Philosophy, Ethics, and the Law. Also offered as a minor.",
           "source": {
@@ -7577,7 +7577,7 @@
           "whatYouDo": "Approach the arts, literature, history, ethics, law, and philosophy from an analytical perspective.",
           "facts": [
             "AH142 The Craft of Historical Analysis · needs AH110 or AH152 or AH162",
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH146 Decoding Art and Literature · needs AH112 or AH156 or AH166 or AH144"
           ],
           "keepsOpen": "Shares AH146 with Arts and Literature; AH142 with Historical Forces; AH144 with Philosophy, Ethics, and the Law.",
@@ -7605,7 +7605,7 @@
           "label": "Philosophy, Ethics, and the Law",
           "whatYouDo": "Examine the origins of moral beliefs, the relationship of ethics, philosophy, and law to one another, and the relevance of all three to decision-making.",
           "facts": [
-            "AH144 Ethical Worldviews, Moral Dilemmas · needs AH111",
+            "AH144 Ethical Worldviews, Moral Dilemmas",
             "AH154 Law and Ethics from a Global Perspective · needs AH111 or AH144 or AH164 or SS166",
             "AH164 Social and Political Philosophy · needs AH111 or AH113 or AH144 or AH154 or SS112"
           ],

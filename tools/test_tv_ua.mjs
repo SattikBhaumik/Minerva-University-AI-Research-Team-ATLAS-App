@@ -17,7 +17,20 @@ const CASES = [
   ['Desktop Chrome','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36',           null],
 ];
 
+// index.html writes the TV layer into the page on its own copy of this test; the
+// two must agree for every user agent above and for ?tv=1.
+const html = fs.readFileSync('index.html', 'utf8');
+const gate = /if \((\/[^/]+\/i)\.test\(navigator\.userAgent\) \|\| new URLSearchParams\(location\.search\)\.get\('tv'\) === '1'\)/.exec(html);
+
 let pass = 0, fail = 0;
+{
+  const re = gate && new RegExp(gate[1].slice(1, -2), 'i');
+  for (const [name, ua, expected] of CASES) {
+    const ok = !!re && re.test(ua) === !!expected;
+    console.log(`${ok ? 'PASS' : 'FAIL'}  index.html gate: ${name}`);
+    ok ? pass++ : fail++;
+  }
+}
 for (const [name, ua, expected] of CASES) {
   const cls = [];
   global.document = {

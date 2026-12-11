@@ -32,8 +32,12 @@
                     <SolidColorBrush x:Key="BrandTextBrush" Color="#21180F"/>
                     <Color x:Key="BrandTextMuted">#65543F</Color>
                     <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#65543F"/>
+                    <Color x:Key="BrandPlaceholder">#6F5E49</Color>
+                    <SolidColorBrush x:Key="BrandPlaceholderBrush" Color="#6F5E49"/>
                     <Color x:Key="BrandBorder">#DCCFBE</Color>
                     <SolidColorBrush x:Key="BrandBorderBrush" Color="#DCCFBE"/>
+                    <Color x:Key="BrandFieldBorder">#8C7A63</Color>
+                    <SolidColorBrush x:Key="BrandFieldBorderBrush" Color="#8C7A63"/>
                     <Color x:Key="SemanticSuccess">#1E7A4F</Color>
                     <SolidColorBrush x:Key="SemanticSuccessBrush" Color="#1E7A4F"/>
                     <Color x:Key="SemanticWarning">#8A5A00</Color>
@@ -61,8 +65,12 @@
                     <SolidColorBrush x:Key="BrandTextBrush" Color="#F3ECE4"/>
                     <Color x:Key="BrandTextMuted">#B9AA9B</Color>
                     <SolidColorBrush x:Key="BrandTextMutedBrush" Color="#B9AA9B"/>
+                    <Color x:Key="BrandPlaceholder">#A89888</Color>
+                    <SolidColorBrush x:Key="BrandPlaceholderBrush" Color="#A89888"/>
                     <Color x:Key="BrandBorder">#43372D</Color>
                     <SolidColorBrush x:Key="BrandBorderBrush" Color="#43372D"/>
+                    <Color x:Key="BrandFieldBorder">#85766A</Color>
+                    <SolidColorBrush x:Key="BrandFieldBorderBrush" Color="#85766A"/>
                     <Color x:Key="SemanticSuccess">#5CC593</Color>
                     <SolidColorBrush x:Key="SemanticSuccessBrush" Color="#5CC593"/>
                     <Color x:Key="SemanticWarning">#E8B04B</Color>

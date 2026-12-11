@@ -19,8 +19,12 @@ val BrandTextLight = Color(0xFF21180F)
 val BrandTextDark = Color(0xFFF3ECE4)
 val BrandTextMutedLight = Color(0xFF65543F)
 val BrandTextMutedDark = Color(0xFFB9AA9B)
+val BrandPlaceholderLight = Color(0xFF6F5E49)
+val BrandPlaceholderDark = Color(0xFFA89888)
 val BrandBorderLight = Color(0xFFDCCFBE)
 val BrandBorderDark = Color(0xFF43372D)
+val BrandFieldBorderLight = Color(0xFF8C7A63)
+val BrandFieldBorderDark = Color(0xFF85766A)
 
 // --- SEMANTIC tokens (content only, never chrome) ---
 // Read them through AppSemantics (Theme.kt), never through colorScheme, so

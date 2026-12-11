@@ -9,7 +9,9 @@
       "surfaceAlt": { "light": "#ECE3D7", "dark": "#2C231C", "use": "hover, a quieter second surface" },
       "text":       { "light": "#21180F", "dark": "#F3ECE4", "use": "body text" },
       "textMuted":  { "light": "#65543F", "dark": "#B9AA9B", "use": "secondary text, captions" },
-      "border":     { "light": "#DCCFBE", "dark": "#43372D", "use": "hairlines and outlines" }
+      "placeholder": { "light": "#6F5E49", "dark": "#A89888", "use": "hint text inside an empty field" },
+      "border":     { "light": "#DCCFBE", "dark": "#43372D", "use": "hairlines and outlines" },
+      "fieldBorder": { "light": "#8C7A63", "dark": "#85766A", "use": "the outline of a text field, 3:1 against the card" }
     },
     "semantic": {
       "success":      { "light": "#1E7A4F", "dark": "#5CC593", "use": "an operation that worked" },

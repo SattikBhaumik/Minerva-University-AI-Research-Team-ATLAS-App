@@ -116,16 +116,62 @@ test('four-year cost: published total, listed extras, own costs, aid', () => {
   eq([ys[0].extrasLow, ys[0].extrasHigh], [3990, 5390]);
   eq([ys[0].netLow, ys[0].netHigh], [59600 + 3990 + 1500 - 20000, 59600 + 5390 + 1500 - 20000]);
   eq([ys[1].extrasLow, ys[1].extrasHigh], [2450, 2650]);
+  // Minerva: the $5,600 living figure "includes $600 set up costs", so Years 2 to 4 carry $5,000.
+  eq(ys.map((y) => y.minerva), [59600, 59000, 59000, 59000]);
 });
 
 test('four-year cost: an increase compounds from Year 2; aid never makes it negative', () => {
   const k = read('costs.json');
-  // Fees ($54,000) grow; living costs ($5,600, not paid to Minerva) do not.
+  // Fees ($54,000) grow; living costs ($5,600 in Year 1, $5,000 after, not paid to Minerva) do not.
   const ys = Guides.costYears(k, { aid: 0, increase: 5, travel: 0, other: 0 });
-  eq(ys.map((y) => y.minerva), [59600, 56700 + 5600, 59535 + 5600, 62512 + 5600]);
+  eq(ys.map((y) => y.minerva), [59600, 56700 + 5000, 59535 + 5000, 62512 + 5000]);
   assert(k.increase && /5-6%/.test(k.increase.text) && k.increase.source.url.startsWith('https://www.minerva.edu/'), "Minerva's increase statement, sourced");
   const free = Guides.costYears(k, { aid: 999999, increase: 0 });
   eq(free.every((y) => y.netLow === 0 && y.netHigh === 0), true);
+});
+
+test('storage that throws: a restored school and a journal note stay for the visit', () => {
+  for (const k of Object.keys(mem)) delete mem[k];
+  const realSet = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  try {
+    Guides.restoreData({ schools: { schools: [{ id: 'a', name: 'Minerva' }], criteria: [{ id: 'c', name: 'Cost' }], cells: {} }, journal: { Tokyo: 'kept' } });
+    const out = Guides.backupData();
+    eq(out.schools.schools.map((s) => s.name), ['Minerva']);
+    eq(out.schools.criteria.map((c) => c.name), ['Cost']);
+    eq(out.journal, { Tokyo: 'kept' });
+  } finally { localStorage.setItem = realSet; }
+});
+
+test('storage that works again takes over from the visit copy', () => {
+  Guides.restoreData({ journal: { Tokyo: 'kept', Paris: 'new' } });
+  eq(Object.keys(Guides.backupData().journal).sort(), ['Paris', 'Tokyo']);
+  eq(Object.keys(JSON.parse(localStorage.getItem(Guides.KEYS.journal))).sort(), ['Paris', 'Tokyo']);
+});
+
+test('rotation conflicts quote Minerva on Berlin and on decisions a year ahead, dated and linked', () => {
+  const c = read('rotation.json').conflicts;
+  const hit = (s) => c.find((x) => x.detail.includes(s));
+  const berlin = hit('Students enrolled for Academic Year 2026-2027 will explore Berlin.');
+  const ahead = hit('Rotations get decided at least one year in advance');
+  const tba = hit('To be announced');
+  [berlin, ahead, tba].forEach((x) => { assert(x, 'quote present'); assert(/read \d{1,2} [A-Z][a-z]{2} \d{4}\)/.test(x.what), 'dated'); assert(x.source.url.startsWith('https://www.minerva.edu/'), 'linked'); });
+  eq(berlin.source.url, 'https://www.minerva.edu/admit-welcome/');
+  eq(tba.source.url, 'https://www.minerva.edu/parents-of-admits');
+});
+
+test('readOn dates show as "D Mon YYYY", the format of the home notice', () => {
+  eq(Guides.readDate('2026-12-10'), '10 Dec 2026');
+  eq(Guides.readDate('2026-09-01'), '1 Sep 2026');
+});
+
+test('no ISO date in the rotation and calendar text shown on screen', () => {
+  const shown = [];
+  const walk = (v, k) => { if (typeof v === 'string') { if (!['readOn', 'start', 'end', 'url'].includes(k)) shown.push(v); } else if (v && typeof v === 'object') Object.entries(v).forEach(([kk, vv]) => walk(vv, Array.isArray(v) ? k : kk)); };
+  walk(read('rotation.json'), '');
+  walk(read('calendar.json').sources, '');
+  const iso = shown.filter((t) => /\b\d{4}-\d{2}-\d{2}\b/.test(t));
+  eq(iso, []);
 });
 
 (async () => {

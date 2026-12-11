@@ -547,6 +547,8 @@ const Pathways = (() => {
         // take its stated default and try the same value on the next layer.
         const added = nodes[layer.nodeId].addedLater;
         if (added && values[i] !== added && layer.select && layer.select(added)) { i--; continue; }
+        // "More colleges" (more) was removed on 2026-11-21: try the next value here.
+        if (values[i] === 'more') continue;
         break;
       }
       writePath(path);
