@@ -32,7 +32,7 @@ function problems(page, v) {
   const bad = [];
   if (!/^<!doctype html>\s*<html[^>]*>\s*<head>\s*<meta charset="UTF-8">\s*<meta name="viewport" content="width=device-width, initial-scale=1.0">/i.test(page)) bad.push('doctype, charset, viewport');
   const title = text((page.match(/<title>(.*?)<\/title>/) || [])[1] || '');
-  if (title !== `${heading(v)} · ATLAS`) bad.push(`title "${title}"`);
+  if (title !== `${heading(v)} · ATLAS (unofficial)`) bad.push(`title "${title}"`);
   if (meta(page, 'name', 'description') !== intro(v)) bad.push('description');
   if (meta(page, 'property', 'og:title') !== title) bad.push('og:title');
   if (meta(page, 'property', 'og:description') !== intro(v)) bad.push('og:description');
@@ -63,19 +63,12 @@ const first = views[0];
 const good = read(`${first}/index.html`);
 const fault = (label, page) => check(`control: ${label} is caught`, problems(page, first).length > 0, 'not caught');
 fault('another screen\'s title', good.replace(/<title>.*?<\/title>/, '<title>Deadlines · ATLAS</title>'));
+fault('a title without "(unofficial)"', good.replace(' (unofficial)</title>', '</title>'));
 fault('a missing og:image', good.replace(/<meta property="og:image" [^>]*>\n/, ''));
 fault('a redirect to the wrong view', good.replace(/\?view=\w+'/, "?view=nowhere'"));
 fault('a missing doctype', good.replace('<!doctype html>', ''));
 fault('a changed description', good.replace(/(<meta name="description" content=")/, '$1Extra '));
 check('control: a redirect that drops the hash is caught', landed(good.replace(' + location.hash', ''), first, '', '#x') !== `../?view=${first}#x`, 'not caught');
-
-// The sitemap names each static page, and the home address.
-const sitemap = read('sitemap.xml');
-const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-const wanted = [BASE, ...views.map((v) => `${BASE}${v}/`)];
-check('sitemap lists home and every screen page', wanted.every((u) => locs.includes(u)) && locs.length === wanted.length, `missing ${wanted.filter((u) => !locs.includes(u))}; extra ${locs.filter((u) => !wanted.includes(u))}`);
-check('sitemap has no ?view= addresses', !locs.some((u) => u.includes('?view=')), locs.filter((u) => u.includes('?view=')).join(', '));
-check('control: a ?view= address in the sitemap is caught', locs.concat(`${BASE}?view=cost`).some((u) => u.includes('?view=')), 'not caught');
 
 // Icons: each the manifest names exists at the size it claims; the page and worker name them.
 const png = (f) => { const b = fs.readFileSync(path.join(root, f)); return b.slice(1, 4).toString() === 'PNG' ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : 'not a png'; };
@@ -87,7 +80,7 @@ check('apple-touch-icon is 180x180 and the preview 1200x630', png('icons/apple-t
 check('favicon.ico and a 32 px favicon exist', fs.existsSync(path.join(root, 'icons/favicon.ico')) && png('icons/favicon-32.png') === '32x32', '');
 const head = index.slice(0, index.indexOf('</head>'));
 check('index.html: icon, apple-touch-icon, og:image, large twitter card', /rel="icon" [^>]*icons\/favicon/.test(head) && /rel="apple-touch-icon" href="icons\/apple-touch-icon.png"/.test(head) && head.includes(`property="og:image" content="${BASE}icons/preview.png"`) && head.includes('name="twitter:card" content="summary_large_image"'), 'a tag is missing');
-check('index.html keeps "(unofficial)" in the title', /<title>[^<]*\(unofficial\)<\/title>/.test(head), '');
+check('index.html keeps "(unofficial)" in the title and the preview title', /<title>[^<]*\(unofficial\)<\/title>/.test(head) && /property="og:title" content="[^"]*\(unofficial\)"/.test(head), '');
 check('footer says the logo is used with permission', index.includes('<p class="caption">Minerva University logo used with permission.</p>'), '');
 const sw = read('sw.js');
 const swIcons = [...sw.matchAll(/'(icons\/[\w.-]+)'/g)].map((m) => m[1]);

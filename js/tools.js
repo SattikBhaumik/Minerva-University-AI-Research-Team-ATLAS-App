@@ -335,33 +335,36 @@ const Tools = (() => {
     layout.append(list, status);
     root.append(layout);
 
-    // What-if: these ticks counted toward one other major, beside the first.
-    if (t.majors.length) {
-      const wi = el('details', 'card sch-card');
-      wi.open = whatIfOpen;
-      wi.addEventListener('toggle', () => { whatIfOpen = wi.open; });
-      wi.append(el('summary', 'body-strong', 'Compare with another major'));
-      const others = Object.entries(C.COLLEGES).filter(([k]) => !t.majors.includes(k));
-      if (!others.some(([k]) => k === whatIfCol)) whatIfCol = '';
-      const out = el('div');
-      const fill = () => {
-        out.textContent = '';
-        if (!whatIfCol) return;
-        const grid = el('div', 'compare-grid');
-        whatIf(t, whatIfCol).forEach(({ col, rows }) => {
-          const c = el('div');
-          c.append(el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`));
-          const ul = el('ul', 'tracker-status');
-          rows.forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
-          c.append(ul);
-          grid.append(c);
-        });
-        out.append(grid, el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
-      };
-      wi.append(select('Other major', [option('', 'None', !whatIfCol), ...others.map(([k, v]) => option(k, v.name, k === whatIfCol))], (v) => { whatIfCol = v; fill(); }).wrap, out);
-      fill();
-      root.append(wi);
-    }
+    if (t.majors.length) root.append(whatIfCard(t));
+  }
+
+  // What-if: these courses counted toward one other major, beside the first.
+  // Shared by the tracker and Minors; nothing is saved.
+  function whatIfCard(t) {
+    const wi = el('details', 'card sch-card');
+    wi.open = whatIfOpen;
+    wi.addEventListener('toggle', () => { whatIfOpen = wi.open; });
+    wi.append(el('summary', 'body-strong', 'Compare with another major'));
+    const others = Object.entries(C.COLLEGES).filter(([k]) => !t.majors.includes(k));
+    if (!others.some(([k]) => k === whatIfCol)) whatIfCol = '';
+    const out = el('div');
+    const fill = () => {
+      out.textContent = '';
+      if (!whatIfCol) return;
+      const grid = el('div', 'compare-grid');
+      whatIf(t, whatIfCol).forEach(({ col, rows }) => {
+        const c = el('div');
+        c.append(el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`));
+        const ul = el('ul', 'tracker-status');
+        rows.forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
+        c.append(ul);
+        grid.append(c);
+      });
+      out.append(grid, el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
+    };
+    wi.append(select('Other major', [option('', 'None', !whatIfCol), ...others.map(([k, v]) => option(k, v.name, k === whatIfCol))], (v) => { whatIfCol = v; fill(); }).wrap, out);
+    fill();
+    return wi;
   }
 
   /* ---------------- Compare plans ---------------- */
@@ -476,6 +479,7 @@ const Tools = (() => {
         list.append(card);
       });
     root.append(list);
+    if (majors.length) root.append(whatIfCard({ majors, taken: [...have] }));
   }
 
   /* ---------------- Reflect on plans (+ advisor export) ---------------- */
@@ -708,7 +712,7 @@ const Tools = (() => {
     events.forEach((e) => {
       lines.push('BEGIN:VEVENT', `UID:atlas-${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
         `DTEND;VALUE=DATE:${e.end ? next(e.end) : next(e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
-        `DESCRIPTION:${esc([e.detail, e.source === 'mine' ? '' : `Source: Minerva ${{ handbook: 'Undergraduate Student Handbook', admissions: 'admissions pages' }[e.source] || 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
+        `DESCRIPTION:${esc([e.detail, e.source === 'mine' ? '' : `Source: Minerva ${{ handbook: 'Undergraduate Student Handbook', admissions: 'admissions pages', blog: 'blog' }[e.source] || 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n');
@@ -750,15 +754,19 @@ const Tools = (() => {
 
   const SHORT = { admissions: 'Admissions', aid: 'Financial aid', admitWelcome: 'Admit welcome', parents: 'Parents', blog: 'Blog' };
   const ROUND_DATES = [['admissionsDeadline', 'admission deadline', 'deadline'], ['aidDeadline', 'aid deadline', 'deadline'], ['decisionBy', 'decision by', 'other']];
-  // Minerva's admissions dates as calendar events. Its pages give no year, so a
-  // date marked yearInferred is approximate; a relative date ("10 days") has no day to list.
+  // Minerva's admissions dates as calendar events. Its pages name exact days
+  // without a year, so none is "about"; a relative date ("10 days") has no day to list.
+  // A disputed deadline lists the first side's day and carries the others (owner
+  // decision D1: January 12 first); each other side keeps its own day in the .ics only.
   function admissionEvents(adm) {
     const out = [];
-    const add = (d, title, category, keys, extra) => d.start && out.push(Object.assign({ start: d.start, title, category, approximate: Boolean(d.yearInferred), source: 'admissions', keys, detail: extra && extra.quote }, extra));
-    adm.rounds.forEach((r) => ROUND_DATES.forEach(([k, label, category]) => add(r[k], `${r.round}: ${label}`, category, r.sources, { flag: k === 'admissionsDeadline' && r.conflict ? 'sources differ' : undefined })));
+    const add = (d, title, category, keys, extra) => d.start && out.push(Object.assign({ start: d.start, title, category, source: 'admissions', keys, read: adm.readOn, detail: extra && extra.quote }, extra));
+    const others = (r) => adm.conflicts.find((c) => c.id === r.conflict).sides.slice(1);
+    adm.rounds.forEach((r) => ROUND_DATES.forEach(([k, label, category]) => add(r[k], `${r.round}: ${label}`, category, r.sources,
+      k === 'admissionsDeadline' && r.conflict ? { flag: 'sources differ', others: others(r), detail: others(r).map((side) => `sources differ: “${side.quote}”`).join(' ') } : {})));
     add(adm.cssProfileOpens, 'CSS Profile opens', 'other', adm.cssProfileOpens.sources, { quote: adm.cssProfileOpens.quote });
     adm.afterDecision.forEach((a) => add(a, a.what, 'other', a.sources, { quote: a.quote }));
-    adm.conflicts.forEach((c) => c.sides.slice(1).forEach((side) => add(side, `${c.what} (${SHORT[side.sources[0]]})`, 'deadline', side.sources, { quote: side.quote, flag: 'sources differ' })));
+    adm.conflicts.forEach((c) => c.sides.slice(1).forEach((side) => add(side, `${c.what} (${SHORT[side.sources[0]]})`, 'deadline', side.sources, { quote: side.quote, flag: 'sources differ', disputes: true, source: side.sources[0] === 'blog' ? 'blog' : 'admissions' })));
     return out.sort((a, b) => a.start.localeCompare(b.start));
   }
 
@@ -782,6 +790,8 @@ const Tools = (() => {
   function extLink(label, url, cls) { const a = el('a', cls || null, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
   const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
+  const srcLink = (k, sources) => extLink(SHORT[k] + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url);
+
   function calRow(e, past, when, sources) {
     const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
     const w = when || shortDay(e.start) + (e.end ? ` to ${shortDay(e.end)}` : '');
@@ -790,9 +800,15 @@ const Tools = (() => {
       const links = el('span', 'caption cal-links');
       if (e.flag) links.append(`${e.flag}: `);
       e.keys.forEach((k, i) => { if (i) links.append(', '); links.append(extLink(SHORT[k], sources[k].url)); });
+      if (e.read) links.append(` · read ${readDate(e.read)}`);
       row.append(links);
     } else row.append(el('span', 'caption cal-cat', e.category || ''));
     if (e.quote) row.append(el('span', 'caption cal-quote', `“${e.quote}”`));
+    (e.others || []).forEach((side) => {
+      const q = el('span', 'caption cal-quote', `“${side.quote}” `);
+      side.sources.forEach((k, i) => { if (i) q.append(', '); q.append(srcLink(k, sources)); });
+      row.append(q);
+    });
     return row;
   }
 
@@ -880,64 +896,6 @@ const Tools = (() => {
       cf.append(ul);
       root.append(cf);
     }
-    if (STAY && STAY.lines.length) {
-      const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
-      const ul = el('ul', 'sch-list');
-      STAY.lines.forEach((l) => {
-        const li = el('li', 'body', `“${l.quote}”`);
-        const meta = el('span', 'caption sch-meta');
-        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
-        li.append(meta);
-        ul.append(li);
-      });
-      const srcp = el('p', 'caption pw-source');
-      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
-      card.append(ul, srcp);
-      root.append(card);
-    }
-    const src = el('p', 'caption pw-source');
-    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
-    root.append(src);
-  }
-
-  // Minerva's own list is mostly awards for students still in school, and
-  // the search sites are for finding more, so both sit with applying.
-  function renderApplying(root) {
-    if (!ADM) { root.append(el('p', 'body', 'The admissions dates are loading or could not be loaded. Reload to try again.')); return; }
-    const events = admissionEvents(ADM);
-    const keys = new Set(events.flatMap((e) => e.keys));
-    root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
-    const note = el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `);
-    ADM.roundsNote.sources.forEach((k, i) => { if (i) note.append(', '); note.append(extLink(SHORT[k], ADM.sources[k].url)); });
-    root.append(note, calList(events, ADM.sources));
-    const undated = ADM.afterDecision.filter((a) => !a.start);
-    if (undated.length) {
-      const card = el('div', 'card');
-      undated.forEach((a) => card.append(calRow({ title: a.what, keys: a.sources, quote: a.quote }, false, 'No fixed date', ADM.sources)));
-      root.append(card);
-    }
-    const cf = el('div', 'card');
-    cf.append(el('h2', 'section-header', 'Where Minerva\'s own pages disagree'));
-    const ul = el('ul', 'conflict-list');
-    ADM.conflicts.forEach((c) => {
-      const li = el('li', 'body');
-      li.append(el('span', 'body-strong', c.what));
-      const sub = el('ul', 'conflict-sides');
-      c.sides.forEach((side) => {
-        const item = el('li', 'body', `“${side.quote}” `);
-        side.sources.forEach((k, i) => {
-          keys.add(k);
-          if (i) item.append(', ');
-          item.append(extLink(SHORT[k] + (ADM.sources[k].published ? `, ${readDate(ADM.sources[k].published)}` : ''), ADM.sources[k].url));
-        });
-        sub.append(item);
-      });
-      li.append(sub);
-      ul.append(li);
-    });
-    cf.append(ul);
-    root.append(cf);
     if (SCH && SCH.items.length) {
       const card = el('details', 'card sch-card');
       const summary = el('summary', 'section-header');
@@ -989,6 +947,63 @@ const Tools = (() => {
       card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${readDate(SITES.readOn)}.`));
       root.append(card);
     }
+    if (STAY && STAY.lines.length) {
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
+      const ul = el('ul', 'sch-list');
+      STAY.lines.forEach((l) => {
+        const li = el('li', 'body', `“${l.quote}”`);
+        const meta = el('span', 'caption sch-meta');
+        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
+        li.append(meta);
+        ul.append(li);
+      });
+      const srcp = el('p', 'caption pw-source');
+      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
+      card.append(ul, srcp);
+      root.append(card);
+    }
+    const src = el('p', 'caption pw-source');
+    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
+    root.append(src);
+  }
+
+  function renderApplying(root) {
+    if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    const events = admissionEvents(ADM);
+    const keys = new Set(events.flatMap((e) => e.keys));
+    root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
+    const note = el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `);
+    ADM.roundsNote.sources.forEach((k, i) => { if (i) note.append(', '); note.append(extLink(SHORT[k], ADM.sources[k].url)); });
+    root.append(note, calList(events.filter((e) => !e.disputes), ADM.sources));
+    const undated = ADM.afterDecision.filter((a) => !a.start);
+    if (undated.length) {
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `No fixed date (${undated.length})`));
+      undated.forEach((a) => card.append(calRow({ title: a.what, keys: a.sources, quote: a.quote, read: ADM.readOn }, false, 'No fixed date', ADM.sources)));
+      root.append(card);
+    }
+    const cf = el('details', 'card sch-card');
+    cf.append(el('summary', 'section-header', `Where Minerva's own pages disagree (${ADM.conflicts.length})`));
+    const ul = el('ul', 'conflict-list');
+    ADM.conflicts.forEach((c) => {
+      const li = el('li', 'body');
+      li.append(el('span', 'body-strong', c.what));
+      const sub = el('ul', 'conflict-sides');
+      c.sides.forEach((side) => {
+        const item = el('li', 'body', `“${side.quote}” `);
+        side.sources.forEach((k, i) => {
+          keys.add(k);
+          if (i) item.append(', ');
+          item.append(srcLink(k, ADM.sources));
+        });
+        sub.append(item);
+      });
+      li.append(sub);
+      ul.append(li);
+    });
+    cf.append(ul);
+    root.append(cf);
     const src = el('p', 'caption pw-source');
     [...keys].forEach((k, i) => { if (i) src.append(' · '); src.append(extLink(ADM.sources[k].label, ADM.sources[k].url)); });
     src.append(` · read ${readDate(ADM.readOn)}`);

@@ -569,7 +569,7 @@ const Guides = (() => {
       const r = Number(c.increase) || 0;
       const living = K.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
       out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs in Year 1 and ${money(living - setupCost(K))} after + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
-      if (cur) out.append(el('p', 'caption', `${cur.code} figures use the rate you typed: 1 USD = ${cur.rate} ${cur.code}. Minerva publishes USD only.`));
+      if (cur) out.append(el('p', 'caption', `Your rate: 1 USD = ${cur.rate} ${cur.code}`));
     }
     draw();
 

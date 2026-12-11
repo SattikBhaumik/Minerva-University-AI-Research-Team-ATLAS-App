@@ -3,6 +3,37 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-10: shorter tour, "?" help, course dropdowns.** Found: PR #41
+(double major) open, all checks green. Owner: user feedback says the
+14-step tour is too long; suggested a "?" icon or a dimming info box per
+screen; also "About these courses" shows every option's courses at once,
+"too much information", wants a dropdown per option. Built: tour cut to
+4 steps (roles, pathway, the three sidebar groups, save to file and the
+"?"); a "?" button beside every screen heading opens that screen's one
+line (tap or click, Esc closes, focus returns); the per-screen lines moved
+to `tour.help` in editorial.json, unchanged words. Before a tab is
+picked, "About these courses" now lists one closed dropdown per option
+with its course count. The dim-on-first-visit box was rejected (DECISIONS
+058, SCRATCHPAD Out of scope). Verified in Chromium at 1280 (light) and
+390 px (dark): 4 tour steps, 12 "?" buttons, dropdowns open one at a time,
+axe 0 violations, no console errors; tour test with a negative control.
+Left: owner to read the new tour words in editorial.json.
+Later the same day: PR #41 had merged before the tour commit was pushed,
+so the tour work waits on a new PR. Freshness issue #29: the FAQ change
+was real (category "Waiting List" became "Wait List"; new answers on the
+application deadline and graduate aid), and the extractor broke on a
+renamed class; fixed and re-extracted. The financial aid change was the
+Regular Decision I deadline (January 5 to January 12), which ATLAS does
+not show. The handbook "change" was a false alarm: CI had no pdftotext,
+so it hashed raw bytes; reproduced locally, CI now installs poppler-utils
+and the checker says "cannot compare" instead of "changed" (DECISIONS 059).
+Fingerprints re-read 2026-12-10; a local run reports unchanged.
+After PR #42 went live the owner saw the footer under the sidebar and the
+"?" sitting below the heading's text. Footer now clears the sidebar and
+centers in the rest (as the views do); the "?" is centered on the
+heading's first line. Measured at 390, 806, 1280 and 1600 px: button and
+line centers match exactly, footer starts right of the sidebar.
+
 **2026-12-09: double major in the pathway.** Found: live on 2026-12-07.3,
 all checks green (a full re-check found nothing to fix). Owner asked for
 options in the pathway for people who want to double major. Built: after

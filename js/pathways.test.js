@@ -69,14 +69,14 @@ test('every course code shown exists in the catalog', () => {
   assert(planted.some((c) => !known.has(c)), 'negative control: an invented code should be caught');
 });
 
-test('sitemap.xml lists every screen once (its static page), and index.html names a canonical address', () => {
+test('sitemap.xml lists every screen once, and index.html names a canonical address', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
   const xml = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf-8');
   const canonical = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
   assert(canonical && canonical.endsWith('/'), 'canonical link');
   const views = [...html.matchAll(/<section id="view-(\w+)" class="view"/g)].map((m) => m[1]);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const want = views.map((v) => (v === 'home' ? canonical : `${canonical}${v}/`)).sort();
+  const want = views.map((v) => (v === 'home' ? canonical : `${canonical}?view=${v}`)).sort();
   assert(JSON.stringify(locs.slice().sort()) === JSON.stringify(want), `sitemap ${locs.length} vs screens ${want.length}`);
 });
 

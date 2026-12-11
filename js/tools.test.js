@@ -151,27 +151,34 @@ test('deadlines tab: an applicant lands on Applying, everyone else on At Minerva
   if (Tools.calendarTab(null, 'applicant') === Tools.calendarTab(null, 'minervan')) throw new Error('control: role must change the default');
 });
 
-test('applying: every dated round, CSS Profile and after-decision step becomes an event, year-inferred ones approximate', () => {
+test('applying: every dated round, CSS Profile and after-decision step becomes an event, each on the exact day Minerva states', () => {
   const ev = Tools.admissionEvents(ADM);
   const by = (t) => ev.find((e) => e.title === t);
   eq(ev.length, 9 + 1 + 4 + 1, 'nine round dates, CSS Profile, four dated steps, the blog\'s January 5');
   eq(by('Early Action (Binding Optional): admission deadline').start, '2026-11-01');
   eq(by('Regular Decision II: decision by').start, '2027-04-12');
-  eq(by('Regular Decision I: aid deadline').approximate, true);
-  eq(by('CSS Profile opens').approximate, false, 'a date with its year stated is exact');
-  eq(by('Enrollment deposit').approximate, false);
+  if (ev.some((e) => e.approximate)) throw new Error('Minerva states each day ("January 12"), so none is "about"');
+  if (!/SUMMARY:About: /.test(ics([{ start: '2027-01-12', title: 'T', approximate: true }]).join('\n'))) throw new Error('control: an approximate event would say "About:"');
+  if (ev.some((e) => e.read !== ADM.readOn)) throw new Error('each event carries the day its page was read');
   if (ev.some((e) => !e.start || !e.title || !e.keys.length)) throw new Error('an event lacks a date, title or source');
   if (ev.some((e) => e.title === 'Aid appeal' || e.title === 'Binding enrollment')) throw new Error('control: a relative date has no calendar day');
   eq(ev.map((e) => e.start), [...ev.map((e) => e.start)].sort(), 'sorted by date');
 });
 
-test('applying: January 12 is listed, the blog\'s January 5 follows as its own row, and the row is flagged', () => {
+test('applying: January 12 comes first and carries the blog\'s January 5; that day stays in the .ics but off the screen list', () => {
   const ev = Tools.admissionEvents(ADM);
+  const jan12 = ev.find((e) => e.title === 'Regular Decision I: admission deadline');
+  eq(jan12.flag, 'sources differ');
+  eq(jan12.others.map((s) => s.start), ['2027-01-05']);
+  if (!/Jan\. 5, 2027/.test(jan12.detail)) throw new Error('the .ics text of January 12 names the blog\'s date');
   const jan5 = ev.find((e) => e.start === '2027-01-05');
   eq(jan5.title, 'Regular Decision I deadline (Blog)');
-  eq(jan5.flag, 'sources differ');
-  eq(ev.find((e) => e.title === 'Regular Decision I: admission deadline').flag, 'sources differ');
-  eq(ev.find((e) => e.title === 'Regular Decision II: admission deadline').flag, undefined, 'control: an agreed date is not flagged');
+  eq(jan5.disputes, true, 'the blog\'s day is marked so the screen list folds it into January 12');
+  eq(ev.filter((e) => !e.disputes).some((e) => e.start === '2027-01-05'), false);
+  if (!/Source: Minerva blog\./.test(Tools.icsFor([jan5]))) throw new Error('the blog\'s day names the blog as its source in the .ics');
+  if (/Source: Minerva blog\./.test(Tools.icsFor([jan12]))) throw new Error('control: January 12 keeps the admissions pages as its source');
+  const rd2 = ev.find((e) => e.title === 'Regular Decision II: admission deadline');
+  eq([rd2.flag, rd2.others], [undefined, undefined], 'control: an agreed date is not flagged');
 });
 
 test('ics: an admissions event names the admissions pages as its source, the other kinds keep theirs', () => {

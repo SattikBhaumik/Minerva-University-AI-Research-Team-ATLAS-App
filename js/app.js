@@ -319,7 +319,7 @@
     const wasOpen = sidebar?.classList.contains('open');
     sidebar?.classList.toggle('open', open);
     if (open && smallScreen.matches) { sidebar?.setAttribute('role', 'dialog'); sidebar?.setAttribute('aria-modal', 'true'); }
-    else { sidebar?.removeAttribute('role'); sidebar?.removeAttribute('aria-modal'); }
+    else { sidebar?.setAttribute('role', 'region'); sidebar?.removeAttribute('aria-modal'); }
     document.body.classList.toggle('menu-open', open);
     menuBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
     const main = $('main-content');

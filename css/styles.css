@@ -601,7 +601,7 @@ main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { d
 .cal-cat { text-transform: uppercase; letter-spacing: 0.04em; }
 .cal-tabs { margin-bottom: var(--space-3); }
 .cal-quote { grid-column: 1 / -1; }
-.cal-links a, .conflict-sides a { color: var(--color-primary); }
+.cal-links a, .cal-quote a, .conflict-sides a { color: var(--color-primary); }
 .sch-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .sch-main { flex: 1 1 14em; min-width: 0; }
 .sch-mark { width: auto; flex: 0 0 auto; }
