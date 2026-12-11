@@ -51,6 +51,20 @@
       "kind": "html",
       "sha256": "f4b5f5eb8afbf9b6450cd887479195d59f92b53df1ce16c7e3d6467a65128700",
       "notes": "data/catalog/costs.json increase statement (approximately 5-6% a year)"
+    },
+    {
+      "label": "Admit Welcome",
+      "url": "https://www.minerva.edu/admit-welcome/",
+      "kind": "html",
+      "sha256": "e02dd55027969ceef78b534076579b0f869e699ba66e05929be4bc11ff3f0aee",
+      "notes": "data/catalog/rotation.json (Berlin for 2026-2027; rotations set a year ahead)"
+    },
+    {
+      "label": "Parents of Admits",
+      "url": "https://www.minerva.edu/parents-of-admits",
+      "kind": "html",
+      "sha256": "5564fcac2edb08aab9b6f8bb4206035a4bb278a8928ac45ee73abb1481bfcdbe",
+      "notes": "data/catalog/rotation.json (Cities 3 and 4 to be announced)"
     }
   ]
 }

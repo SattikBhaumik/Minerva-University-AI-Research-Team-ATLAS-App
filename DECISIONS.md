@@ -1506,3 +1506,32 @@ padded list would point applicants at dead ends.
 - These links are not in `links.json`: many sit behind bot checks, so the
   weekly freshness check would cry wolf. Re-open them by hand each term.
 
+
+---
+
+## 062: One backup key list; a Cornerstone alternative meets a prerequisite; removed options are skipped
+*Date: 2026-12-11*
+
+Three rules came out of the 38 audit fixes (owner, 2026-12-11: "Do all
+the 38 fixes now").
+
+**Why**: the backup file and the backup reminder each kept their own idea
+of what "your work" was, so the course tracker was never in the file
+(F01) and a theme change looked like unsaved work (F17). The catalog
+lists AH144 and AH166 with "CX51 or SS51 or AH111" style clauses while
+their descriptions say no Cornerstone is needed (F05). And links saved
+before "More colleges" was removed stopped at Year 2 (F04).
+
+**How to apply**:
+- `backupKeys()` in `js/app.js` is the one list of what a backup writes,
+  restores and the reminder watches. A new stored tool adds its key there
+  (via `SavedPaths.KEY`, `Tools.*_KEY` or `Guides.KEYS`), never a second
+  list. Preferences (`app_theme`, `atlas_motion`, `atlas_tour`) stay out.
+- A prerequisite clause with a Cornerstone (foundation) alternative is
+  met, in both `js/catalog.js` and `tools/build_pathways.py`; the golden
+  test in `js/catalog.test.js` guards both copies.
+- An option removed from the pathway needs a mapping as well as an added
+  one (`addedLater`): a removed value is skipped and the next saved value
+  is tried on the same layer (`startWith`, `walkPath`). Today only `more`.
+- Dates read from a source show as "10 Dec 2026" (`readDate`); ISO stays
+  in machine fields only.

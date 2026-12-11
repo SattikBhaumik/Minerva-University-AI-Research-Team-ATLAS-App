@@ -29,11 +29,20 @@ const Guides = (() => {
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     return a;
   }
+  // readOn dates in the one format the home notice uses: "10 Dec 2026".
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; }
+  // What a blocked or full storage refused, kept for the visit so a redraw does not lose it.
+  const unsaved = {};
+  function stored(key) {
+    try { return JSON.parse(key in unsaved ? unsaved[key] : (localStorage.getItem(KEYS[key]) || 'null')); } catch (e) { return null; }
+  }
   function load(key, fallback) {
-    try { return Object.assign(fallback, JSON.parse(localStorage.getItem(KEYS[key]) || '{}')); } catch (e) { return fallback; }
+    return Object.assign(fallback, stored(key) || {});
   }
   function store(key, value) {
-    try { localStorage.setItem(KEYS[key], JSON.stringify(value)); return true; } catch (e) { return false; }
+    const text = JSON.stringify(value);
+    try { localStorage.setItem(KEYS[key], text); delete unsaved[key]; return true; } catch (e) { unsaved[key] = text; return false; }
   }
   function textarea(label, value, rows, onInput) {
     const f = el('label', 'tool-field reflect-field');
@@ -51,7 +60,7 @@ const Guides = (() => {
   function renderCities(root) {
     root.textContent = '';
     const R = DATA.rotation;
-    if (!R) { root.append(el('p', 'body', 'The rotation is loading or could not be loaded. Reload to try again.')); return; }
+    if (!R) { root.append(el('p', 'body data-pending', 'The rotation is loading or could not be loaded. Reload to try again.')); return; }
     const journal = load('journal', {});
     const line = el('ol', 'city-line');
     R.current.forEach((c) => {
@@ -82,7 +91,7 @@ const Guides = (() => {
       const cf = el('div', 'card');
       cf.append(el('h2', 'section-header', 'Where Minerva\'s own pages disagree'));
       const ul = el('ul', 'conflict-list');
-      R.conflicts.forEach((c) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${c.what}: `), c.detail); ul.append(li); });
+      R.conflicts.forEach((c) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${c.what}: `), `${c.detail} `); if (c.source) li.append('(', link(c.source.label, c.source.url), ')'); ul.append(li); });
       cf.append(ul);
       root.append(cf);
     }
@@ -106,7 +115,7 @@ const Guides = (() => {
   function renderFaq(root) {
     root.textContent = '';
     const F = DATA.faq;
-    if (!F) { root.append(el('p', 'body', 'The questions are loading or could not be loaded. Reload to try again.')); return; }
+    if (!F) { root.append(el('p', 'body data-pending', 'The questions are loading or could not be loaded. Reload to try again.')); return; }
     const head = el('div', 'tool-controls');
     const f = el('label', 'tool-field');
     f.append(el('span', 'caption-label', 'Search Minerva\'s answers'));
@@ -118,7 +127,7 @@ const Guides = (() => {
     const body = el('div');
     root.append(head, count, body);
     const src = el('p', 'caption pw-source');
-    src.append(el('span', 'caption-label', 'Source: '), link(F.source.label, F.source.url), ` · read ${F.readOn}`);
+    src.append(el('span', 'caption-label', 'Source: '), link(F.source.label, F.source.url), ` · read ${readDate(F.readOn)}`);
     root.append(src);
 
     function draw() {
@@ -169,16 +178,25 @@ const Guides = (() => {
     function adder(label, placeholder, list, max, remove) {
       const box = el('div', 'schools-adder');
       const row = el('div', 'tool-controls');
+      const field = el('label', 'tool-field');
+      field.append(el('span', 'caption-label', label));
       const input = el('input', 'field-input');
       input.placeholder = placeholder;
       input.setAttribute('aria-label', label);
+      field.append(input);
       const btn = el('button', 'btn btn-ghost', label); btn.type = 'button';
-      const add = () => { const v = input.value.trim(); if (v && list.length < max) { list.push({ id: uid(), name: v.slice(0, 60) }); save(); redraw(); root.querySelector(`input[aria-label="${label}"]`)?.focus(); } };
+      const note = el('p', 'caption'); note.setAttribute('role', 'status');
+      const add = () => {
+        const v = input.value.trim().slice(0, 60);
+        if (!v || list.length >= max) return;
+        if (list.some((x) => x.name.toLowerCase() === v.toLowerCase())) { note.textContent = 'Already listed.'; return; }
+        list.push({ id: uid(), name: v }); save(); redraw(); root.querySelector(`input[aria-label="${label}"]`)?.focus();
+      };
       btn.addEventListener('click', add);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
       if (list.length >= max) { input.disabled = true; btn.disabled = true; }
-      row.append(input, btn);
-      box.append(row);
+      row.append(field, btn);
+      box.append(row, note);
       if (list.length) {
         const chips = el('ul', 'schools-chips');
         list.forEach((it) => { const li = el('li', 'schools-chip body'); li.append(it.name, del(it.name, () => remove(it.id))); chips.append(li); });
@@ -261,8 +279,8 @@ const Guides = (() => {
       const f = el('label', 'tool-field');
       f.append(el('span', 'caption-label', label));
       const i = el('input', 'field-input');
-      i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(value);
-      i.addEventListener('input', () => { onChange(Math.min(max, Math.max(0, Number(i.value) || 0))); save(); draw(); });
+      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = '1'; i.value = String(value);
+      i.addEventListener('input', () => { const v = Math.min(max, Math.max(0, Math.round(Number(i.value)) || 0)); if (i.value !== '' && Number(i.value) !== v) i.value = String(v); onChange(v); save(); draw(); });
       f.append(i);
       return f;
     };
@@ -274,14 +292,16 @@ const Guides = (() => {
     controls.append(el('h2', 'section-header', 'My other commitments'));
     w.own.forEach((o, i) => {
       const r = el('div', 'tool-controls week-own');
+      const nameField = el('label', 'tool-field');
       const name = el('input', 'field-input'); name.value = o.name; name.placeholder = 'e.g. sleep, a job, a club'; name.setAttribute('aria-label', 'Commitment');
+      nameField.append(el('span', 'caption-label', 'Commitment'), name);
       name.addEventListener('input', () => { o.name = name.value.slice(0, 60); save(); });
-      const hrs = el('input', 'field-input week-hours'); hrs.type = 'number'; hrs.min = '0'; hrs.max = '100'; hrs.value = String(o.hours);
+      const hrs = el('input', 'field-input week-hours'); hrs.type = 'number'; hrs.min = '0'; hrs.max = '100'; hrs.step = '1'; hrs.value = String(o.hours);
       hrs.setAttribute('aria-label', `Hours a week for ${o.name || 'this commitment'}`);
-      hrs.addEventListener('input', () => { o.hours = Math.min(100, Math.max(0, Number(hrs.value) || 0)); save(); draw(); });
+      hrs.addEventListener('input', () => { o.hours = Math.min(100, Math.max(0, Math.round(Number(hrs.value)) || 0)); if (hrs.value !== '' && Number(hrs.value) !== o.hours) hrs.value = String(o.hours); save(); draw(); });
       const del = el('button', 'saved-delete', '×'); del.type = 'button'; del.setAttribute('aria-label', `Remove ${o.name}`);
       del.addEventListener('click', () => { w.own.splice(i, 1); save(); redraw(); });
-      r.append(name, hrs, el('span', 'caption', 'h/week'), del);
+      r.append(nameField, hrs, el('span', 'caption', 'h/week'), del);
       controls.append(r);
     });
     if (w.own.length < 8) {
@@ -305,7 +325,7 @@ const Guides = (() => {
       [['week-seminar', h.seminars, 'Seminars'], ['week-work', h.low - h.seminars - h.el199 - h.own, 'Coursework (minimum)'], ['week-range', h.high - h.low, 'Up to'], ['week-el', h.el199, 'EL199'], ['week-mine', h.own, 'Yours']].forEach(([cls, v, label]) => {
         if (v <= 0) return;
         const seg = el('span', `week-seg ${cls}`);
-        seg.style.width = `${Math.min(100, (v / WEEK_HOURS) * 100)}%`;
+        seg.style.width = `${(v / Math.max(WEEK_HOURS, h.high)) * 100}%`;
         seg.title = `${label}: ${v} h`;
         bar.append(seg);
       });
@@ -330,13 +350,18 @@ const Guides = (() => {
   // visitor's own costs (U), minus the visitor's own yearly aid (A).
   //   net_k = F(1 + r)^(k-1) + L + E_k + U - A, never below 0
   // Minerva's older cost page puts the increase at about 5-6% a year.
+  function setupCost(costs) {
+    const m = costs.perYear.map((i) => /includes \$([\d,]+) set up costs/.exec(i.note || '')).find(Boolean);
+    return m ? Number(m[1].replace(/,/g, '')) : 0;
+  }
   function costYears(costs, c) {
     const r = Math.max(0, Number(c.increase) || 0) / 100;
     const own = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
     const aid = Math.max(0, Number(c.aid) || 0);
+    const living = costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
+    const setup = setupCost(costs);
     return [1, 2, 3, 4].map((k) => {
-      const living = costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
-      const minerva = Math.round((costs.total - living) * (1 + r) ** (k - 1)) + living;
+      const minerva = Math.round((costs.total - living) * (1 + r) ** (k - 1)) + living - (k > 1 ? setup : 0);
       const items = costs.counted.filter((i) => i.years.includes(k));
       const low = items.reduce((t, i) => t + i.low, 0);
       const high = items.reduce((t, i) => t + i.high, 0);
@@ -348,7 +373,7 @@ const Guides = (() => {
   function renderCost(root) {
     root.textContent = '';
     const K = DATA.costs;
-    if (!K) { root.append(el('p', 'body', 'Minerva\'s cost figures are loading or could not be loaded. Reload to try again.')); return; }
+    if (!K) { root.append(el('p', 'body data-pending', 'Minerva\'s cost figures are loading or could not be loaded. Reload to try again.')); return; }
     const c = load('cost', { aid: 0, increase: 0, travel: 0, other: 0 });
     const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
     const range = (a, b) => (a === b ? money(a) : `${money(a)} to ${money(b)}`);
@@ -372,7 +397,7 @@ const Guides = (() => {
       f.append(el('span', 'caption-label', label));
       const i = el('input', 'field-input');
       i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(c[key] || 0);
-      i.addEventListener('input', () => { c[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); store('cost', c); draw(); });
+      i.addEventListener('input', () => { c[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); if (i.value !== '' && Number(i.value) !== c[key]) i.value = String(c[key]); store('cost', c); draw(); });
       f.append(i);
       return f;
     };
@@ -408,7 +433,7 @@ const Guides = (() => {
       wrap.append(table);
       const r = Number(c.increase) || 0;
       const living = K.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
-      out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
+      out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs in Year 1 and ${money(living - setupCost(K))} after + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
     }
     draw();
 
@@ -420,7 +445,7 @@ const Guides = (() => {
     K.notCounted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), i.text); notCounted.append(li); });
     extra.append(counted, el('p', 'caption-label', 'Not counted: no fixed figure, applies only to some students, or is a deposit'), notCounted);
     const src = el('p', 'caption pw-source');
-    src.append(el('span', 'caption-label', 'Source: '), link(K.source.label, K.source.url), ` · read ${K.readOn}`);
+    src.append(el('span', 'caption-label', 'Source: '), link(K.source.label, K.source.url), ` · read ${readDate(K.readOn)}`);
     extra.append(src);
     root.append(extra);
   }
@@ -449,7 +474,7 @@ const Guides = (() => {
 
   function backupData() {
     const out = {};
-    Object.entries(KEYS).forEach(([k, key]) => { try { out[k] = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { out[k] = null; } });
+    Object.keys(KEYS).forEach((k) => { out[k] = stored(k); });
     return out;
   }
 
@@ -479,21 +504,19 @@ const Guides = (() => {
       }
     }
     if (isObj(extras.cost)) {
-      let have = null;
-      try { have = localStorage.getItem(KEYS.cost); } catch (e) { have = null; }
+      const have = stored('cost');
       const n = (v) => Math.max(0, Number(v) || 0);
       if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other) });
     }
     if (isObj(extras.week)) {
-      let have = null;
-      try { have = localStorage.getItem(KEYS.week); } catch (e) { have = null; }
+      const have = stored('week');
       if (!have) store('week', { courses: Number(extras.week.courses) || 0, el: Number(extras.week.el) || 0, own: Array.isArray(extras.week.own) ? extras.week.own.slice(0, 8) : [] });
     }
   }
 
   function setData(name, value) { DATA[name] = value; }
 
-  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, interviewKit, backupData, restoreData, setData, weekHours, KEYS };
+  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS };
 })();
 
 if (typeof module !== 'undefined') module.exports = Guides;

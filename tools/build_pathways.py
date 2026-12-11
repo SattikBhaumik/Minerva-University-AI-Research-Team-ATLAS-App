@@ -15,6 +15,7 @@ text. Choices never exceed three options: longer lists are staged behind a
 """
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +28,20 @@ STORIES = json.loads((ROOT / 'data/catalog/stories.json').read_text())
 RESEARCH_SRC = {'label': 'Minerva: Research', 'url': RES['source']}
 
 AS_OF = '2026-11-21'
+
+
+def read_range():
+    """'21 Nov to 10 Dec 2026': the earliest to the latest readOn among the data files."""
+    days = []
+    for f in sorted((ROOT / 'data/catalog').glob('*.json')):
+        d = json.loads(f.read_text())
+        if isinstance(d, dict) and isinstance(d.get('readOn'), str):
+            days.append(date.fromisoformat(d['readOn']))
+    first, last = min(days), max(days)
+    return f"{first.day} {first:%b} to {last.day} {last:%b} {last.year}" if first.year == last.year \
+        else f"{first.day} {first:%b} {first.year} to {last.day} {last:%b} {last.year}"
+
+
 CATALOG_URL = 'https://minerva.edu/academics/course-catalog-pdf/'
 CATALOG_SRC = {'label': 'Course Catalog 2026.v411', 'url': CATALOG_URL, 'asOf': '2026-11-30'}
 MAJORS_URL = 'https://www.minerva.edu/undergraduate/majors-concentrations/'
@@ -69,11 +84,11 @@ def is_foundation(c):
 
 
 def prereq_groups(code):
-    """Prerequisite clauses as lists of alternative codes, foundations removed."""
+    """Prerequisite clauses as lists of alternative codes; a clause with a foundation alternative is met."""
     groups = []
     for clause in re.split(r', (?=[A-Z]{1,3}\d)', COURSE[code]['prerequisites']):
-        codes = list(dict.fromkeys(c for c in CODE_RE.findall(clause) if c in COURSE and not is_foundation(c)))
-        if codes:
+        codes = list(dict.fromkeys(c for c in CODE_RE.findall(clause) if c in COURSE))
+        if codes and not any(is_foundation(c) for c in codes):
             groups.append((codes, 'corequisite' in clause))
     return groups
 
@@ -502,7 +517,7 @@ def build():
         'courseInfo': info,
         'asOf': AS_OF,
         'tour': ED['tour'],
-        'notice': "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 to 30 Nov 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
+        'notice': f"For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from {read_range()}; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,
     }

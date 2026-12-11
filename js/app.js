@@ -91,8 +91,19 @@
     return Promise.resolve();
   }
 
+  // Each tool's own selections (?course=, ?a=&b= ...) for this visit, so the
+  // sidebar returns to a tool as it was left. Recorded only while the address
+  // names that view (the tour moves between views without changing it).
+  const toolQuery = {};
+  function rememberToolQuery(view) {
+    const q = new URLSearchParams(window.location.search);
+    if (view === 'home' || q.get('view') !== view) return;
+    q.delete('view');
+    toolQuery[view] = q.toString();
+  }
+
   function applyViewSwap(name, fromHistory, focusHeading = false) {
-    currentView = name;
+    if (!fromHistory) rememberToolQuery(currentView);
 
     // Define your views and nav buttons here:
     const views = {
@@ -111,7 +122,11 @@
     };
     const navBtns = {};
     document.querySelectorAll('.tool-nav').forEach((b) => { navBtns[b.dataset.view] = b; });
-    if (!views[name]) name = 'home';
+    if (!views[name]) {
+      name = 'home';
+      if (fromHistory) history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
+    }
+    currentView = name;
 
     Object.entries(views).forEach(([n, el]) => {
       if (el) { el.hidden = n !== name; }
@@ -128,11 +143,12 @@
     setMenu(false);
 
     if (!fromHistory) {
-      const url = name === 'home' ? `?${location.hash}` : `?view=${name}${location.hash}`;
+      const rest = toolQuery[name];
+      const url = name === 'home' ? `${location.pathname}${location.hash}` : `?view=${name}${rest ? `&${rest}` : ''}${location.hash}`;
       history.pushState({ view: name }, '', url);
     }
     const heading = views[name]?.querySelector('.view-heading')?.textContent;
-    document.title = name === 'home' || !heading ? 'ATLAS' : `${heading} · ATLAS`;
+    document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS`;
     setPageMeta(name, heading);
     setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
@@ -194,8 +210,31 @@
     l.get().then((d) => { l.set(d); if (currentView === l.view) renderTool(l.view); })
       .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); });
   }
+  // The catalog and calendar are fetched together, once, when a tool opens
+  // or the browser is idle (never on Save-Data), not for every first visit.
+  let toolDataStarted = false;
+  function loadToolData() {
+    if (toolDataStarted || !pathwaysData) return;
+    toolDataStarted = true;
+    API.getCatalog().then((cat) => {
+      const pdf = (Object.values(pathwaysData.courseInfo)[0] || { url: '' }).url.split('#')[0];
+      Tools.init(cat, pathwaysData, pdf);
+      toolsReady = true;
+      renderTool(currentView);
+    }).catch((err) => { toolDataStarted = false; console.log('catalog load failed', err); });
+    API.getCalendar().then((cal) => {
+      Tools.setCalendar(cal);
+      handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
+      if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
+    }).catch((err) => console.log('calendar load failed', err));
+  }
+  function loadToolDataWhenIdle() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    if (window.requestIdleCallback) window.requestIdleCallback(loadToolData, { timeout: 5000 });
+    else setTimeout(loadToolData, 2000);
+  }
   function renderTool(name) {
-    if (!toolsReady) return;
+    if (!toolsReady) { if (name !== 'home') loadToolData(); return; }
     const root = $(`${name}-root`);
     if (!root) return;
     const q = new URLSearchParams(window.location.search);
@@ -204,7 +243,7 @@
     if (name === 'compare') Tools.renderCompare(root, SavedPaths);
     if (name === 'minors') Tools.renderMinors(root, SavedPaths);
     if (name === 'reflect') Tools.renderReflect(root, SavedPaths);
-    if (name === 'calendar') Tools.renderCalendar(root);
+    if (name === 'calendar') Tools.renderCalendar(root, SavedPaths);
     if (name === 'cities') { Guides.renderCities(root); loadOnce('rotation'); }
     if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); }
     if (name === 'calendar') { loadOnce('scholarships'); loadOnce('scholarshipSites'); }
@@ -231,17 +270,7 @@
         });
         Tour.maybeStart();
       }
-      API.getCatalog().then((cat) => {
-        const pdf = (Object.values(data.courseInfo)[0] || { url: '' }).url.split('#')[0];
-        Tools.init(cat, data, pdf);
-        toolsReady = true;
-        renderTool(currentView);
-        API.getCalendar().then((cal) => {
-          Tools.setCalendar(cal);
-          handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
-          if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
-        }).catch((err) => console.log('calendar load failed', err));
-      }).catch((err) => console.log('catalog load failed', err));
+      if (currentView === 'home') loadToolDataWhenIdle(); else loadToolData();
     } catch (err) {
       console.log('pathways load failed', err);
       root.textContent = '';
@@ -285,6 +314,8 @@
   function setMenu(open) {
     const wasOpen = sidebar?.classList.contains('open');
     sidebar?.classList.toggle('open', open);
+    if (open && smallScreen.matches) { sidebar?.setAttribute('role', 'dialog'); sidebar?.setAttribute('aria-modal', 'true'); }
+    else { sidebar?.removeAttribute('role'); sidebar?.removeAttribute('aria-modal'); }
     document.body.classList.toggle('menu-open', open);
     menuBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
     const main = $('main-content');
@@ -318,13 +349,11 @@
      the date of each backup. When the two differ, the sidebar says so.
      Safari can clear site data after 7 days without a visit. */
   const BACKUP_KEY = 'atlas_backup';
+  // The one list: what the backup file writes and restores, and what the reminder watches.
+  const backupKeys = () => [SavedPaths.KEY, Tools.REFLECT_KEY, Tools.TRACKER_KEY, ...Object.values(Guides.KEYS)];
   function atlasSignature() {
     try {
-      const keys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k.startsWith('atlas_') && k !== BACKUP_KEY && !k.startsWith('atlas_reloaded_for_')) keys.push(k);
-      }
+      const keys = backupKeys().filter((k) => localStorage.getItem(k) !== null);
       keys.sort();
       let h = 5381;
       const text = keys.map((k) => `${k}=${localStorage.getItem(k)}`).join('\n');
@@ -383,8 +412,8 @@
 
   /* ---- Offline copy: a service worker keeps this version on the device. */
   function registerOffline() {
-    const note = $('offline-note');
-    const show = () => { if (note) note.hidden = navigator.onLine; };
+    const notes = [$('offline-note'), $('offline-note-main')];
+    const show = () => notes.forEach((n) => { if (n) n.hidden = navigator.onLine; });
     window.addEventListener('online', show);
     window.addEventListener('offline', show);
     show();
@@ -392,6 +421,7 @@
     navigator.serviceWorker.register(`sw.js?v=${API.version}`).catch((err) => console.log('offline copy unavailable', err));
   }
 
+  let lastSaveFailed = false;
   function renderStorage() {
     renderBackupNote();
     const note = $('storage-note');
@@ -402,7 +432,8 @@
       return;
     }
     const saved = `${u.count} ${u.count === 1 ? 'plan' : 'plans'} saved`;
-    note.textContent = u.plansLeft > 0
+    if (lastSaveFailed) note.textContent = `${saved} · Could not save in this browser`;
+    else note.textContent = u.plansLeft > 0
       ? `${saved} · room for about ${roughly(u.plansLeft)} more · this browser only`
       : `${saved} · storage full: delete a plan to save another`;
   }
@@ -479,6 +510,7 @@
         del.addEventListener('click', () => {
           if (!window.confirm(`Delete "${entry.name}"?`)) return;
           SavedPaths.remove(entry.id);
+          lastSaveFailed = false;
           renderSaved();
         });
         li.append(open, ren, del);
@@ -498,9 +530,8 @@
     // Backups: a file the visitor keeps, so clearing the browser loses nothing.
     $('tour-btn')?.addEventListener('click', () => { setMenu(false); if (typeof Tour !== 'undefined') Tour.start(); });
     $('backup-btn')?.addEventListener('click', () => {
-      let reflect = null;
-      try { reflect = JSON.parse(localStorage.getItem(Tools.REFLECT_KEY) || 'null'); } catch (err) { reflect = null; }
-      const blob = new Blob([JSON.stringify({ atlas: 'saved-plans', version: 3, plans: SavedPaths.list(), reflect, extras: Guides.backupData() }, null, 1)], { type: 'application/json' });
+      const file = { atlas: 'saved-plans', version: 4, plans: SavedPaths.list(), reflect: Tools.stored(Tools.REFLECT_KEY), tracker: Tools.stored(Tools.TRACKER_KEY), extras: Guides.backupData() };
+      const blob = new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `atlas-saved-plans-${new Date().toISOString().slice(0, 10)}.json`;
@@ -518,25 +549,26 @@
         ({ added, ok } = SavedPaths.importAll(Array.isArray(parsed) ? parsed : parsed.plans));
         // Reflection notes: keep what is here, add what the file has that is not.
         if (ok && parsed.reflect && typeof parsed.reflect === 'object') {
-          let mine = {};
-          try { mine = JSON.parse(localStorage.getItem(Tools.REFLECT_KEY) || '{}'); } catch (err) { mine = {}; }
+          const mine = Tools.stored(Tools.REFLECT_KEY) || {};
           const merged = {
             notes: Object.assign({}, parsed.reflect.notes || {}, mine.notes || {}),
             criteria: (mine.criteria && mine.criteria.length) ? mine.criteria : (parsed.reflect.criteria || []).slice(0, 6),
             ratings: Object.assign({}, parsed.reflect.ratings || {}, mine.ratings || {}),
           };
-          try { localStorage.setItem(Tools.REFLECT_KEY, JSON.stringify(merged)); } catch (err) { /* storage blocked */ }
+          Tools.writeStored(Tools.REFLECT_KEY, merged);
         }
-        if (ok) Guides.restoreData(parsed.extras);
+        if (ok) { Guides.restoreData(parsed.extras); Tools.restoreTracker(parsed.tracker); }
       } catch (err) { ok = false; }
       e.target.value = '';
       renderSaved();
+      renderTool(currentView);
       $('storage-note').textContent = ok ? `Loaded ${added} ${added === 1 ? 'plan' : 'plans'} from the file.` : 'That file is not an ATLAS file.';
       setTimeout(renderStorage, 4000);
     });
 
     window.addEventListener('pathways:save', (e) => {
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
+      lastSaveFailed = !e.detail.ok;
       // Ask the browser not to clear saved plans under storage pressure.
       // A refusal is normal; nothing leaves the device either way.
       if (e.detail.ok) navigator.storage?.persist?.().catch(() => {});
@@ -609,7 +641,7 @@
     }
     // Typing in any tool changes what a backup would hold; recheck shortly after.
     let backupTimer = null;
-    const recheck = () => { clearTimeout(backupTimer); backupTimer = setTimeout(renderBackupNote, 800); };
+    const recheck = () => { rememberToolQuery(currentView); clearTimeout(backupTimer); backupTimer = setTimeout(renderBackupNote, 800); };
     document.addEventListener('input', recheck);
     document.addEventListener('change', recheck);
     document.addEventListener('click', recheck);

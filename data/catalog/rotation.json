@@ -1,6 +1,6 @@
 {
   "readOn": "2026-11-22",
-  "note": "From Minerva's own pages (Global Immersion, Undergraduate, and dated announcements) read 2026-11-22; Minerva says locations are subject to change.",
+  "note": "From Minerva's own pages (Global Immersion, Undergraduate, and dated announcements) read 22 Nov 2026; Minerva says locations are subject to change.",
   "current": [
     {
       "year": 1,
@@ -27,7 +27,7 @@
         "Civic projects with local organizations to tackle real-world challenges",
         "Celebrating traditions like Exploration Day"
       ],
-      "source": { "label": "Minerva: Global Immersion (Stop 2); Undergraduate (Year 2 Direction); Nippon Foundation partner from 2024-04-23 announcement", "url": "https://www.minerva.edu/global-immersion" }
+      "source": { "label": "Minerva: Global Immersion (Stop 2); Undergraduate (Year 2 Direction); Nippon Foundation partner from 23 Apr 2024 announcement", "url": "https://www.minerva.edu/global-immersion" }
     },
     {
       "year": 3,
@@ -41,7 +41,7 @@
         "Organizing the International Forum on Extreme Heat Adaptation with CIPPEC",
         "Poverty reduction projects with the Urban Integration Secretariat under the Ministry of Social Development"
       ],
-      "source": { "label": "Minerva: Global Immersion (Stop 3); partners CIPPEC, Urban Integration Secretariat, NotCo from 2024-09-03 announcement", "url": "https://www.minerva.edu/global-immersion" }
+      "source": { "label": "Minerva: Global Immersion (Stop 3); partners CIPPEC, Urban Integration Secretariat, NotCo from 3 Sep 2024 announcement", "url": "https://www.minerva.edu/global-immersion" }
     },
     {
       "year": 4,
@@ -57,15 +57,18 @@
     }
   ],
   "pastCities": [
-    { "city": "Berlin", "when": "Named as a past European city on the current Global Immersion page; listed in the 2024-04-23 release", "source": { "label": "Minerva: Global Immersion", "url": "https://www.minerva.edu/global-immersion" } },
+    { "city": "Berlin", "when": "Named as a past European city on the current Global Immersion page; listed in the 23 Apr 2024 release", "source": { "label": "Minerva: Global Immersion", "url": "https://www.minerva.edu/global-immersion" } },
     { "city": "London", "when": "Named as a past European city on the current Global Immersion page; listed as recent and current on the Experience Global Immersion page", "source": { "label": "Minerva: Global Immersion", "url": "https://www.minerva.edu/global-immersion" } },
-    { "city": "Seoul", "when": "Listed in the 2024-04-23 release; not on the current Global Immersion page", "source": { "label": "Minerva: Tokyo announcement (2024-04-23)", "url": "https://www.minerva.edu/announcements/minerva-university-announces-plans-to-include-tokyo-into-its-global-rotation-program" } },
-    { "city": "Taipei", "when": "Listed in the 2024-04-23 release; not on the current Global Immersion page", "source": { "label": "Minerva: Tokyo announcement (2024-04-23)", "url": "https://www.minerva.edu/announcements/minerva-university-announces-plans-to-include-tokyo-into-its-global-rotation-program" } },
-    { "city": "Hyderabad", "when": "Originally offered in 2018; relaunched as an undergraduate rotation city on 2026-02-04 with T-Hub as central partner", "source": { "label": "Minerva: Hyderabad relaunch (2026-02-04)", "url": "https://www.minerva.edu/announcements/minerva-university-relaunches-hyderabad-as-global-rotation-city-for-undergraduates" } }
+    { "city": "Seoul", "when": "Listed in the 23 Apr 2024 release; not on the current Global Immersion page", "source": { "label": "Minerva: Tokyo announcement (23 Apr 2024)", "url": "https://www.minerva.edu/announcements/minerva-university-announces-plans-to-include-tokyo-into-its-global-rotation-program" } },
+    { "city": "Taipei", "when": "Listed in the 23 Apr 2024 release; not on the current Global Immersion page", "source": { "label": "Minerva: Tokyo announcement (23 Apr 2024)", "url": "https://www.minerva.edu/announcements/minerva-university-announces-plans-to-include-tokyo-into-its-global-rotation-program" } },
+    { "city": "Hyderabad", "when": "Originally offered in 2018; relaunched as an undergraduate rotation city on 4 Feb 2026 with T-Hub as central partner", "source": { "label": "Minerva: Hyderabad relaunch (4 Feb 2026)", "url": "https://www.minerva.edu/announcements/minerva-university-relaunches-hyderabad-as-global-rotation-city-for-undergraduates" } }
   ],
   "conflicts": [
-    { "what": "Which cities are in the rotation", "detail": "The current Global Immersion page names San Francisco, Tokyo, Buenos Aires and A European City (Berlin and London as past cities). The 2024-04-23 release lists San Francisco, Berlin, Buenos Aires, Hyderabad, Seoul, Taipei and Tokyo. The Experience Global Immersion page lists recent and current cities as San Francisco, Berlin, Buenos Aires, Hyderabad, London, Seoul and Taipei (no Tokyo) and refers to Fall 2025 applications, so it is older." },
-    { "what": "Hyderabad", "detail": "Not on the current Global Immersion page. The 2026-02-04 release relaunches it as an undergraduate rotation city (T-Hub partner) without saying which year or stop it fills." },
-    { "what": "Years 3 and 4", "detail": "The Undergraduate page groups Years 3 & 4 as Focus & Synthesis (Buenos Aires & a European Experience) without saying which city is which year; the Global Immersion page orders Buenos Aires as Stop 3 and a European city as Stop 4. Year assignment here follows the Stop order." }
+    { "what": "Which cities are in the rotation", "detail": "The current Global Immersion page names San Francisco, Tokyo, Buenos Aires and A European City (Berlin and London as past cities). The 23 Apr 2024 release lists San Francisco, Berlin, Buenos Aires, Hyderabad, Seoul, Taipei and Tokyo. The Experience Global Immersion page lists recent and current cities as San Francisco, Berlin, Buenos Aires, Hyderabad, London, Seoul and Taipei (no Tokyo) and refers to Fall 2025 applications, so it is older." },
+    { "what": "Hyderabad", "detail": "Not on the current Global Immersion page. The 4 Feb 2026 release relaunches it as an undergraduate rotation city (T-Hub partner) without saying which year or stop it fills." },
+    { "what": "Years 3 and 4", "detail": "The Undergraduate page groups Years 3 & 4 as Focus & Synthesis (Buenos Aires & a European Experience) without saying which city is which year; the Global Immersion page orders Buenos Aires as Stop 3 and a European city as Stop 4. Year assignment here follows the Stop order." },
+    { "what": "Berlin for 2026-2027 (read 11 Dec 2026)", "detail": "Minerva's Admit Welcome page says: \"Students enrolled for Academic Year 2026-2027 will explore Berlin.\" The Global Immersion page names only A European City for Year 4.", "source": { "label": "Minerva: Admit Welcome", "url": "https://www.minerva.edu/admit-welcome/" } },
+    { "what": "How far ahead rotations are set (read 11 Dec 2026)", "detail": "Minerva's Admit Welcome page says: \"Rotations get decided at least one year in advance\".", "source": { "label": "Minerva: Admit Welcome", "url": "https://www.minerva.edu/admit-welcome/" } },
+    { "what": "Cities 3 and 4 (read 11 Dec 2026)", "detail": "Minerva's Parents of Admits page lists City 3 under Year 3 and City 4 under Year 4 as \"To be announced\".", "source": { "label": "Minerva: Parents of Admits", "url": "https://www.minerva.edu/parents-of-admits" } }
   ]
 }

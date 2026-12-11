@@ -109,7 +109,7 @@ const SavedPaths = (() => {
     return { added, ok: write(current) };
   }
 
-  return { list, save, rename, remove, usage, importAll, MAX_NAME, LIMIT_CHARS };
+  return { list, save, rename, remove, usage, importAll, KEY, MAX_NAME, LIMIT_CHARS };
 })();
 
 if (typeof module !== 'undefined') module.exports = SavedPaths;

@@ -17,7 +17,9 @@
   --color-surface-alt: #ECE3D7;
   --color-text: #21180F;
   --color-text-muted: #65543F;
+  --color-placeholder: #6F5E49;
   --color-border: #DCCFBE;
+  --color-field-border: #8C7A63;
   --color-success: #1E7A4F;
   --color-warning: #8A5A00;
   --color-error: #B42318;
@@ -65,7 +67,9 @@ html[data-theme="dark"] {
   --color-surface-alt: #2C231C;
   --color-text: #F3ECE4;
   --color-text-muted: #B9AA9B;
+  --color-placeholder: #A89888;
   --color-border: #43372D;
+  --color-field-border: #85766A;
   --color-success: #5CC593;
   --color-warning: #E8B04B;
   --color-error: #FF8A80;
@@ -81,7 +85,9 @@ html[data-theme="dark"] {
     --color-surface-alt: #2C231C;
     --color-text: #F3ECE4;
     --color-text-muted: #B9AA9B;
+    --color-placeholder: #A89888;
     --color-border: #43372D;
+    --color-field-border: #85766A;
     --color-success: #5CC593;
     --color-warning: #E8B04B;
     --color-error: #FF8A80;
@@ -211,10 +217,11 @@ html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-
 .field-group { margin-bottom: var(--space-4); }
 .field-label { display: block; font-weight: 600; margin-bottom: var(--space-1); font-size: 0.85rem; }
 .field-input {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--color-border);
+  width: 100%; padding: 10px 12px; border: 1px solid var(--color-field-border);
   border-radius: var(--radius-control); color: var(--color-text);
   background: var(--color-background); font-size: 1rem;
 }
+.field-input::placeholder { color: var(--color-placeholder); opacity: 1; }
 .field-input:focus { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .error-banner { padding: 8px 12px; background: var(--color-error-surface); border: 1px solid var(--color-error); border-radius: var(--radius-control); color: var(--color-error); font-size: 0.85rem; margin-bottom: var(--space-3); }
 
@@ -297,6 +304,9 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
   .view { padding-left: calc(var(--sidebar-width) + var(--space-4)); }
 }
 .view-inner { max-width: 640px; margin: 0 auto; }
+main:has(> .view:not([hidden]) [id$="-root"]:empty) > .site-footer,
+main:has(> .view:not([hidden]) [id$="-root"] > .spinner) > .site-footer,
+main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { display: none; }
 
 /* ---- The six-level type ramp (sizes and weights from the tokens) ---- */
 .view-heading, .section-header, .sidebar-title { font-family: var(--font-display); letter-spacing: -0.005em; }
@@ -488,6 +498,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 /* Phones: the sidebar is off-canvas, so the header gets a button to open it. */
 .view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 @media (min-width: 768px) { .menu-btn { display: none; } }
+.menu-btn svg { flex-shrink: 0; }
 
 /* ---- Tools: prerequisite map, tracker, compare, minors ---- */
 .view-wide { max-width: 1040px; }
@@ -545,6 +556,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
    by fading, so its text keeps full contrast. */
 .minor-card.is-blocked { background: var(--color-background); border-style: dashed; }
 .backup-row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+#restore-input:focus-visible + label { outline: 2px solid var(--color-text); outline-offset: 2px; }
 .btn-small { padding: 6px 10px; font-size: var(--type-tabular-size); }
 @media (min-width: 900px) {
   .map-grid { grid-template-columns: 1fr 1.3fr 1fr; align-items: start; }
@@ -558,10 +570,11 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 @media print {
   body { height: auto; overflow: visible; display: block; }
   #main-content { overflow: visible; }
-  .channels-sidebar, .menu-btn, .help-wrap, .pw-actions, .pw-about, .pw-notice, .skip-link, .pw-connector, .pw-continue { display: none !important; }
+  .channels-sidebar, .menu-btn, .help-wrap, .pw-actions, .pw-about, .pw-notice, .skip-link, .pw-connector, .pw-continue, .offline-banner { display: none !important; }
   .view { padding: 0 !important; }
   .pw-card, .card { break-inside: avoid; border-color: #999; }
   .pw-tab:not(.is-selected) { display: none; }
+  .pw-guess:not(:has(.pw-guess-result:not([hidden]))) { display: none !important; }
 }
 
 /* ---- Guess then reveal, reflection, deadlines ---- */
@@ -618,7 +631,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .sch-group > summary { cursor: pointer; padding: var(--space-2) 0; }
 .sch-group .sch-list { margin-top: 0; }
 .week-own { align-items: center; }
-.week-own .field-input:first-child { flex: 1 1 160px; }
+.week-own .tool-field { flex: 1 1 160px; min-width: 0; }
 .week-hours { width: 5em; flex: 0 0 auto; }
 .week-bar { display: flex; height: 18px; margin: var(--space-3) 0 var(--space-2); border-radius: var(--radius-control); background: var(--color-surface-alt); overflow: hidden; }
 .week-seg { height: 100%; }
@@ -628,7 +641,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .week-el { background: var(--color-text-muted); }
 .week-mine { background: var(--color-text-muted); opacity: 0.5; }
 .week-over { color: var(--color-warning); font-weight: var(--type-body-strong-weight); }
-.schools-table th { vertical-align: top; min-width: 8em; }
+.schools-table th { vertical-align: top; min-width: 8em; overflow-wrap: anywhere; }
 .schools-table textarea { min-width: 9em; resize: vertical; }
 .interview-kit { margin-top: var(--space-3); }
 @media print {
@@ -637,7 +650,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 }
 
 /* ---- Audit fixes: long links, past dates, workload legend ---- */
-.faq-item a, .pw-source a, .sch-list a { overflow-wrap: anywhere; }
+.faq-item a, .faq-answer, .pw-source a, .sch-list a { overflow-wrap: anywhere; }
 .cal-past > * { color: var(--color-text-muted); font-weight: var(--type-body-weight) !important; }
 .cal-today { margin: var(--space-3) 0 0; padding-top: var(--space-2); margin-bottom: calc(-1 * var(--space-2)); border-top: 2px solid var(--color-primary); color: var(--color-primary); }
 .week-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: 0 0 var(--space-2); padding: 0; }
@@ -672,6 +685,8 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .site-footer p + p { margin-top: var(--space-2); }
 .site-footer a { color: var(--color-primary); }
 .offline-note { color: var(--color-text); font-weight: var(--type-body-strong-weight); }
+.offline-banner { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border); }
+@media (min-width: 768px) { .offline-banner { display: none; } }
 .backup-note.is-stale { color: var(--color-warning); }
 .cost-warning { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--color-warning); background: var(--color-surface); border-radius: var(--radius-control); margin-bottom: var(--space-3); }
 .cost-inputs .tool-field { flex: 1 1 200px; }
@@ -719,7 +734,7 @@ details[open]::details-content { block-size: auto; }
 .appearance-options span { display: block; padding: 6px 4px; text-align: center; font-size: var(--type-caption-size); color: var(--color-text-muted); }
 .appearance-options input:checked + span { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--type-body-strong-weight); }
 .appearance-options label:hover input:not(:checked) + span { background: var(--color-surface-alt); color: var(--color-text); }
-.appearance-options input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: -3px; }
+.appearance-options:has(input:focus-visible) { outline: 2px solid var(--color-text); outline-offset: 2px; }
 .schools-adder + .schools-adder { margin-top: var(--space-3); }
 .schools-chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); padding: 0; }
 .schools-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px 4px 2px var(--space-3); border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); overflow-wrap: anywhere; }

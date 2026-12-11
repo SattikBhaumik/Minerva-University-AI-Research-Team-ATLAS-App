@@ -118,6 +118,29 @@ test('ATLAS links the same catalog revision it parsed', () => {
   assert(Object.values(pathways.courseInfo).every((c) => c.url.startsWith(`${links.catalogPdf}#page=`)), 'a course links another PDF');
 });
 
+test('a clause with a Cornerstone alternative is met: AH144 and AH166 need nothing, AH154 keeps AH111', () => {
+  assert(C.prereqs('AH144').length === 0 && C.prereqs('AH166').length === 0, JSON.stringify([C.prereqs('AH144'), C.prereqs('AH166')]));
+  assert(C.prereqs('AH154').some((g) => g.codes.includes('AH111')), JSON.stringify(C.prereqs('AH154')));
+  assert(C.openNow(has()).includes('AH144') && C.openNow(has()).includes('AH166'), 'AH144 and AH166 should be open to everyone');
+  const lines = JSON.stringify(pathways);
+  assert(!/"AH14[4] [^"]*· needs|"AH16[6] [^"]*· needs/.test(lines), 'pathways.json still shows a need for AH144 or AH166');
+  assert(lines.includes('"AH154 Law and Ethics from a Global Perspective · needs AH111'), 'pathways.json lost AH154 needs AH111');
+  // Negative control: without the Cornerstone alternative the Core course is required.
+  const alt = JSON.parse(JSON.stringify(raw));
+  alt.courses.find((c) => c.code === 'AH166').prerequisites = 'AH112: The Arts and Social Change';
+  assert(JSON.stringify(Catalog.create(alt).prereqs('AH166')) === '[{"codes":["AH112"],"coreq":false}]', 'AH112 alone should stay required');
+});
+
+test('a link or plan from before "More colleges" was removed replays to the end', () => {
+  const old = ['applicant', 'world', 'ns', 'ok', 'ok', 'ns110u', 'more', 'b', 'more', 'earth-and-environmental-systems', 'ok', 'grad'];
+  const w = C.walkPath(pathways, old);
+  assert(w.some((l) => l.id === 'y2d-NS-B') && w.some((l) => l.id === 'y4-NS'), w.map((l) => l.id).join(' > '));
+  assert(['NS146', 'NS156', 'NS166'].every((c) => C.planCourses(pathways, old).has(c)), 'the Year 3 concentration courses are read');
+  // Negative control: an unknown value that was never an option still stops the walk.
+  const bad = ['applicant', 'world', 'ns', 'ok', 'ok', 'ns110u', 'nope', 'b'];
+  assert(!C.walkPath(pathways, bad).some((l) => l.id === 'y2d-NS-B'), 'an unknown value walked on');
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try { fn(); console.log(`✓ ${name}`); } catch (e) { console.error(`✗ ${name}: ${e.message}`); failed++; }

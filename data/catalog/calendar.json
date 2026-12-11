@@ -1,13 +1,13 @@
 {
   "readOn": "2026-11-22",
-  "note": "Dates were read on 2026-11-22 from Minerva's academic calendar page and the Undergraduate Student Handbook AY2026-27 (122 pages); where the two disagree both values are listed under conflicts.",
+  "note": "Dates were read on 22 Nov 2026 from Minerva's academic calendar page and the Undergraduate Student Handbook AY2026-27 (122 pages); where the two disagree both values are listed under conflicts.",
   "sources": {
     "calendar": {
-      "label": "Minerva University Academic Calendar 2026-2027 (Undergraduate tab; sitemap lastmod 2026-11-11)",
+      "label": "Minerva University Academic Calendar 2026-2027 (Undergraduate tab; sitemap lastmod 11 Nov 2026)",
       "url": "https://www.minerva.edu/academic-calendar"
     },
     "handbook": {
-      "label": "Undergraduate Student Handbook AY2026-27 (PDF last modified 2026-09-10)",
+      "label": "Undergraduate Student Handbook AY2026-27 (PDF last modified 10 Sep 2026)",
       "url": "https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/6aa2bf4b099aced44e3caac4_Undergraduate%20Student%20Handbook%202026-2027.pdf"
     }
   },
