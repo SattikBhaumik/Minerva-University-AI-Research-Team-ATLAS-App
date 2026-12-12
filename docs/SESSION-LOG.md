@@ -3,6 +3,20 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-12: type checking without a build.** Found: PRs #50 to #52
+merged, live on 2026-12-12.2. Owner asked whether Rust would make ATLAS
+faster (answer: no, compute is a tiny share of load time), which
+languages fit (plain JS, Python for data, JSON between), then "do this
+upgrade" for JSDoc type checking. Added `jsconfig.json`,
+`js/types.d.ts`, `tools/test_types.mjs` and a `Types` workflow; typed
+DOM lookups in `js/app.js` (comments only) and the `SavedPlan` shape.
+Found on the way: with `strict` off, a `.js` object literal accepts any
+property, so the first version missed a misspelled `Tools.TRACKER_KYE`;
+each module now returns `Object.freeze({ ... })`, and both planted
+mistakes are caught (DECISIONS 064). Verified: 0 type errors, 12 unit
+suites, TV UA, axe 0 on 13 screens and the phone menu, no console
+errors. Version 2026-12-12.3.
+
 **2026-12-11 (later): 13 new features and the owner's ten decisions.**
 Found: PR #49 (the 38 fixes) merged. Owner: "add all of the 14 new
 features and 10 owner decisions"; answered D1 to D10 one by one and
