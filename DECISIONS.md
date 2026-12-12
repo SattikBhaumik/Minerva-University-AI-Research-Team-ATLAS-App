@@ -1585,6 +1585,7 @@ new card closed by default, and every fact on screen in Minerva's words.
   list (DECISIONS 062); the if-then step and the Main/Alternative mark
   ride on the saved plan entry.
 - The if-then prompt sentence is ATLAS wording: `editorial.json`
-  "ifThen", shown only once the owner sets it to "approved".
+  "ifThen", approved by the owner on 2026-12-12 ("approve the if-then
+  prompt in editorial.json").
 - If Minerva ever withdraws the logo permission, swap `icons/` and
   `manifest.json` back to a type mark and remove the footer line.

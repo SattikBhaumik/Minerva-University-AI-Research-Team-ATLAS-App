@@ -224,10 +224,10 @@ aside could not take role=dialog). Verified: 12 unit suites, US English,
 tokens, version contract, TV UA; axe 0 on 13 screens at 1280 light and
 375 dark and with the phone menu open; no requests leave the site.
 Correction to the report: the Parents of Admits page never said "can
-apply again in Years 2 through 4"; ATLAS quotes its real words. Left:
-owner approves the if-then prompt (editorial.json "ifThen", draft, off
-the site until approved); D5 rests on the owner's word that the team has
+apply again in Years 2 through 4"; ATLAS quotes its real words. Left: D5 rests on the owner's word that the team has
 Minerva's permission for the logo.
 On 2026-12-12 the owner moved the scholarship cards (Minerva's list with
 the shortlist, and the search sites) to the Applying tab; checked both
 tabs at 1280 and 375 px, axe 0, no errors. Version 2026-12-12.1.
+On 2026-12-12 the owner approved the if-then prompt (editorial.json
+"ifThen"); it now shows in Reflect's If-then step. Version 2026-12-12.2.
