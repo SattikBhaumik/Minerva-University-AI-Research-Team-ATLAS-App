@@ -1,0 +1,48 @@
+# Runs the web app's unit tests: every js/*.test.js, the US English lint, the
+# version contract, the link checker's tests, and the staleness check. It fails
+# a change that breaks one of them. The staleness step is the one check that
+# can turn red with no change at all: once a dataset's last date is past
+# (tools/test_staleness.py) it fails the next run, which is the point.
+
+name: Unit tests
+
+on:
+  # No path filter: the tests also read css/, the preview pages, manifest.json
+  # and icons/, and the whole run takes seconds.
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Each file runs even after an earlier one fails, so one run names every
+      # broken file; the step fails if any did.
+      - name: Every js/*.test.js passes
+        run: |
+          failed=0
+          for t in js/*.test.js; do
+            echo "::group::$t"
+            node "$t" || { echo "::error file=$t::$t failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit $failed
+      - name: Every user-facing string is US English
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_us_english.py
+      - name: The version is read from one place
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_version_contract.py
+      - name: The link checker reports the right links
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_check_links.py
+      - name: No dataset has run out of dates
+        if: ${{ !cancelled() }}
+        run: python3 tools/test_staleness.py

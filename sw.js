@@ -4,7 +4,8 @@
  * Registered as sw.js?v=<version> (js/app.js), so each deploy installs a
  * fresh cache named after its version and deletes the old ones.
  *   Pages (navigations)  network first, so a deploy shows at once; the
- *                        cached page when offline
+ *                        cached page when offline. A screen's own folder
+ *                        (/cost/) offline goes to the app at ?view=cost.
  *   version.json         network only (the update check must be live)
  *   Everything else      cache first: every asset URL carries ?v=, so a
  *                        cached copy is never stale for that version
@@ -79,6 +80,10 @@ self.addEventListener('fetch', (event) => {
         if (fresh.ok && url.pathname === new URL('./', self.location.href).pathname) (await caches.open(CACHE)).put('./', fresh.clone());
         return fresh;
       } catch (e) {
+        // A screen's static page is not cached; its relative css/ and js/ paths would miss. Send it to the app, keeping the query as the page's own redirect does.
+        const base = new URL('./', self.location.href);
+        const folder = url.pathname.startsWith(base.pathname) ? url.pathname.slice(base.pathname.length).replace(/(^|\/)index\.html$/, '').replace(/\/$/, '') : '';
+        if (/^[a-z]+$/.test(folder)) return Response.redirect(`${base.href}?view=${folder}${url.search ? `&${url.search.slice(1)}` : ''}`, 302);
         return (await caches.match('./')) || Response.error();
       }
     })());

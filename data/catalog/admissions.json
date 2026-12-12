@@ -210,6 +210,22 @@
       ]
     }
   ],
+  "aidDocuments": [
+    {
+      "id": "income-statements",
+      "quote": "Income statements (e.g., tax returns, W-2s, or local equivalents)",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "id": "bank-statements",
+      "quote": "Parent or guardian bank statements (last 12 months, including checking, savings, and investments)",
+      "sources": [
+        "aid"
+      ]
+    }
+  ],
   "aidFacts": [
     {
       "id": "css-code",
@@ -221,20 +237,6 @@
     {
       "id": "no-fee-waiver",
       "quote": "Minerva does not offer CSS Profile fee waivers.",
-      "sources": [
-        "aid"
-      ]
-    },
-    {
-      "id": "income-statements",
-      "quote": "Income statements (e.g., tax returns, W-2s, or local equivalents)",
-      "sources": [
-        "aid"
-      ]
-    },
-    {
-      "id": "bank-statements",
-      "quote": "Parent or guardian bank statements (last 12 months, including checking, savings, and investments)",
       "sources": [
         "aid"
       ]
@@ -314,6 +316,13 @@
     }
   ],
   "contacts": [
+    {
+      "email": "admissions@minerva.edu",
+      "quote": "If you order transcripts through your school, Parchment, Scoir, or another transcript service, have them sent to admissions@minerva.edu.",
+      "sources": [
+        "admissions"
+      ]
+    },
     {
       "email": "admissions@minerva.edu",
       "quote": "Questions about transferring?",

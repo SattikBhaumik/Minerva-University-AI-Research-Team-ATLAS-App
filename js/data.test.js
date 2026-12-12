@@ -71,8 +71,11 @@ function admissionsProblems(a) {
   const starts = rd1 ? rd1.sides.map((s) => s.start) : [];
   if (starts.join(',') !== '2027-01-12,2027-01-05') p.push(`RD I conflict order ${starts}`);
   if (!(a.afterDecision || []).length) p.push('no afterDecision');
-  if (!(a.aidFacts || []).every((f) => f.id && f.quote)) p.push('aidFacts need id and quote');
-  if (new Set((a.aidFacts || []).map((f) => f.id)).size !== (a.aidFacts || []).length) p.push('aidFacts ids repeat');
+  const aid = [...(a.aidDocuments || []), ...(a.aidFacts || [])];
+  if (!(a.aidDocuments || []).length || !(a.aidFacts || []).length) p.push('aid needs both documents and facts');
+  if (!aid.every((f) => f.id && f.quote)) p.push('aid documents and facts need id and quote');
+  if (new Set(aid.map((f) => f.id)).size !== aid.length) p.push('aid ids repeat');
+  if ((a.aidDocuments || []).map((f) => f.id).join() !== 'income-statements,bank-statements') p.push('aidDocuments are the income and bank statements');
   if (!(a.applicationTips || []).length) p.push('no applicationTips');
   for (const c of a.costConflicts || []) if ((c.sides || []).length !== 2) p.push(`costConflict ${c.id} needs two sides`);
   for (const c of a.contacts || []) {
@@ -134,6 +137,10 @@ test('controls: each defect is caught', () => {
   caught(admissionsProblems(a), 'readOn not ISO');
   a = read('admissions.json'); a.aidFacts[0].quote += ' \u2014 x';
   caught(admissionsProblems(a), 'em dash');
+  a = read('admissions.json'); a.aidFacts.push(a.aidDocuments[0]);
+  caught(admissionsProblems(a), 'a document id also listed as a fact');
+  a = read('admissions.json'); a.aidFacts = a.aidFacts.concat(a.aidDocuments); a.aidDocuments = [];
+  caught(admissionsProblems(a), 'every aid line ticked or none');
   a = read('admissions.json'); a.sources[a.aidFacts[0].sources[0]].url = 'https://example.com/aid';
   caught(admissionsProblems(a), 'quote from a non-Minerva host');
   a = read('admissions.json'); a.rounds[0].aidDeadline.start = '2025-11-08';

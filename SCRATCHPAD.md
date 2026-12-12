@@ -185,31 +185,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-11 (later): 13 new features and the owner's ten decisions.**
-Found: PR #49 (the 38 fixes) merged. Owner: "add all of the 14 new
-features and 10 owner decisions"; answered D1 to D10 one by one and
-chose to build N14 (DECISIONS 063). Built by agent groups (Opus sourced
-every Minerva quote and did the plans work, Sonnet the Deadlines, Cost
-and Answers screens and the logo and preview pages), then an independent
-Opus check re-fetched 100+ quotes (0 missing) and found six problems
-(open-by-default cards, "about" on exact dates, scholarships moved off
-At Minerva, no what-if on Minors, previews without "(unofficial)", the
-blog date above January 12); a repair round fixed all six and a re-check
-confirmed. Coordinator then pointed the sitemap back at canonical
-?view= addresses, made the blog's .ics entry name the blog, and turned
-the sidebar into a region that becomes a dialog only while open (the
-aside could not take role=dialog). Verified: 12 unit suites, US English,
-tokens, version contract, TV UA; axe 0 on 13 screens at 1280 light and
-375 dark and with the phone menu open; no requests leave the site.
-Correction to the report: the Parents of Admits page never said "can
-apply again in Years 2 through 4"; ATLAS quotes its real words. Left: D5 rests on the owner's word that the team has
-Minerva's permission for the logo.
-On 2026-12-12 the owner moved the scholarship cards (Minerva's list with
-the shortlist, and the search sites) to the Applying tab; checked both
-tabs at 1280 and 375 px, axe 0, no errors. Version 2026-12-12.1.
-On 2026-12-12 the owner approved the if-then prompt (editorial.json
-"ifThen"); it now shows in Reflect's If-then step. Version 2026-12-12.2.
-
 **2026-12-12: type checking without a build.** Found: PRs #50 to #52
 merged, live on 2026-12-12.2. Owner asked whether Rust would make ATLAS
 faster (answer: no, compute is a tiny share of load time), which
@@ -223,3 +198,19 @@ each module now returns `Object.freeze({ ... })`, and both planted
 mistakes are caught (DECISIONS 064). Verified: 0 type errors, 12 unit
 suites, TV UA, axe 0 on 13 screens and the phone menu, no console
 errors. Version 2026-12-12.3.
+
+**2026-12-12 (later): the remaining defects.** Found: PRs #53 and #54
+merged, live on 2026-12-12.3; the report "ATLAS priorities after
+features shipped" listed defects A01 to A13 and upkeep gaps U01 to U03.
+Owner: fix all of them; decided O2 (day and month only on Applying rows)
+and approved five wordings (O3). Built by agent groups (Sonnet for CI,
+upkeep, the app shell and cost; Opus for Deadlines), then an
+independent Opus check (clock moved to 2027-01-20, 2027-07-20 and
+2028-09-01, network off, throttled) and an Opus repair round; a re-check
+confirmed. Coordinator re-checked the Year 4 picker in January 2027 and
+the end-of-cycle note in July 2027 in Chromium, ran every test, and
+bumped the version to 2026-12-12.4 (DECISIONS 065). Left open: the
+three date formats on screen (A13) need the owner's call; template text
+remains in `cast/index.html` (TV receiver, unused by ATLAS); whether a
+GITHUB_TOKEN commit resets GitHub's 60-day clock can only be seen on
+GitHub.

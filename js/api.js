@@ -3,59 +3,22 @@
  *
  * ALL external API calls go through this module. Views and app.js never
  * call fetch() directly. This ensures:
- *  - Single place for auth header injection
  *  - Consistent error handling
- *  - Easy to swap base URLs or add retry logic
+ *  - Easy to add retry logic
  *
  * Usage: const data = await API.get('/endpoint', { param: 'value' });
  */
 const API = (() => {
   'use strict';
 
-  // FILL IN: Your API base URL
-  const BASE_URL = '';
-
-  function getAuthHeaders() {
-    // FILL IN: Return auth headers (e.g., { Authorization: 'Bearer ...' })
-    return {};
-  }
-
   async function get(endpoint, params = {}) {
-    const url = new URL(BASE_URL + endpoint, window.location.href);
+    const url = new URL(endpoint, window.location.href);
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null) url.searchParams.set(k, v);
     });
-    const resp = await fetch(url, { headers: getAuthHeaders() });
+    const resp = await fetch(url);
     if (!resp.ok) throw new Error(`API ${resp.status}: ${resp.statusText}`);
     return resp.json();
-  }
-
-  /** @param {string} endpoint @param {any} [body] @param {string} [contentType] */
-  async function post(endpoint, body = {}, contentType = 'application/json') {
-    const headers = { ...getAuthHeaders() };
-    let fetchBody;
-    if (contentType === 'application/json') {
-      headers['Content-Type'] = 'application/json';
-      fetchBody = JSON.stringify(body);
-    } else {
-      headers['Content-Type'] = contentType;
-      fetchBody = body;
-    }
-    const resp = await fetch(BASE_URL + endpoint, { method: 'POST', headers, body: fetchBody });
-    if (!resp.ok) throw new Error(`API ${resp.status}: ${resp.statusText}`);
-    return resp.json();
-  }
-
-  /**
-   * Refresh JWT before hitting a Worker / Storage / Edge Function.
-   * Auth-SDK auto-refresh only covers the SDK's own HTTP path;
-   * external endpoints bypass it. Symptom of skipping: 401s on
-   * Worker calls that look like generic backend bugs.
-   * Same rule on iOS (refreshIfNeeded in APIClient) and Android
-   * (SupabaseAuthInterceptor on the OkHttpClient).
-   */
-  async function refreshIfNeeded() {
-    // FILL IN: check session expiry, call your auth refresh if needed
   }
 
   // The ?v= tag index.html put on this script; reused so data/ busts the
@@ -121,9 +84,6 @@ const API = (() => {
 
   return Object.freeze({
     get,
-    post,
-    getAuthHeaders,
-    refreshIfNeeded,
     getPathways,
     getLatestVersion,
     getCatalog,
@@ -153,5 +113,4 @@ async function shareTarget({ title, text, url }) {
     }
   }
   await navigator.clipboard.writeText(url);
-  // FILL IN: surface a toast ("Link copied to clipboard")
 }

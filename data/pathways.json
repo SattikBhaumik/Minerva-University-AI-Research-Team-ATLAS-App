@@ -530,6 +530,13 @@
     }
   },
   "ifThen": "If [obstacle], then I will [action] by [date].",
+  "wording": {
+    "classPicker": "Class starting in fall",
+    "cycleEnded": "Every date in this cycle has passed. Minerva's admissions page lists the next cycle.",
+    "otherTravel": "Other travel each year",
+    "restoreSummary": "Loaded from the file: N plans, notes and ticks. Your own cost and week figures were kept.",
+    "scholarshipNext": "next: <Mon YYYY>"
+  },
   "notice": "For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from 21 Nov to 11 Dec 2026; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
   "start": "start",
   "nodes": {
@@ -1614,29 +1621,33 @@
           "whatYouDo": "A master's or Ph.D.",
           "facts": [
             "18% of AH graduates are pursuing advanced degrees within six months of graduation",
-            "Data collected from 104 AH college graduates from 2019 to 2023",
-            "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
-            "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            "Data collected from 104 AH college graduates from 2019 to 2023"
           ],
           "keepsOpen": "Research, teaching and specialist roles.",
           "source": {
             "label": "Minerva brochure: AH Grads after Graduation (March 2026)",
             "url": "https://cdn.prod.website-files.com/64ca995f0fd30a33b2fd01cc/69e1f7ac9a0c7d8cb75107d3_%5BMARCH%202026%5D%20AH%20Grads%20after%20Graduation.pdf"
           },
-          "links": [
-            {
-              "label": "Minerva Graduate Programs, read 11 Dec 2026",
-              "url": "https://www.minerva.edu/graduate/"
-            },
-            {
-              "label": "MDA",
-              "url": "https://www.minerva.edu/graduate/mda/"
-            },
-            {
-              "label": "CDA",
-              "url": "https://www.minerva.edu/graduate/cda/"
-            }
-          ],
+          "masters": {
+            "facts": [
+              "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
+              "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            ],
+            "links": [
+              {
+                "label": "Minerva Graduate Programs, read 11 Dec 2026",
+                "url": "https://www.minerva.edu/graduate/"
+              },
+              {
+                "label": "MDA",
+                "url": "https://www.minerva.edu/graduate/mda/"
+              },
+              {
+                "label": "CDA",
+                "url": "https://www.minerva.edu/graduate/cda/"
+              }
+            ]
+          },
           "next": "end"
         },
         {
@@ -2390,29 +2401,33 @@
           "facts": [
             "1% enrolled in advanced degree programs",
             "Those students who pursued graduate studies have done so at institutions such as Brown University, King's College London, New York University, Oxford University, the University of Rochester, and more.",
-            "Data collected from 97 BZ college graduates from 2019 to 2025",
-            "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
-            "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            "Data collected from 97 BZ college graduates from 2019 to 2025"
           ],
           "keepsOpen": "Research, teaching and specialist roles.",
           "source": {
             "label": "Minerva brochure: B Grads after Graduation (March 2026)",
             "url": "https://cdn.prod.website-files.com/64ca995f0fd30a33b2fd01cc/69e1f7abc1b69dd02707cc03_%5BMARCH%202026%5D%20BZ%20Grads%20after%20Graduation.pdf"
           },
-          "links": [
-            {
-              "label": "Minerva Graduate Programs, read 11 Dec 2026",
-              "url": "https://www.minerva.edu/graduate/"
-            },
-            {
-              "label": "MDA",
-              "url": "https://www.minerva.edu/graduate/mda/"
-            },
-            {
-              "label": "CDA",
-              "url": "https://www.minerva.edu/graduate/cda/"
-            }
-          ],
+          "masters": {
+            "facts": [
+              "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
+              "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            ],
+            "links": [
+              {
+                "label": "Minerva Graduate Programs, read 11 Dec 2026",
+                "url": "https://www.minerva.edu/graduate/"
+              },
+              {
+                "label": "MDA",
+                "url": "https://www.minerva.edu/graduate/mda/"
+              },
+              {
+                "label": "CDA",
+                "url": "https://www.minerva.edu/graduate/cda/"
+              }
+            ]
+          },
           "next": "end"
         },
         {
@@ -3175,29 +3190,33 @@
           "facts": [
             "10.3% pursued advanced degrees",
             "Minerva students who pursued graduate studies have done so at institutions such as Brown University, Caltech, Cambridge University, Cornell University, Duke University, Stanford, Princeton, Harvard University, UC Berkeley, Johns Hopkins, and more!",
-            "Data collected from 256 CS college graduates from 2019 to 2025",
-            "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
-            "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            "Data collected from 256 CS college graduates from 2019 to 2025"
           ],
           "keepsOpen": "Research, teaching and specialist roles.",
           "source": {
             "label": "Minerva brochure: CS Grads after Graduation (March 2026)",
             "url": "https://cdn.prod.website-files.com/64ca995f0fd30a33b2fd01cc/69e1f7ac04cc1509cd5d566b_%5BMARCH%202026%5D%20CS%20Grads%20after%20Graduation.pdf"
           },
-          "links": [
-            {
-              "label": "Minerva Graduate Programs, read 11 Dec 2026",
-              "url": "https://www.minerva.edu/graduate/"
-            },
-            {
-              "label": "MDA",
-              "url": "https://www.minerva.edu/graduate/mda/"
-            },
-            {
-              "label": "CDA",
-              "url": "https://www.minerva.edu/graduate/cda/"
-            }
-          ],
+          "masters": {
+            "facts": [
+              "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
+              "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            ],
+            "links": [
+              {
+                "label": "Minerva Graduate Programs, read 11 Dec 2026",
+                "url": "https://www.minerva.edu/graduate/"
+              },
+              {
+                "label": "MDA",
+                "url": "https://www.minerva.edu/graduate/mda/"
+              },
+              {
+                "label": "CDA",
+                "url": "https://www.minerva.edu/graduate/cda/"
+              }
+            ]
+          },
           "next": "end"
         },
         {
@@ -3932,29 +3951,33 @@
           "facts": [
             "43.5% are pursuing an advanced degree",
             "Minerva students who pursued graduate studies have done so at institutions such as Harvard University, Caltech, Cambridge University, Karolinska Institute, Oxford University, Johns Hopkins University, Princeton University, and many others.",
-            "Data collected from 46 NS college graduates from 2019 to 2025",
-            "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
-            "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            "Data collected from 46 NS college graduates from 2019 to 2025"
           ],
           "keepsOpen": "Research, teaching and specialist roles.",
           "source": {
             "label": "Minerva brochure: NS Grads after Graduation (March 2026)",
             "url": "https://cdn.prod.website-files.com/64ca995f0fd30a33b2fd01cc/69e1f7ac0e16e4cfc13618f6_%5BMARCH%202026%5D%20NS%20Grads%20after%20Graduation.pdf"
           },
-          "links": [
-            {
-              "label": "Minerva Graduate Programs, read 11 Dec 2026",
-              "url": "https://www.minerva.edu/graduate/"
-            },
-            {
-              "label": "MDA",
-              "url": "https://www.minerva.edu/graduate/mda/"
-            },
-            {
-              "label": "CDA",
-              "url": "https://www.minerva.edu/graduate/cda/"
-            }
-          ],
+          "masters": {
+            "facts": [
+              "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
+              "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            ],
+            "links": [
+              {
+                "label": "Minerva Graduate Programs, read 11 Dec 2026",
+                "url": "https://www.minerva.edu/graduate/"
+              },
+              {
+                "label": "MDA",
+                "url": "https://www.minerva.edu/graduate/mda/"
+              },
+              {
+                "label": "CDA",
+                "url": "https://www.minerva.edu/graduate/cda/"
+              }
+            ]
+          },
           "next": "end"
         },
         {
@@ -4714,29 +4737,33 @@
           "whatYouDo": "A master's or Ph.D.",
           "facts": [
             "20% enrolled in graduate school",
-            "Amoung the 105 surveryed graduates with Social Sciences as their sole major, from 2019 to 2025",
-            "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
-            "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            "Amoung the 105 surveryed graduates with Social Sciences as their sole major, from 2019 to 2025"
           ],
           "keepsOpen": "Research, teaching and specialist roles.",
           "source": {
             "label": "Minerva brochure: SS Grads after Graduation (March 2026)",
             "url": "https://cdn.prod.website-files.com/64ca995f0fd30a33b2fd01cc/69e1f7acc5e7e58e7c290934_%5BMARCH%202026%5D%20SS%20Grads%20after%20Graduation.pdf"
           },
-          "links": [
-            {
-              "label": "Minerva Graduate Programs, read 11 Dec 2026",
-              "url": "https://www.minerva.edu/graduate/"
-            },
-            {
-              "label": "MDA",
-              "url": "https://www.minerva.edu/graduate/mda/"
-            },
-            {
-              "label": "CDA",
-              "url": "https://www.minerva.edu/graduate/cda/"
-            }
-          ],
+          "masters": {
+            "facts": [
+              "Master of Science in Decision Making and Applied Analytics (MDA): “A 21-month, part-time online Master’s degree focused on decision-making, critical thinking, and solving complex problems in uncertain environments.”",
+              "Certificate in Decision Making and Applied Analytics (CDA): “A 12-month, part-time online graduate certificate focused on data analysis, applied learning, and practical problem solving.”"
+            ],
+            "links": [
+              {
+                "label": "Minerva Graduate Programs, read 11 Dec 2026",
+                "url": "https://www.minerva.edu/graduate/"
+              },
+              {
+                "label": "MDA",
+                "url": "https://www.minerva.edu/graduate/mda/"
+              },
+              {
+                "label": "CDA",
+                "url": "https://www.minerva.edu/graduate/cda/"
+              }
+            ]
+          },
           "next": "end"
         },
         {

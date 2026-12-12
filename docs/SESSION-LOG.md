@@ -3,6 +3,31 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-11 (later): 13 new features and the owner's ten decisions.**
+Found: PR #49 (the 38 fixes) merged. Owner: "add all of the 14 new
+features and 10 owner decisions"; answered D1 to D10 one by one and
+chose to build N14 (DECISIONS 063). Built by agent groups (Opus sourced
+every Minerva quote and did the plans work, Sonnet the Deadlines, Cost
+and Answers screens and the logo and preview pages), then an independent
+Opus check re-fetched 100+ quotes (0 missing) and found six problems
+(open-by-default cards, "about" on exact dates, scholarships moved off
+At Minerva, no what-if on Minors, previews without "(unofficial)", the
+blog date above January 12); a repair round fixed all six and a re-check
+confirmed. Coordinator then pointed the sitemap back at canonical
+?view= addresses, made the blog's .ics entry name the blog, and turned
+the sidebar into a region that becomes a dialog only while open (the
+aside could not take role=dialog). Verified: 12 unit suites, US English,
+tokens, version contract, TV UA; axe 0 on 13 screens at 1280 light and
+375 dark and with the phone menu open; no requests leave the site.
+Correction to the report: the Parents of Admits page never said "can
+apply again in Years 2 through 4"; ATLAS quotes its real words. Left: D5 rests on the owner's word that the team has
+Minerva's permission for the logo.
+On 2026-12-12 the owner moved the scholarship cards (Minerva's list with
+the shortlist, and the search sites) to the Applying tab; checked both
+tabs at 1280 and 375 px, axe 0, no errors. Version 2026-12-12.1.
+On 2026-12-12 the owner approved the if-then prompt (editorial.json
+"ifThen"); it now shows in Reflect's If-then step. Version 2026-12-12.2.
+
 **2026-12-11: the 38 audit fixes.** Found: live on 2026-12-10.6 after
 PRs #44 to #48; the audit in `reports/ATLAS next features and open
 fixes.md` listed 38 open fixes (F01 to F38). Owner: "Do all the 38 fixes

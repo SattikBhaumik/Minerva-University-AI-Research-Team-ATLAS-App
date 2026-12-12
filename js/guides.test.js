@@ -12,6 +12,7 @@ global.localStorage = {
   setItem: (k, v) => { mem[k] = String(v); },
   removeItem: (k) => { delete mem[k]; },
 };
+global.Tools = require('./tools.js');
 const Guides = require('./guides.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', f), 'utf-8'));
 
@@ -241,9 +242,72 @@ test('restore: an old cost backup still loads; a new one keeps the rate, code an
   eq([c.rate, c.code, c.trips[1], c.trips[9], c.trips[2]], [0.9, 'EUR', { visa: 200, flight: 800 }, undefined, undefined]);
 });
 
+test('four-year cost: per-city visa and flights plus Other travel sum once into Yours; Minerva\'s own visa line stays in the listed extras', () => {
+  const k = read('costs.json');
+  // $3,200 meant for Year 1: $1,200 other travel, $800 visa and $1,200 flights from the city lines.
+  const one = Guides.costYears(k, { aid: 0, increase: 0, travel: 1200, other: 0, trips: { 1: { visa: 800, flight: 1200 } } })[0];
+  eq(one.own, 3200);
+  const visa = k.counted.find((i) => /visa/i.test(i.label));
+  eq([visa.years, visa.low, visa.high], [[1], 740, 740]);
+  eq(one.extrasLow - Guides.costYears(k, { aid: 0, increase: 0 })[0].extrasLow, 0, 'the 740 is counted once, in extras, never in Yours');
+  const double = Guides.costYears(k, { aid: 0, increase: 0, travel: 1200 + 800 + 1200, other: 0, trips: { 1: { visa: 800, flight: 1200 } } })[0];
+  if (double.own === one.own) throw new Error('control: entering the same cost in both places must differ');
+});
+
+// One copy of each helper: Guides borrows Tools' date, source names, link and storage.
+const ownHelpers = (src) => ['function readDate', 'const SHORT =', 'const unsaved', 'function link(', 'function stored('].filter((h) => src.includes(h));
+test('helpers: guides.js defines none of the helpers tools.js already has', () => {
+  eq(ownHelpers(fs.readFileSync(path.join(__dirname, 'guides.js'), 'utf-8')), []);
+  if (!ownHelpers(fs.readFileSync(path.join(__dirname, 'tools.js'), 'utf-8')).length) throw new Error('control: the check finds them in tools.js');
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.restoreData({ journal: { Tokyo: 'x' } });
+  eq(Tools.stored(Guides.KEYS.journal), { Tokyo: 'x' }, 'one storage path');
+  eq(Guides.readDate('2026-11-22'), Tools.readDate('2026-11-22'));
+});
+
+const ED_WORDING = read('editorial.json').wording;
+test('wording: the cost field label is the owner\'s approved entry in editorial.json', () => {
+  eq(ED_WORDING.status, 'approved');
+  eq(Guides.WORDING.otherTravel, ED_WORDING.otherTravel);
+  eq(Guides.WORDING.otherTravel, 'Other travel each year');
+  if (Guides.WORDING.otherTravel === 'Your flights and visas each year') throw new Error('control');
+});
+
+test('aid: documents (tickable) and facts (plain) are separate lists with stable ids; old ticks still count', () => {
+  const a = read('admissions.json');
+  eq(a.aidDocuments.map((f) => f.id), ['income-statements', 'bank-statements']);
+  eq(a.aidFacts.map((f) => f.id), ['css-code', 'no-fee-waiver', 'admissions-cycle-only']);
+  for (const key of Object.keys(mem)) delete mem[key];
+  localStorage.setItem('atlas_aid_docs', JSON.stringify({ 'income-statements': true, 'css-code': true }));
+  eq(Guides.aidTicks()['income-statements'], true, 'an old tick on a document id still counts');
+  if (a.aidDocuments.some((f) => a.aidFacts.some((g) => g.id === f.id))) throw new Error('control: an id in both lists');
+});
+
+test('where to ask: admissions@ is not paired only with transferring', () => {
+  const adm = read('admissions.json').contacts.filter((c) => c.email === 'admissions@minerva.edu');
+  assert(adm.length >= 2 && adm.some((c) => /transcript/i.test(c.quote)), 'the transcripts line is there');
+  assert(!/transferring/i.test(adm[0].quote), 'the first entry is not the transfer line');
+});
+
+test('restore: week figures are clamped and the own list is name and hours, at most 8', () => {
+  for (const key of Object.keys(mem)) delete mem[key];
+  const own = Array.from({ length: 12 }, (_, i) => ({ name: `job ${i}`, hours: 5 }));
+  own.splice(1, 0, 'junk', null, { name: 3, hours: 'x' }, { name: 'z'.repeat(200), hours: 500 }, { name: 'neg', hours: -4.6 });
+  Guides.restoreData({ week: { courses: 99, el: 400, own } });
+  const w = JSON.parse(localStorage.getItem('atlas_week'));
+  eq([w.courses, w.el], [6, 10]);
+  assert(w.own.length <= 8, 'at most 8');
+  assert(w.own.every((o) => typeof o.name === 'string' && o.name.length <= 60 && Number.isInteger(o.hours) && o.hours >= 0 && o.hours <= 100), JSON.stringify(w.own));
+  eq(w.own[0], { name: 'job 0', hours: 5 });
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.restoreData({ week: { courses: -3, el: 'x', own: 'no' } });
+  eq(JSON.parse(localStorage.getItem('atlas_week')), { courses: 0, el: 0, own: [] });
+  Guides.weekHours(JSON.parse(localStorage.getItem('atlas_week')));
+});
+
 test('admissions.json: cost conflicts, contacts and aid facts the Minerva answers screens read', () => {
   const a = read('admissions.json');
-  assert(a.aidFacts.length && a.applicationTips.length && a.costConflicts.length && a.contacts.length, 'lists');
+  assert(a.aidDocuments.length && a.aidFacts.length && a.applicationTips.length && a.costConflicts.length && a.contacts.length, 'lists');
   a.costConflicts.forEach((c) => eq(c.sides.length, 2));
   a.contacts.forEach((c) => assert(/^[a-z]+@minerva\.edu$/.test(c.email) && c.quote, c.email));
   const g = read('glossary.json');

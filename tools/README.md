@@ -128,6 +128,8 @@ fail.
 | `test_gtv_scenario.py`, `test_roku_run.py` | The Google TV and Roku runners parse what devices really return. |
 | `test_web.sh` | Every web test in one command, plus a syntax check of every script and a brace count of every stylesheet. |
 | `test_tv_focus.mjs`, `test_tv_ua.mjs`, `test_packaged_origin.mjs` | The TV web layer's focus engine, its detection, and its packaged build. |
+| `test_staleness.py` | Fails once the last Applying date, the last calendar event, or the cost year has passed. `TODAY=YYYY-MM-DD` overrides the clock. |
+| `check_links.py`, `test_check_links.py` | Monthly check of the scholarship, scholarship-site and story links; writes `data/catalog/link-report.json`, never fails. |
 | `test_us_english.py` | One spelling locale in every string a person reads, on every platform. Exceptions carry their reason. |
 | `test_fire_tv_manifest.py`, `test_version_contract.py`, `test_ios_floor.py`, `test_tvos_floor.py` | The store gates above. |
 

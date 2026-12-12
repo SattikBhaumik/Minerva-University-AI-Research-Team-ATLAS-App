@@ -1617,3 +1617,38 @@ before a visitor does, at no cost to the no-build rule.
 - Browser features TypeScript does not know yet, and the Cast SDK
   globals, go in `js/types.d.ts` (never loaded by the browser).
 - Tests (`js/*.test.js`) are not checked.
+
+---
+
+## 065: The app watches its own calendar; the owner's five wordings
+*Date: 2026-12-12*
+
+Owner, 2026-12-12: "work on all the remaining defects ... please fix all
+of them" (A01 to A13 and U01 to U03 in `reports/ATLAS priorities after
+features shipped.md`), with two decisions: O2, Applying rows show the
+day and month as Minerva wrote them, the inferred year only in month
+headings and the .ics (partly replaces DECISIONS 063's "never shown as
+about"); O3, five ATLAS wordings approved as one batch, stored in
+`data/catalog/editorial.json` "wording" with `approvedOn`.
+
+**Why**: every fact in ATLAS expires within nine months, and nothing
+noticed time passing: Year 4 vanished from the class picker on
+1 January, the Applying tab would turn all past in June 2027, and
+GitHub switches scheduled checks off after 60 quiet days.
+
+**How to apply**:
+- `tools/test_staleness.py` fails once the last admissions date, the
+  last calendar event or the cost year has passed (`TODAY=` overrides);
+  it runs in the unit-tests workflow and feeds the freshness issue.
+- `.github/workflows/unit-tests.yml` runs every `js/*.test.js` on every
+  push and PR (no path filter: the tests read css, preview pages and
+  icons too).
+- `.github/workflows/link-check.yml` checks the third-party links
+  monthly within a 35-minute budget and commits
+  `data/catalog/link-report.json`; that commit is also what keeps the
+  scheduled workflows alive. If `main` is protected, github-actions[bot]
+  needs permission to push, or the keep-alive is lost.
+- New ATLAS words on screen go into `editorial.json` "wording" first,
+  approved by the owner, then into the code.
+- `guides.js` now borrows `stored`, `readDate`, `extLink` and `SHORT`
+  from `Tools`, so `tools.js` must load before `guides.js`.

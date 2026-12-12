@@ -93,7 +93,7 @@ test('every link shown is one of the verified links', () => {
   const verified = new Set([links.catalogPdf, ...Object.values(links.concentrationPages).filter(Boolean)]);
   Object.values(links.collegeTabs).forEach((t) => verified.add(`${links.majorsPage}?tab=${t}`));
   const shown = [];
-  Object.values(data.nodes).forEach((n) => [n, ...(n.options || [])].forEach((h) => (h.links || []).forEach((l) => shown.push(l.url))));
+  Object.values(data.nodes).forEach((n) => [n, ...(n.options || [])].forEach((h) => (h.links || []).concat((h.masters || {}).links || []).forEach((l) => shown.push(l.url))));
   Object.values(data.courseInfo).forEach((c) => shown.push(c.url.replace(/#page=\d+$/, '')));
   const stories = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'stories.json'), 'utf-8'));
   Object.values(stories.colleges).flat().forEach((st) => verified.add(st.url));
@@ -131,13 +131,19 @@ test('Graduate study on After Minerva quotes Minerva\'s own master\'s and certif
   const masters = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', 'masters.json'), 'utf-8'));
   const check = (d) => ['AH', 'B', 'CS', 'NS', 'SS'].filter((col) => {
     const grad = d.nodes[`after-${col}`].options.find((o) => o.id === 'grad');
-    const urls = (grad.links || []).map((l) => l.url);
-    return !masters.programs.every((p) => grad.facts.some((f) => f.includes(`“${p.quote}”`)) && urls.includes(p.url)) || !urls.includes(masters.sources.graduate.url);
+    const urls = ((grad.masters || {}).links || []).map((l) => l.url);
+    const own = (grad.masters || {}).facts || [];
+    return !masters.programs.every((p) => own.some((f) => f.includes(`“${p.quote}”`)) && urls.includes(p.url)) || !urls.includes(masters.sources.graduate.url)
+      || grad.facts.some((f) => masters.programs.some((p) => f.includes(p.quote))) || (grad.links || []).length > 0;
   });
   assert(check(data).length === 0, `missing on ${check(data).join(', ')}: run tools/build_pathways.py`);
   const bad = clone(data);
-  bad.nodes['after-NS'].options.find((o) => o.id === 'grad').facts.pop();
+  bad.nodes['after-NS'].options.find((o) => o.id === 'grad').masters.facts.pop();
   assert(check(bad).join() === 'NS', 'control: a missing quote is caught');
+  const mixed = clone(data);
+  const g = mixed.nodes['after-SS'].options.find((o) => o.id === 'grad');
+  g.facts.push(...g.masters.facts);
+  assert(check(mixed).join() === 'SS', 'control: a master\'s line inside the brochure facts is caught');
 });
 
 test('the if-then prompt reaches the page only once the owner approves it', () => {

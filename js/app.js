@@ -48,10 +48,6 @@
 
   /* ---- State ---- */
   let currentView = 'home';
-  let currentItem = null;
-  // Player-level mute (?mute=1 door). Every player reads it, so a harness run
-  // is silent unless it opts in.
-  let playerMuted = false;
 
   /* ================================================================
      VIEW SYSTEM
@@ -149,7 +145,7 @@
       history.pushState({ view: name }, '', url);
     }
     const heading = views[name]?.querySelector('.view-heading')?.textContent;
-    document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS`;
+    document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS (unofficial)`;
     setPageMeta(name, heading);
     setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
@@ -165,26 +161,6 @@
     // Stop/cleanup for views that need it when leaving:
     // if (name !== 'tv') window.tvStop?.();
   }
-
-  /* ================================================================
-     AUTH
-  ================================================================ */
-
-  // FILL IN: Your auth flow
-  // Example pattern:
-  // $('auth-form').addEventListener('submit', async (e) => {
-  //   e.preventDefault();
-  //   try {
-  //     const session = await API.login(handle, password);
-  //     localStorage.setItem('session', JSON.stringify(session));
-  //     authScreen.hidden = true;
-  //     appScreen.hidden = false;
-  //     init();
-  //   } catch (err) {
-  //     $('auth-error').textContent = err.message;
-  //     $('auth-error').hidden = false;
-  //   }
-  // });
 
   /* ================================================================
      PATHWAYS
@@ -215,8 +191,21 @@
     l.get().then((d) => { l.set(d); if ([].concat(l.view).includes(currentView)) renderTool(currentView); })
       .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); });
   }
-  // The catalog and calendar are fetched together, once, when a tool opens
-  // or the browser is idle (never on Save-Data), not for every first visit.
+  // The calendar is fetched once, when Deadlines or Weekly workload opens or a
+  // tool loads. The catalog follows when a tool opens or the browser is idle
+  // (never on Save-Data), not for every first visit.
+  let calendarStarted = false;
+  function loadCalendar() {
+    if (calendarStarted) return;
+    calendarStarted = true;
+    API.getCalendar().then((cal) => {
+      Tools.setCalendar(cal);
+      handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
+      if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
+    }).catch((err) => { calendarStarted = false; console.log('calendar load failed', err); });
+  }
+  // Only these screens read the course catalog; every other screen draws from its own data.
+  const CATALOG_VIEWS = ['map', 'tracker', 'compare', 'minors', 'reflect'];
   let toolDataStarted = false;
   function loadToolData() {
     if (toolDataStarted || !pathwaysData) return;
@@ -225,13 +214,9 @@
       const pdf = (Object.values(pathwaysData.courseInfo)[0] || { url: '' }).url.split('#')[0];
       Tools.init(cat, pathwaysData, pdf);
       toolsReady = true;
-      renderTool(currentView);
+      if (CATALOG_VIEWS.includes(currentView)) renderTool(currentView);
     }).catch((err) => { toolDataStarted = false; console.log('catalog load failed', err); });
-    API.getCalendar().then((cal) => {
-      Tools.setCalendar(cal);
-      handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
-      if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
-    }).catch((err) => console.log('calendar load failed', err));
+    loadCalendar();
   }
   function loadToolDataWhenIdle() {
     if (navigator.connection && navigator.connection.saveData) return;
@@ -239,7 +224,8 @@
     else setTimeout(loadToolData, 2000);
   }
   function renderTool(name) {
-    if (!toolsReady) { if (name !== 'home') loadToolData(); return; }
+    if (!toolsReady && CATALOG_VIEWS.includes(name)) { loadToolData(); return; }
+    if (name === 'calendar' || name === 'week') loadCalendar();
     const root = $(`${name}-root`);
     if (!root) return;
     const q = new URLSearchParams(window.location.search);
@@ -275,7 +261,7 @@
         });
         Tour.maybeStart();
       }
-      if (currentView === 'home') loadToolDataWhenIdle(); else loadToolData();
+      if (CATALOG_VIEWS.includes(currentView)) loadToolData(); else loadToolDataWhenIdle();
     } catch (err) {
       console.log('pathways load failed', err);
       root.textContent = '';
@@ -347,6 +333,38 @@
     if (n < 100) return String(n);
     const p = 10 ** (String(Math.floor(n)).length - 2);
     return (Math.floor(n / p) * p).toLocaleString();
+  }
+
+  /* ---- Load from file: each section of a backup is restored on its own;
+     a file with none of them is not an ATLAS file. Returns the summary line,
+     or null. The wording is the owner's (editorial.json "wording"). */
+  function restoreSummary(added, kept) {
+    return `Loaded from the file: ${added} ${added === 1 ? 'plan' : 'plans'}, notes and ticks.${kept ? ' Your own cost and week figures were kept.' : ''}`;
+  }
+  function restoreFromFile(parsed) {
+    const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    const file = isObj(parsed) ? parsed : {};
+    const plans = Array.isArray(parsed) ? parsed : file.plans;
+    if (!Array.isArray(plans) && !['reflect', 'tracker', 'shortlist', 'extras'].some((k) => isObj(file[k]))) return null;
+    let added = 0;
+    if (Array.isArray(plans)) {
+      const r = SavedPaths.importAll(plans);
+      if (!r.ok) return null;
+      added = r.added;
+    }
+    // Reflection notes: keep what is here, add what the file has that is not.
+    if (isObj(file.reflect)) {
+      const mine = Tools.stored(Tools.REFLECT_KEY) || {};
+      Tools.writeStored(Tools.REFLECT_KEY, {
+        notes: Object.assign({}, file.reflect.notes || {}, mine.notes || {}),
+        criteria: (mine.criteria && mine.criteria.length) ? mine.criteria : (file.reflect.criteria || []).slice(0, 6),
+        ratings: Object.assign({}, file.reflect.ratings || {}, mine.ratings || {}),
+      });
+    }
+    const kept = Guides.restoreData(file.extras);
+    Tools.restoreTracker(file.tracker);
+    Tools.restoreShortlist(file.shortlist);
+    return restoreSummary(added, kept);
   }
 
   /* ---- Backup reminder ----
@@ -576,26 +594,15 @@
       const input = /** @type {HTMLInputElement} */ (e.target);
       const file = input.files[0];
       if (!file) return;
-      let added = 0, ok = false;
-      try {
-        const parsed = JSON.parse(await file.text());
-        ({ added, ok } = SavedPaths.importAll(Array.isArray(parsed) ? parsed : parsed.plans));
-        // Reflection notes: keep what is here, add what the file has that is not.
-        if (ok && parsed.reflect && typeof parsed.reflect === 'object') {
-          const mine = Tools.stored(Tools.REFLECT_KEY) || {};
-          const merged = {
-            notes: Object.assign({}, parsed.reflect.notes || {}, mine.notes || {}),
-            criteria: (mine.criteria && mine.criteria.length) ? mine.criteria : (parsed.reflect.criteria || []).slice(0, 6),
-            ratings: Object.assign({}, parsed.reflect.ratings || {}, mine.ratings || {}),
-          };
-          Tools.writeStored(Tools.REFLECT_KEY, merged);
-        }
-        if (ok) { Guides.restoreData(parsed.extras); Tools.restoreTracker(parsed.tracker); Tools.restoreShortlist(parsed.shortlist); }
-      } catch (err) { ok = false; }
+      // Only a load into an empty browser leaves nothing that the file does not hold.
+      const wasEmpty = atlasSignature()?.empty;
+      let note = null;
+      try { note = restoreFromFile(JSON.parse(await file.text())); } catch (err) { note = null; }
       input.value = '';
+      if (note && wasEmpty) markBackedUp();
       renderSaved();
       renderTool(currentView);
-      $('storage-note').textContent = ok ? `Loaded ${added} ${added === 1 ? 'plan' : 'plans'} from the file.` : 'That file is not an ATLAS file.';
+      $('storage-note').textContent = note || 'That file is not an ATLAS file.';
       setTimeout(renderStorage, 4000);
     });
 
@@ -717,23 +724,12 @@
     });
     loadPathways();
 
-    // URL routing (deep links / bookmarks). The URL is the web's door — the
-    // twin of the native harness hooks in tools/app_config.py:
-    //   ?view=<tab>          APP_START_TAB     (also a real, shareable URL)
-    //   ?item=<id>           APP_START_ITEM    (also a real, shareable URL)
-    //   ?mute=1              APP_MUTE
-    //   ?door_seconds=<n>    APP_DOOR_SECONDS  (return home after n seconds)
+    // URL routing (deep links / bookmarks): ?view=<tab> opens a screen, and is
+    // a real, shareable URL (APP_START_TAB in tools/app_config.py).
     const params = new URLSearchParams(window.location.search);
     // First render swaps instantly: a view transition here cross-fades the
     // page against itself while a #path= link scrolls to its last layer.
     applyViewSwap(params.get('view') || 'home', true);
-    const urlItem = params.get('item');
-    if (urlItem) currentItem = urlItem; // FILL IN: open the item's detail view
-    if (params.get('mute') === '1') playerMuted = true;
-    const doorSeconds = Number(params.get('door_seconds'));
-    if (doorSeconds > 0) {
-      setTimeout(() => { currentItem = null; showView('home'); }, doorSeconds * 1000);
-    }
   }
 
   // Browser back/forward

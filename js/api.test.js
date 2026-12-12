@@ -36,13 +36,16 @@ function assertEq(a, b, msg) {
 test('API exposes the core surface', () => {
   assert(typeof API === 'object', 'API should be an object');
   assert(typeof API.get === 'function', 'API.get should be a function');
-  assert(typeof API.post === 'function', 'API.post should be a function');
-  assert(typeof API.refreshIfNeeded === 'function', 'API.refreshIfNeeded should be a function');
   assert(typeof API.getPathways === 'function', 'API.getPathways should be a function');
   assert(typeof API.getLatestVersion === 'function', 'API.getLatestVersion should be a function');
   assert(typeof API.getCatalog === 'function', 'API.getCatalog should be a function');
   assert(typeof API.getCalendar === 'function', 'API.getCalendar should be a function');
   ['getRotation', 'getFaq', 'getScholarships', 'getCosts'].forEach((f) => assert(typeof API[f] === 'function', `API.${f} should be a function`));
+});
+
+test('the template\'s unused auth and post helpers are gone; get stays the one client', () => {
+  ['post', 'getAuthHeaders', 'refreshIfNeeded'].forEach((n) => assert(!(n in API), `API.${n} has no caller`));
+  assert('get' in API, 'control: get is still exposed');
 });
 
 test('shareTarget is exposed as an async function', () => {
