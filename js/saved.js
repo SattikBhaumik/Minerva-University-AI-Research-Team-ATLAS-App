@@ -23,6 +23,20 @@ const SavedPaths = (() => {
   const LIMIT_CHARS = 5000000;
   const TYPICAL_PLAN_CHARS = 230;
 
+  /**
+   * One saved plan, as stored under atlas_saved_paths and written to backups.
+   * @typedef {object} SavedPlan
+   * @property {string} id
+   * @property {string} role  'applicant' or 'minervan' (path[0])
+   * @property {string[]} path  the explorer's choices, the same as the #path= link
+   * @property {string} name
+   * @property {string} savedAt  ISO date and time
+   * @property {boolean} [renamed]  the visitor chose the name, so re-saves keep it
+   * @property {'main' | 'alt'} [rank]
+   * @property {{ obstacle?: string, action?: string, date?: string }} [ifThen]
+   */
+
+  /** @returns {SavedPlan[]} */
   function list() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -32,6 +46,7 @@ const SavedPaths = (() => {
     }
   }
 
+  /** @param {SavedPlan[]} entries */
   function write(entries) {
     try {
       localStorage.setItem(KEY, JSON.stringify(entries));
@@ -42,6 +57,7 @@ const SavedPaths = (() => {
   }
 
   // Saving the same path again refreshes its date instead of duplicating it.
+  /** @param {string[]} path @param {string} name */
   function save(path, name) {
     const entries = list();
     const key = path.join('.');
@@ -156,7 +172,7 @@ const SavedPaths = (() => {
     return { added, ok: write(current) };
   }
 
-  return { list, save, rename, remove, setRank, byRank, setIfThen, shareLink, usage, importAll, KEY, MAX_NAME, MAX_IF, LIMIT_CHARS };
+  return Object.freeze({ list, save, rename, remove, setRank, byRank, setIfThen, shareLink, usage, importAll, KEY, MAX_NAME, MAX_IF, LIMIT_CHARS });
 })();
 
 if (typeof module !== 'undefined') module.exports = SavedPaths;

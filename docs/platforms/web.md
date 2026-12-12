@@ -51,6 +51,14 @@ automatically.
   author `display` rule beats `[hidden]` (write `.x:not([hidden])`).
 - **Every `API.x` the JS calls must be exported by `js/api.js`**,
   checked by a test.
+- **Types without a build**: `jsconfig.json` type-checks `js/*.js`
+  with TypeScript (`node tools/test_types.mjs`, CI `types.yml`); the
+  browser runs the files unchanged. Each module ends with
+  `return Object.freeze({ ... })`: in a `.js` file a plain object literal
+  accepts any property name unless `strict` is on, and freezing closes it
+  so a misspelled `Tools.X` fails the check. Data shapes are JSDoc
+  `@typedef`s (start with `SavedPlan` in `js/saved.js`); browser-only
+  globals go in `js/types.d.ts`.
 
 **Safari layout pitfall** (codified in the bundled CSS):
 `body { height: 100dvh; display: flex; flex-direction: column;

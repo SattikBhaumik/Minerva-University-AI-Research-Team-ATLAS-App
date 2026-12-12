@@ -43,7 +43,7 @@
 
   /* ---- DOM Refs ---- */
   const viewHome = $('view-home');
-  const roleBtns = document.querySelectorAll('[data-role]');
+  const roleBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-role]'));
   let pathways = null;
 
   /* ---- State ---- */
@@ -78,6 +78,7 @@
     if (document.startViewTransition) {
       const NAME = 'atlas-heading';
       if (source) source.style.viewTransitionName = NAME;
+      /** @type {HTMLElement | null} */
       let heading = null;
       const t = document.startViewTransition(() => {
         if (source) source.style.viewTransitionName = '';
@@ -121,7 +122,7 @@
       cost: $('view-cost'),
     };
     const navBtns = {};
-    document.querySelectorAll('.tool-nav').forEach((b) => { navBtns[b.dataset.view] = b; });
+    document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ b) => { navBtns[b.dataset.view] = b; });
     if (!views[name]) {
       name = 'home';
       if (fromHistory) history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
@@ -324,19 +325,19 @@
     menuBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
     const main = $('main-content');
     if (main) main.inert = open && smallScreen.matches;
-    const skip = document.querySelector('.skip-link');
+    const skip = /** @type {HTMLElement | null} */ (document.querySelector('.skip-link'));
     if (skip) skip.inert = open && smallScreen.matches;
     // The button that was pressed is now behind the panel: focus moves in.
     if (open && !wasOpen && smallScreen.matches) $('sidebar-close')?.focus({ preventScroll: true });
   }
   function closeMenuToButton() {
     setMenu(false);
-    document.querySelector('.view:not([hidden]) .menu-btn')?.focus({ preventScroll: true });
+    /** @type {HTMLElement | null} */ (document.querySelector('.view:not([hidden]) .menu-btn'))?.focus({ preventScroll: true });
   }
 
   function setSavedOpen(role, open) {
     const toggle = document.querySelector(`[data-saved-toggle="${role}"]`);
-    const list = document.querySelector(`[data-saved-list="${role}"]`);
+    const list = /** @type {HTMLElement} */ (document.querySelector(`[data-saved-list="${role}"]`));
     toggle.setAttribute('aria-expanded', String(open));
     list.hidden = !open;
   }
@@ -393,7 +394,7 @@
 
   /* ---- Search and link previews: one address per screen. The page's
      description becomes the view's own intro line (text already on screen). */
-  const DEFAULT_DESCRIPTION = document.querySelector('meta[name="description"]')?.content || '';
+  const DEFAULT_DESCRIPTION = /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name="description"]'))?.content || '';
   function setPageMeta(name, heading) {
     const base = `${location.origin}${location.pathname}`;
     const url = name === 'home' ? base : `${base}?view=${name}`;
@@ -410,7 +411,7 @@
      own account; ATLAS sends nothing). Only the screen name is filled in. */
   const REPORT_URL = 'https://github.com/SattikBhaumik/Minerva-University-AI-Research-Team-ATLAS-App/issues/new';
   function setReportLink(where) {
-    const a = $('report-link');
+    const a = /** @type {HTMLAnchorElement | null} */ ($('report-link'));
     if (a) a.href = `${REPORT_URL}?template=report-an-error.yml&where=${encodeURIComponent(where)}`;
   }
 
@@ -494,7 +495,7 @@
             if (keep) SavedPaths.rename(entry.id, input.value);
             renderSaved();
             setSavedOpen(entry.role, true);
-            document.querySelector(`[data-saved-list="${entry.role}"] [data-id="${entry.id}"]`)?.focus();
+            /** @type {HTMLElement | null} */ (document.querySelector(`[data-saved-list="${entry.role}"] [data-id="${entry.id}"]`))?.focus();
           };
           input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); finish(true); }
@@ -552,7 +553,7 @@
 
   async function init() {
     renderSaved();
-    document.querySelectorAll('[data-saved-toggle]').forEach((toggle) => {
+    document.querySelectorAll('[data-saved-toggle]').forEach((/** @type {HTMLElement} */ toggle) => {
       toggle.addEventListener('click', () => {
         const role = toggle.dataset.savedToggle;
         setSavedOpen(role, toggle.getAttribute('aria-expanded') !== 'true');
@@ -572,7 +573,8 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     $('restore-input')?.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
+      const input = /** @type {HTMLInputElement} */ (e.target);
+      const file = input.files[0];
       if (!file) return;
       let added = 0, ok = false;
       try {
@@ -590,7 +592,7 @@
         }
         if (ok) { Guides.restoreData(parsed.extras); Tools.restoreTracker(parsed.tracker); Tools.restoreShortlist(parsed.shortlist); }
       } catch (err) { ok = false; }
-      e.target.value = '';
+      input.value = '';
       renderSaved();
       renderTool(currentView);
       $('storage-note').textContent = ok ? `Loaded ${added} ${added === 1 ? 'plan' : 'plans'} from the file.` : 'That file is not an ATLAS file.';
@@ -598,7 +600,7 @@
     });
 
     window.addEventListener('atlas:saved', renderSaved);
-    window.addEventListener('pathways:save', (e) => {
+    window.addEventListener('pathways:save', (/** @type {CustomEvent<{ path: string[], name: string, ok?: boolean }>} */ e) => {
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
       lastSaveFailed = !e.detail.ok;
       // Ask the browser not to clear saved plans under storage pressure.
@@ -617,15 +619,16 @@
     smallScreen.addEventListener('change', () => { if (!smallScreen.matches) setMenu(false); });
     // Phones: a tap outside the open sidebar closes it.
     document.addEventListener('click', (e) => {
+      const target = /** @type {Node} */ (e.target);
       // A control the click just replaced (rename) is detached: not "outside".
-      if (!e.target.isConnected) return;
-      if (sidebar?.classList.contains('open') && !sidebar.contains(e.target) && ![...menuBtns].some((b) => b.contains(e.target))) setMenu(false);
+      if (!target.isConnected) return;
+      if (sidebar?.classList.contains('open') && !sidebar.contains(target) && ![...menuBtns].some((b) => b.contains(target))) setMenu(false);
     });
     checkForNewVersion();
     registerOffline();
     // Reduce motion: the device setting always wins; this switch lets anyone
     // who does not know that setting turn motion down here. This browser only.
-    const motionInput = $('motion-switch-input');
+    const motionInput = /** @type {HTMLInputElement | null} */ ($('motion-switch-input'));
     if (motionInput) {
       const deviceReduces = window.matchMedia('(prefers-reduced-motion: reduce)');
       const syncMotion = () => {
@@ -644,9 +647,9 @@
       syncMotion();
     }
     // Appearance: System follows the device; Light or Dark is remembered in this browser only.
-    const themeInputs = document.querySelectorAll('input[name="appearance"]');
+    const themeInputs = /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="appearance"]'));
     if (themeInputs.length) {
-      const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+      const metas = [.../** @type {NodeListOf<HTMLMetaElement>} */ (document.querySelectorAll('meta[name="theme-color"]'))];
       metas.forEach((m) => { m.dataset.content = m.content; });
       const applyTheme = (value) => {
         const root = document.documentElement;
@@ -679,7 +682,7 @@
     document.addEventListener('click', recheck);
     // Sidebar roles start a fresh path with that answer picked; the active
     // role follows whatever the first answer in the path is.
-    document.querySelectorAll('.tool-nav').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ btn) => btn.addEventListener('click', () => {
       showView(btn.dataset.view, false, true, btn.querySelector('span'));
       setMenu(false);
     }));
@@ -692,7 +695,7 @@
         const first = document.querySelector('#pathways-root .pw-layer');
         if (!first) return;
         first.scrollIntoView({ behavior: 'auto', block: 'start' });
-        const h = first.querySelector('.pw-prompt');
+        const h = /** @type {HTMLElement | null} */ (first.querySelector('.pw-prompt'));
         if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
       };
       if (currentView !== 'home') showView('home');
@@ -705,7 +708,7 @@
       pathways?.startWith([btn.dataset.role], true);
       setMenu(false);
     }));
-    window.addEventListener('pathways:change', (e) => {
+    window.addEventListener('pathways:change', (/** @type {CustomEvent<string[]>} */ e) => {
       roleBtns.forEach((btn) => {
         const on = btn.dataset.role === e.detail[0];
         btn.classList.toggle('active', on);

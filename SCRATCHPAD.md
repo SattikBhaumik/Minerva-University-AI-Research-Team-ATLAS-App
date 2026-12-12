@@ -185,28 +185,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-11: the 38 audit fixes.** Found: live on 2026-12-10.6 after
-PRs #44 to #48; the audit in `reports/ATLAS next features and open
-fixes.md` listed 38 open fixes (F01 to F38). Owner: "Do all the 38 fixes
-now". Done by seven file-owned agent groups (Opus for the prerequisite
-and old-link fixes, Sonnet for the rest, Haiku for small polish), each
-reproducing the bug before fixing it, then an independent Opus check of
-all 38 and a repair round for what it found (F34 dates, F35 TV offline
-cache, the footer under short screens, a tracker duplicate-major edge).
-Highlights: backups now carry the course tracker, through one key list
-(DECISIONS 062); AH144 and AH166 no longer show a Cornerstone as a
-prerequisite; links saved before "More colleges" was removed replay to
-the end; storage that refuses a write keeps the visit's work; dates read
-"10 Dec 2026" everywhere; the catalog and TV files load only when
-needed. Coordinator added the Admit Welcome and Parents of Admits pages
-to the weekly freshness watch (negative control flagged a changed hash).
-Verified: 10 unit suites (2 new, each seen to fail first), US English,
-version contract, tokens, TV UA; Playwright sweep of 12 screens at 1280
-and 375 px, light and dark, empty and seeded, 0 axe violations, 0 console
-errors; offline after one visit. Left: owner decisions D1 to D10 in the
-report; features N01 to N14 not started.
-
-
 **2026-12-11 (later): 13 new features and the owner's ten decisions.**
 Found: PR #49 (the 38 fixes) merged. Owner: "add all of the 14 new
 features and 10 owner decisions"; answered D1 to D10 one by one and
@@ -231,3 +209,17 @@ the shortlist, and the search sites) to the Applying tab; checked both
 tabs at 1280 and 375 px, axe 0, no errors. Version 2026-12-12.1.
 On 2026-12-12 the owner approved the if-then prompt (editorial.json
 "ifThen"); it now shows in Reflect's If-then step. Version 2026-12-12.2.
+
+**2026-12-12: type checking without a build.** Found: PRs #50 to #52
+merged, live on 2026-12-12.2. Owner asked whether Rust would make ATLAS
+faster (answer: no, compute is a tiny share of load time), which
+languages fit (plain JS, Python for data, JSON between), then "do this
+upgrade" for JSDoc type checking. Added `jsconfig.json`,
+`js/types.d.ts`, `tools/test_types.mjs` and a `Types` workflow; typed
+DOM lookups in `js/app.js` (comments only) and the `SavedPlan` shape.
+Found on the way: with `strict` off, a `.js` object literal accepts any
+property, so the first version missed a misspelled `Tools.TRACKER_KYE`;
+each module now returns `Object.freeze({ ... })`, and both planted
+mistakes are caught (DECISIONS 064). Verified: 0 type errors, 12 unit
+suites, TV UA, axe 0 on 13 screens and the phone menu, no console
+errors. Version 2026-12-12.3.

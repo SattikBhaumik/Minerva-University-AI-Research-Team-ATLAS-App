@@ -52,10 +52,10 @@
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-12.2">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-12.3">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-12-12.2" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-12-12.3" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 
@@ -343,22 +343,22 @@
 
   </div>
 
-  <script src="js/compat.js?v=2026-12-12.2"></script>
-  <script src="js/api.js?v=2026-12-12.2"></script>
-  <script src="js/saved.js?v=2026-12-12.2"></script>
-  <script src="js/haptics.js?v=2026-12-12.2"></script>
-  <script src="js/pathways.js?v=2026-12-12.2"></script>
-  <script src="js/catalog.js?v=2026-12-12.2"></script>
-  <script src="js/tools.js?v=2026-12-12.2"></script>
-  <script src="js/guides.js?v=2026-12-12.2"></script>
-  <script src="js/tour.js?v=2026-12-12.2"></script>
-  <script src="js/app.js?v=2026-12-12.2"></script>
+  <script src="js/compat.js?v=2026-12-12.3"></script>
+  <script src="js/api.js?v=2026-12-12.3"></script>
+  <script src="js/saved.js?v=2026-12-12.3"></script>
+  <script src="js/haptics.js?v=2026-12-12.3"></script>
+  <script src="js/pathways.js?v=2026-12-12.3"></script>
+  <script src="js/catalog.js?v=2026-12-12.3"></script>
+  <script src="js/tools.js?v=2026-12-12.3"></script>
+  <script src="js/guides.js?v=2026-12-12.3"></script>
+  <script src="js/tour.js?v=2026-12-12.3"></script>
+  <script src="js/app.js?v=2026-12-12.3"></script>
   <!-- Additive smart-TV layer + Cast sender, written into the page only on a
        TV user agent or ?tv=1: the same test as PLATFORM in tv.js (keep the two
        identical; tools/test_tv_ua.mjs checks it). See docs/TV-PLATFORMS.md. -->
   <script>
     if (/Tizen|Web0S|webOS|VIDAA/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('tv') === '1') {
-      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-12.2"><script src="tv.js?v=2026-12-12.2"><\/script><script src="js/cast-sender.js?v=2026-12-12.2"><\/script>');
+      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-12.3"><script src="tv.js?v=2026-12-12.3"><\/script><script src="js/cast-sender.js?v=2026-12-12.3"><\/script>');
     }
   </script>
 </body>

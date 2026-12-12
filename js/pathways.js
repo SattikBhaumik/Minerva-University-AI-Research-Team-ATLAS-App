@@ -566,7 +566,7 @@ const Pathways = (() => {
     return { startWith };
   }
 
-  return { validate, mount, MAX_OPTIONS };
+  return Object.freeze({ validate, mount, MAX_OPTIONS });
 })();
 
 if (typeof module !== 'undefined') module.exports = Pathways;

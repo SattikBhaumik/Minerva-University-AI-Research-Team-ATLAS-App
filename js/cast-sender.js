@@ -87,7 +87,7 @@
   /** Hand whatever the local player is showing to the connected receiver. */
   function castCurrentVideo() {
     var session = castContext && castContext.getCurrentSession();
-    var video = $('video');
+    var video = /** @type {HTMLVideoElement | null} */ ($('video'));
     if (!session || !video || !video.src) return;
 
     var info = new chrome.cast.media.MediaInfo(video.src, 'video/mp4');

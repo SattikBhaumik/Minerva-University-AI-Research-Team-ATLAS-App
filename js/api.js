@@ -30,6 +30,7 @@ const API = (() => {
     return resp.json();
   }
 
+  /** @param {string} endpoint @param {any} [body] @param {string} [contentType] */
   async function post(endpoint, body = {}, contentType = 'application/json') {
     const headers = { ...getAuthHeaders() };
     let fetchBody;
@@ -60,7 +61,7 @@ const API = (() => {
   // The ?v= tag index.html put on this script; reused so data/ busts the
   // browser cache together with the code.
   const ASSET_VERSION = typeof document !== 'undefined' && document.currentScript
-    ? new URL(document.currentScript.src).searchParams.get('v')
+    ? new URL(/** @type {HTMLScriptElement} */ (document.currentScript).src).searchParams.get('v')
     : null;
 
   // Static pathway data shipped with the site; no applicant data goes out.
@@ -118,7 +119,7 @@ const API = (() => {
     return (await resp.json()).v;
   }
 
-  return {
+  return Object.freeze({
     get,
     post,
     getAuthHeaders,
@@ -134,7 +135,7 @@ const API = (() => {
     getCosts,
     getGlossary,
     version: ASSET_VERSION,
-  };
+  });
 })();
 
 /**
