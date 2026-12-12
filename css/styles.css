@@ -605,6 +605,8 @@ main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { d
 .sch-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .sch-main { flex: 1 1 14em; min-width: 0; }
 .sch-mark { width: auto; flex: 0 0 auto; }
+.sch-item[hidden], .sch-only[hidden] { display: none; }
+.sch-only { margin-top: var(--space-2); }
 .advisor-sheet { display: none; }
 @media print {
   body.printing-advisor > *:not(.advisor-sheet) { display: none !important; }
@@ -710,7 +712,7 @@ main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { d
 @media print { .site-footer { display: none; } }
 @media (max-width: 599px) {
   /* Phones: each year becomes a labeled block instead of a wide row. */
-  .cost-table tr:first-child { display: none; }
+  .cost-table tr:first-of-type { display: none; }
   .cost-table, .cost-table tbody, .cost-table tr, .cost-table td { display: block; width: 100%; }
   .cost-table tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
   .cost-table td { display: flex; justify-content: space-between; gap: var(--space-3); border: none; padding: 2px 0; text-align: right; }

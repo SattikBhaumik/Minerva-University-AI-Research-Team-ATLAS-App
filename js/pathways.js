@@ -354,6 +354,11 @@ const Pathways = (() => {
       panel.append(keeps);
       if (opt.links && opt.links.length) panel.append(linksLine(opt.links));
       panel.append(sourceLine(opt.source, data.asOf));
+      if (opt.masters) {
+        const ul = el('ul', 'pw-facts');
+        opt.masters.facts.forEach((f) => ul.append(el('li', 'body', f)));
+        panel.append(ul, linksLine(opt.masters.links));
+      }
     }
 
     function aboutBox() {

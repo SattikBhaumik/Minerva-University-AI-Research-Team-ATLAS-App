@@ -1,7 +1,9 @@
 name: ATLAS freshness
 
-# Weekly look at the Minerva pages ATLAS was built from. A reporter: findings
-# go to ONE self-closing issue, never to a red X (docs/CI-FLEET.md section 6).
+# Weekly look at the Minerva pages ATLAS was built from, and at the clock: a
+# dataset whose last date has passed (tools/test_staleness.py) is a finding in
+# the same issue. A reporter: findings go to ONE self-closing issue, never to a
+# red X (docs/CI-FLEET.md section 6).
 
 on:
   schedule:
@@ -44,7 +46,7 @@ jobs:
           cat report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -eq 1 ]; then
-            echo "::warning title=ATLAS freshness::Minerva changed something; see the issue"
+            echo "::warning title=ATLAS freshness::Minerva changed something or a dataset ran out of dates; see the issue"
           fi
           exit 0
 

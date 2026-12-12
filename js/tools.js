@@ -206,6 +206,12 @@ const Tools = (() => {
   let whatIfCol = '';
   let whatIfOpen = false;
   let ifThenOpen = false;
+  // A day already behind today goes in no calendar. The UID follows the plan's path, which a backup file
+  // keeps (its id is new after a load), so new words or a restore update the same event.
+  function ifThenEvent(plan, v, today) {
+    if (!v.action || !(v.date >= today)) return null;
+    return { uid: `if-then-${plan.path.join('.')}`, start: v.date, title: v.obstacle ? `If ${v.obstacle}, then I will ${v.action}` : v.action, detail: `Plan: ${plan.name}`, source: 'mine' };
+  }
 
   // From a backup file: keep what is here, add the ticks the file has that are not.
   function restoreTracker(file) {
@@ -561,11 +567,15 @@ const Tools = (() => {
       return i;
     };
     const ob = field('If', 'text', it.obstacle), ac = field('Then I will', 'text', it.action), by = field('By', 'date', it.date);
+    const today = iso(new Date());
+    by.min = today;
+    by.addEventListener('change', () => { if (by.validity.rangeUnderflow) by.reportValidity(); });
     const acts = downloadIcs(ev, 'atlas-if-then.ics');
     const sync = () => {
       const v = { obstacle: ob.value.trim(), action: ac.value.trim(), date: by.value };
       ev.length = 0;
-      if (v.action && v.date) ev.push({ start: v.date, title: v.obstacle ? `If ${v.obstacle}, then I will ${v.action}` : v.action, detail: `Plan: ${cur.name}`, source: 'mine' });
+      const e = ifThenEvent(cur, v, today);
+      if (e) ev.push(e);
       acts.style.display = ev.length ? '' : 'none';
       return v;
     };
@@ -679,6 +689,31 @@ const Tools = (() => {
   let CAL = null;
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  // The owner's words (editorial.json "wording", approved 2026-12-12). Written out here because
+  // Deadlines can draw before pathways.json arrives; tools.test.js holds the two equal.
+  const WORDING = Object.freeze({
+    classPicker: 'Class starting in fall',
+    cycleEnded: 'Every date in this cycle has passed. Minerva\'s admissions page lists the next cycle.',
+    scholarshipNext: 'next: <Mon YYYY>',
+  });
+  const ADMISSIONS_PAGE = 'Minerva\'s admissions page';
+
+  // Every class still enrolled, and next fall's: the class of fall Y is enrolled until its
+  // May term ends in Y+4, the calendar's last Manifest date that year, else May 31.
+  function classYears(now, events) {
+    const y = now.getFullYear();
+    const end = (events || []).filter((e) => e.category === 'manifest' && e.start.startsWith(`${y}-`)).map((e) => e.end || e.start).sort().pop() || `${y}-05-31`;
+    const first = iso(now) <= end ? y - 4 : y - 3;
+    return Array.from({ length: y + 2 - first }, (_, k) => first + k);
+  }
+  // The fixed events are one academic year, whose fall is the earliest event's year; they
+  // belong to a class only in its Years 1 to 4. Rule dates are the class's own.
+  function classEvents(cal, startYear) {
+    const events = cal.events || [];
+    const fall = Math.min(...events.map((e) => Number(e.start.slice(0, 4))));
+    const fixed = fall >= startYear && fall <= startYear + 3 ? events.map((e) => Object.assign({}, e)) : [];
+    return [...fixed, ...(cal.rules || []).flatMap((rule) => ruleDates(rule, startYear))].sort((a, b) => a.start.localeCompare(b.start));
+  }
 
   // A rule's dates for a class that started in fall `startYear`: academic
   // year k runs Aug/Sep of startYear+k-1 to the next summer.
@@ -710,7 +745,7 @@ const Tools = (() => {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ATLAS//Minerva dates//EN', 'CALSCALE:GREGORIAN'];
     events.forEach((e) => {
-      lines.push('BEGIN:VEVENT', `UID:atlas-${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
+      lines.push('BEGIN:VEVENT', `UID:atlas-${e.uid || `${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
         `DTEND;VALUE=DATE:${e.end ? next(e.end) : next(e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
         `DESCRIPTION:${esc([e.detail, e.source === 'mine' ? '' : `Source: Minerva ${{ handbook: 'Undergraduate Student Handbook', admissions: 'admissions pages', blog: 'blog' }[e.source] || 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
     });
@@ -720,20 +755,22 @@ const Tools = (() => {
 
   // Minerva lists scholarship deadlines as "Deadline: December 15", without a
   // year. A cycle runs August to July, as ruleDates counts a class's years: a date this cycle that is already
-  // behind today is "passed for this cycle", and its next occurrence is next year's.
+  // behind today shows its next occurrence, next year's. A month without a day counts as that month's last day.
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   function scholarshipTimeline(items, now) {
     const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const cycle = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
     const rows = items.map((item, i) => {
-      const m = /^Deadline:\s*([A-Za-z]+)\s+(\d{1,2})\b/.exec(item.deadlineText || '');
+      const m = /^Deadline:\s*([A-Za-z]+)(?:\s+(\d{1,2})\b)?/.exec(item.deadlineText || '');
       const month = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1;
       if (month < 0) return { item, mark: '', at: Infinity, i };
-      let at = Date.UTC(cycle + (month < 7 ? 1 : 0), month, Number(m[2]));
+      const on = (y) => (m[2] ? Date.UTC(y, month, Number(m[2])) : Date.UTC(y, month + 1, 0));
+      let at = on(cycle + (month < 7 ? 1 : 0));
       const passed = at < todayUtc;
-      if (passed) at = Date.UTC(cycle + 1 + (month < 7 ? 1 : 0), month, Number(m[2]));
+      if (passed) at = on(cycle + 1 + (month < 7 ? 1 : 0));
       const days = Math.round((at - todayUtc) / 86400000);
-      return { item, mark: passed ? 'passed for this cycle' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`, at, i };
+      const next = `${MONTHS[month][0].toUpperCase()}${MONTHS[month].slice(1, 3)} ${new Date(at).getUTCFullYear()}`;
+      return { item, mark: passed ? WORDING.scholarshipNext.replace('<Mon YYYY>', next) : !m[2] ? '' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`, at, i };
     });
     return rows.sort((a, b) => (a.at - b.at) || (a.i - b.i)).map(({ item, mark }) => ({ item, mark }));
   }
@@ -799,7 +836,7 @@ const Tools = (() => {
     if (e.keys) {
       const links = el('span', 'caption cal-links');
       if (e.flag) links.append(`${e.flag}: `);
-      e.keys.forEach((k, i) => { if (i) links.append(', '); links.append(extLink(SHORT[k], sources[k].url)); });
+      links.append(e.keys.map((k) => SHORT[k]).join(', '));
       if (e.read) links.append(` · read ${readDate(e.read)}`);
       row.append(links);
     } else row.append(el('span', 'caption cal-cat', e.category || ''));
@@ -869,16 +906,14 @@ const Tools = (() => {
     });
     root.append(tabs);
     if (tab === 'applying') { renderApplying(root); return; }
-    const thisYear = new Date().getFullYear();
-    const years = [0, 1, 2, 3, 4].map((k) => thisYear - 3 + k);
+    const years = classYears(new Date(), CAL.events);
     const asked = Number(q.get('start'));
     const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), recentRole(saved) === 'applicant');
     const head = el('div', 'tool-controls');
-    head.append(select('I started at Minerva in fall', years.map((y) => option(String(y), String(y), y === startYear)),
+    head.append(select(WORDING.classPicker, years.map((y) => option(String(y), String(y), y === startYear)),
       (v) => { setQuery({ start: v }); renderCalendar(root, saved); }).wrap);
     root.append(head);
-    const fromRules = (CAL.rules || []).flatMap((rule) => ruleDates(rule, startYear));
-    const all = [...(CAL.events || []).map((e) => Object.assign({}, e)), ...fromRules].sort((a, b) => a.start.localeCompare(b.start));
+    const all = classEvents(CAL, startYear);
     root.append(downloadIcs(all, `atlas-minerva-dates-class-of-${startYear + 4}.ics`), el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'));
     root.append(calList(all));
     if ((CAL.conflicts || []).length) {
@@ -926,7 +961,22 @@ const Tools = (() => {
       summary.textContent = count();
       card.append(summary,
         el('p', 'caption', `${SCH.note} Deadlines are as Minerva lists them, without a year, so they are not in the .ics file. Check each program's page.`));
+      const only = el('input'); only.type = 'checkbox';
+      const onlyRow = el('label', 'tracker-row sch-only');
+      // The label is the summary's own "N marked"; ticking it shows only those.
+      const onlyLabel = el('span', 'body');
+      onlyRow.append(only, onlyLabel);
       const ul = el('ul', 'sch-list');
+      const rows = [];
+      const showOnly = () => { const m = marks(); rows.forEach(([li, name]) => { li.hidden = only.checked && !m[name]; }); };
+      const sync = () => {
+        summary.textContent = count();
+        const n = markedCount(SCH.items);
+        onlyLabel.textContent = `${n} marked`;
+        onlyRow.hidden = !n;
+        if (onlyRow.hidden && only.checked) { only.checked = false; showOnly(); }
+      };
+      only.addEventListener('change', showOnly);
       const mine = marks();
       scholarshipTimeline(SCH.items, new Date()).forEach(({ item: it, mark }) => {
         const li = el('li', 'body sch-item');
@@ -937,13 +987,15 @@ const Tools = (() => {
         const pick = el('select', 'field-input sch-mark');
         pick.setAttribute('aria-label', `Your mark for ${it.name}`);
         [['', 'Not marked'], ['interested', 'Interested'], ['applied', 'Applied']].forEach(([v, label]) => pick.append(option(v, label, v === (mine[it.name] || ''))));
-        pick.addEventListener('change', () => { setMark(it.name, pick.value); summary.textContent = count(); });
+        pick.addEventListener('change', () => { setMark(it.name, pick.value); sync(); });
         li.append(main, pick);
         ul.append(li);
+        rows.push([li, it.name]);
       });
+      sync();
       const srcp = el('p', 'caption pw-source');
       srcp.append(el('span', 'caption-label', 'Source: '), extLink(SCH.source.label, SCH.source.url), ` · read ${readDate(SCH.readOn)}`);
-      card.append(ul, srcp);
+      card.append(onlyRow, ul, srcp);
       root.append(card);
     }
     // Search sites run by others: closed, then closed again per group, so
@@ -976,10 +1028,17 @@ const Tools = (() => {
     if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); renderScholarships(root); return; }
     const events = admissionEvents(ADM);
     const keys = new Set(events.flatMap((e) => e.keys));
-    root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
+    const listed = events.filter((e) => !e.disputes);
+    const today = iso(new Date());
+    if (listed.every((e) => (e.end || e.start) < today)) {
+      const [before, after] = WORDING.cycleEnded.split(ADMISSIONS_PAGE);
+      const over = el('p', 'body pw-source', before);
+      over.append(extLink(ADMISSIONS_PAGE, ADM.sources.admissions.url), after);
+      root.append(over);
+    } else root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
     const note = el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `);
     ADM.roundsNote.sources.forEach((k, i) => { if (i) note.append(', '); note.append(extLink(SHORT[k], ADM.sources[k].url)); });
-    root.append(note, calList(events.filter((e) => !e.disputes), ADM.sources));
+    root.append(note, calList(listed, ADM.sources));
     const undated = ADM.afterDecision.filter((a) => !a.start);
     if (undated.length) {
       const card = el('details', 'card sch-card');
@@ -1031,7 +1090,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
+  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, ifThenEvent, scholarshipTimeline, defaultStartYear, classYears, classEvents, WORDING, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, extLink, SHORT, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
 })();
 
 if (typeof module !== 'undefined') module.exports = Tools;

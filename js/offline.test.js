@@ -37,6 +37,19 @@ async function installed(src, workerVersion, html, saveData = false) {
   await new Promise((done, fail) => listeners.install({ waitUntil: (p) => p.then(done, fail) }));
   return added;
 }
+// Offline, a visit to a screen's own folder (/cost/) must reach the app, not the
+// cached root page under a folder URL whose css/ and js/ paths miss the cache.
+async function navigated(src, href, networkUp = false) {
+  const listeners = {};
+  const self = { location: { href: 'https://x.test/atlas/sw.js?v=V', origin: 'https://x.test' }, addEventListener: (t, f) => { listeners[t] = f; } };
+  const root = new Response('ROOT');
+  const fetchFn = async () => { if (!networkUp) throw new TypeError('offline'); return new Response('LIVE', { status: 200 }); };
+  vm.runInNewContext(src, { self, URL, Set, Response, caches: { match: async () => root, open: async () => ({ put: async () => {} }) }, fetch: fetchFn });
+  let answer;
+  listeners.fetch({ request: { method: 'GET', url: href, mode: 'navigate' }, respondWith: (p) => { answer = p; } });
+  const res = await answer;
+  return { status: res.status, to: res.headers.get('location'), body: res.status === 200 ? await res.text() : '' };
+}
 const skewPage = '<link href="css/styles.css?v=NEW"><script src="js/app.js?v=NEW"></script>';
 const dataUrls = (list) => list.filter((u) => u.startsWith('data/'));
 (async () => {
@@ -61,6 +74,24 @@ const dataUrls = (list) => list.filter((u) => u.startsWith('data/'));
   check('Save-Data: the page assets are still precached', lean.includes('js/app.js?v=NEW'), lean.join(', '));
   const eager = await installed(sw.replace('saveData ? [] : ', ''), 'NEW', skewPage, true);
   check('control: a worker that ignores Save-Data is caught', dataUrls(eager).length > 0, 'not caught');
+  const folders = ['calendar', 'cities', 'compare', 'cost', 'faq', 'map', 'minors', 'reflect', 'schools', 'tracker', 'week'];
+  const onDisk = fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'index.html')) && /location\.replace\('\.\.\/\?view=/.test(fs.readFileSync(path.join(root, d, 'index.html'), 'utf-8')));
+  check('the folder list in this test is every screen preview page', [...onDisk].sort().join() === [...folders].sort().join(), onDisk.join());
+  for (const f of folders) {
+    const r = await navigated(sw, `https://x.test/atlas/${f}/`);
+    check(`offline /${f}/ redirects to the app at ?view=${f}`, r.status === 302 && r.to === `https://x.test/atlas/?view=${f}`, JSON.stringify(r));
+  }
+  const q = await navigated(sw, 'https://x.test/atlas/calendar/?tab=applying');
+  check('offline redirect keeps the query', q.to === 'https://x.test/atlas/?view=calendar&tab=applying', q.to);
+  const idx = await navigated(sw, 'https://x.test/atlas/cost/index.html');
+  check('offline /cost/index.html redirects too', idx.to === 'https://x.test/atlas/?view=cost', idx.to);
+  const home = await navigated(sw, 'https://x.test/atlas/?view=cost');
+  check('offline app page still answers with the cached copy', home.status === 200 && home.body === 'ROOT', JSON.stringify(home));
+  const live = await navigated(sw, 'https://x.test/atlas/cost/', true);
+  check('online, a screen page is served as is', live.status === 200 && live.body === 'LIVE', JSON.stringify(live));
+  // Negative control: the worker as it was (cached root for every failed navigation) is caught.
+  const before = await navigated(sw.replace(/        const base = new URL[\s\S]*?, 302\);\n/, ''), 'https://x.test/atlas/cost/');
+  check('control: a worker without the redirect is caught', before.status === 200 && before.body === 'ROOT', JSON.stringify(before));
   console.log(`${checks - failed} passed, ${failed} failed`);
   if (failed) process.exit(1);
 })();

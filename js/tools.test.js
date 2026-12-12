@@ -116,19 +116,82 @@ test('scholarships: sorted by next occurrence, passed ones last, marked from the
     sch('Dec05', 'Deadline: December 05'), sch('Dec15', 'Deadline: December 15'), sch('Today', 'Deadline: December 11'),
   ], today);
   eq(names(r), ['Today', 'Dec15', 'Dec17', 'Jan26', 'Sep', 'Dec05']);
-  eq(r.map((x) => x.mark), ['today', 'in 4 days', 'in 6 days', 'in 46 days', 'passed for this cycle', 'passed for this cycle']);
+  eq(r.map((x) => x.mark), ['today', 'in 4 days', 'in 6 days', 'in 46 days', 'next: Sep 2027', 'next: Dec 2027']);
 });
 
-test('scholarships: a one-day wait reads "in 1 day"; month-only and undated stay last, unmarked, in source order', () => {
-  const r = Tools.scholarshipTimeline([sch('M', 'Deadline: October (via Nomination)'), sch('N', null), sch('T', 'Deadline: December 12')], today);
-  eq(names(r), ['T', 'M', 'N']);
+test('scholarships: a one-day wait reads "in 1 day"; undated stays last, unmarked, in source order', () => {
+  const r = Tools.scholarshipTimeline([sch('N2', null), sch('N', null), sch('T', 'Deadline: December 12')], today);
+  eq(names(r), ['T', 'N2', 'N']);
   eq(r.map((x) => x.mark), ['in 1 day', '', '']);
 });
 
-test('scholarships: the cycle turns over in August', () => {
+test('scholarships: a month-only deadline sorts by its month (as its last day), not last', () => {
+  const r = Tools.scholarshipTimeline([sch('N', null), sch('Jan', 'Deadline: January'), sch('Dec', 'Deadline: December (via Nomination)'),
+    sch('Oct', 'Deadline: October (via Nomination)'), sch('Jan26', 'Deadline: January 26'), sch('Jan30', 'Deadline: January 30')], today);
+  eq(names(r), ['Dec', 'Jan26', 'Jan30', 'Jan', 'Oct', 'N']);
+  eq(r.map((x) => x.mark), ['', 'in 46 days', 'in 50 days', '', 'next: Oct 2027', '']);
+  if (names(Tools.scholarshipTimeline([sch('N', null), sch('Jan', 'Deadline: January')], today))[0] !== 'Jan') throw new Error('control: a month-only deadline must come before an undated one');
+});
+
+test('scholarships: the cycle turns over in August; a deadline behind today names its next month and year', () => {
   const r = Tools.scholarshipTimeline([sch('Aug', 'Deadline: August 20'), sch('Sep', 'Deadline: September 05')], new Date(2026, 7, 25));
   eq(names(r), ['Sep', 'Aug']);
-  eq(r.map((x) => x.mark), ['in 11 days', 'passed for this cycle']);
+  eq(r.map((x) => x.mark), ['in 11 days', 'next: Aug 2027']);
+  const july = Tools.scholarshipTimeline([sch('Sep', 'Deadline: September 05'), sch('Jun', 'Deadline: June 01')], new Date(2027, 6, 20));
+  eq(july.map((x) => x.mark), ['next: Sep 2027', 'next: Jun 2028']);
+  if (july.some((x) => /passed/.test(x.mark))) throw new Error('control: no deadline reads as missed');
+});
+
+const ED_WORDING = JSON.parse(require('node:fs').readFileSync(`${__dirname}/../data/catalog/editorial.json`, 'utf-8')).wording;
+test('wording: the Deadlines words are the owner\'s approved entries in editorial.json, and reach pathways.json', () => {
+  eq(ED_WORDING.status, 'approved');
+  eq(ED_WORDING.approvedOn, '2026-12-12');
+  Object.entries(Tools.WORDING).forEach(([k, v]) => eq(v, ED_WORDING[k], `${k} differs from editorial.json`));
+  eq(Object.keys(Tools.WORDING).sort(), ['classPicker', 'cycleEnded', 'scholarshipNext']);
+  const built = JSON.parse(require('node:fs').readFileSync(`${__dirname}/../data/pathways.json`, 'utf-8')).wording;
+  Object.entries(ED_WORDING).filter(([k]) => !['status', 'approvedOn'].includes(k)).forEach(([k, v]) => eq(built[k], v, `run tools/build_pathways.py (${k})`));
+  if (Object.entries(Tools.WORDING).every(([k, v]) => v === Object.assign({}, ED_WORDING, { classPicker: 'I started at Minerva in fall' })[k])) throw new Error('control: a changed entry must be caught');
+  if (!Tools.WORDING.cycleEnded.includes("Minerva's admissions page")) throw new Error('the link text is inside the note');
+});
+
+test('deadlines: the class picker keeps the senior class until its May term ends', () => {
+  const ev = [{ start: '2027-05-03', end: '2027-05-24', category: 'manifest' }, { start: '2027-05-27', end: null, category: 'manifest' }, { start: '2027-08-20', end: null, category: 'term' }];
+  eq(Tools.classYears(new Date(2026, 11, 12), ev), [2023, 2024, 2025, 2026, 2027]);
+  eq(Tools.classYears(new Date(2027, 0, 20), ev), [2023, 2024, 2025, 2026, 2027, 2028]);
+  eq(Tools.classYears(new Date(2027, 4, 27), ev), [2023, 2024, 2025, 2026, 2027, 2028]);
+  eq(Tools.classYears(new Date(2027, 4, 28), ev), [2024, 2025, 2026, 2027, 2028]);
+  eq(Tools.classYears(new Date(2028, 1, 1), []), [2024, 2025, 2026, 2027, 2028, 2029], 'without that year\'s calendar, the end of May');
+  eq(Tools.classYears(new Date(2028, 5, 1), []), [2025, 2026, 2027, 2028, 2029]);
+  if (Tools.classYears(new Date(2027, 0, 20), ev)[0] === 2024) throw new Error('control: year 4 must not drop out in January');
+});
+
+const CAL = JSON.parse(require('node:fs').readFileSync(`${__dirname}/../data/catalog/calendar.json`, 'utf-8'));
+test('deadlines: a class sees the 2026-27 calendar only in a year it is enrolled', () => {
+  const fixed = (y) => Tools.classEvents(CAL, y).filter((e) => !/\(Year \d\)$/.test(e.title)).length;
+  eq([2022, 2023, 2026, 2027].map(fixed), [0, CAL.events.length, CAL.events.length, 0]);
+  const y27 = Tools.classEvents(CAL, 2027);
+  if (y27.some((e) => e.start < '2027-08-01')) throw new Error('an applicant for fall 2027 gets a 2026-27 date');
+  eq(y27.length, CAL.rules.reduce((n, r) => n + r.years.length, 0), 'every rule date of the class stays');
+  eq(y27.map((e) => e.start), [...y27.map((e) => e.start)].sort(), 'sorted');
+  if (Tools.classEvents(CAL, 2026).every((e) => e.start >= '2027-08-01')) throw new Error('control: the class of 2026 keeps its first year');
+});
+
+test('ics: an event with its own uid keeps one UID when its words or day change', () => {
+  const uid = (e) => ics([e]).find((l) => l.startsWith('UID:'));
+  const a = { uid: 'if-then-abc123', start: '2027-01-20', title: 'If I fall behind, then I will email', source: 'mine' };
+  eq(uid(a), 'UID:atlas-if-then-abc123@atlas');
+  eq(uid(Object.assign({}, a, { title: 'Then I will call', start: '2027-02-01' })), uid(a));
+  const { uid: _, ...noUid } = a;
+  if (uid(noUid) === uid(Object.assign({}, noUid, { title: 'Then I will call' }))) throw new Error('control: without a uid the words still name the event');
+});
+
+test('if-then: the UID follows the plan\'s path, which a backup file keeps, not its id, which a load regenerates', () => {
+  const v = { obstacle: 'I fall behind', action: 'email my advisor', date: '2027-01-20' };
+  const before = Tools.ifThenEvent({ id: 'k1a2b3', path: ['applicant', 'ns', 'cs'], name: 'A' }, v, '2026-12-12');
+  const after = Tools.ifThenEvent({ id: 'zz9y8x', path: ['applicant', 'ns', 'cs'], name: 'A' }, Object.assign({}, v, { action: 'call' }), '2026-12-12');
+  eq(after.uid, before.uid);
+  if (Tools.ifThenEvent({ id: 'k1a2b3', path: ['applicant', 'ss'], name: 'B' }, v, '2026-12-12').uid === before.uid) throw new Error('control: another plan gets another UID');
+  eq(Tools.ifThenEvent({ id: 'k', path: ['applicant'], name: 'A' }, Object.assign({}, v, { date: '2026-12-11' }), '2026-12-12'), null, 'a past day goes in no calendar');
 });
 
 test('deadlines: an applicant starts a year later than the default', () => {

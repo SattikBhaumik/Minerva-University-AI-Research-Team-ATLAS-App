@@ -12,6 +12,7 @@ Checks: every URL in data/catalog/links.json answers 200; catalogLatest still
 redirects to the rev-411 PDF (a new revision means ATLAS must be re-parsed);
 each college's headline percent, headline text and sample line in outcomes.json
 are still on the majors page; brochure and research.json source URLs answer 200.
+A dataset whose dates have run out (tools/test_staleness.py) is a finding too.
 
 Watched pages (data/catalog/fingerprints.json): the academic calendar page, the
 financial aid page and the Undergraduate Student Handbook PDF are fetched, their
@@ -44,6 +45,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from test_staleness import stale
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "catalog"
@@ -230,6 +233,8 @@ def report(findings, n):
             out.append(f"- {f['what']} on {f['url']}: `{f['detail']}`")
         elif f["kind"] == "watched_changed":
             out.append(f"- {f['detail']} - {f['url']}")
+        elif f["kind"] == "stale":
+            out.append(f"- Time has passed: {f['detail']}")
         else:
             out.append(f"- {f['what']}: {f['detail']} - {f['url']}")
     return "\n".join(out) + "\n"
@@ -258,6 +263,7 @@ def main():
     if findings is None:
         print("Checker could not run: every URL was unreachable (network or proxy down).")
         return 2
+    findings += [{"kind": "stale", "detail": d} for d in stale(time.strftime("%Y-%m-%d", time.gmtime()))]
     print(report(findings, len(probes)))
     if a.json:
         print(json.dumps({"findings": findings, "checked": len(probes)}, indent=2))

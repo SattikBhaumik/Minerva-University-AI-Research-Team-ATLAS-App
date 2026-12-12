@@ -195,5 +195,14 @@
     "status": "approved",
     "note": "The prompt above the if-then step on each saved plan (Reflect). Drafted by the agent on 2026-12-11 from the feature report (N07); approved by the owner on 2026-12-12.",
     "prompt": "If [obstacle], then I will [action] by [date]."
+  },
+  "wording": {
+    "status": "approved",
+    "approvedOn": "2026-12-12",
+    "classPicker": "Class starting in fall",
+    "cycleEnded": "Every date in this cycle has passed. Minerva's admissions page lists the next cycle.",
+    "otherTravel": "Other travel each year",
+    "restoreSummary": "Loaded from the file: N plans, notes and ticks. Your own cost and week figures were kept.",
+    "scholarshipNext": "next: <Mon YYYY>"
   }
 }

@@ -15,6 +15,8 @@
 const Guides = (() => {
   'use strict';
 
+  // The owner's approved entry in data/catalog/editorial.json "wording"; a unit test holds them equal.
+  const WORDING = Object.freeze({ otherTravel: 'Other travel each year' });
   const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week', cost: 'atlas_cost', aidDocs: 'atlas_aid_docs' };
   const DATA = { rotation: null, faq: null, costs: null, admissions: null, glossary: null };
 
@@ -24,26 +26,15 @@ const Guides = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function link(text, url) {
-    const a = el('a', null, text);
-    a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    return a;
-  }
-  // readOn dates in the one format the home notice uses: "10 Dec 2026".
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; }
-  // What a blocked or full storage refused, kept for the visit so a redraw does not lose it.
-  const unsaved = {};
-  function stored(key) {
-    try { return JSON.parse(key in unsaved ? unsaved[key] : (localStorage.getItem(KEYS[key]) || 'null')); } catch (e) { return null; }
-  }
+  // One copy of each shared helper, in Tools (loaded first): links, "10 Dec 2026"
+  // dates, and storage that keeps a refused write for the visit.
+  const link = (text, url) => Tools.extLink(text, url);
+  const readDate = (iso) => Tools.readDate(iso);
+  const stored = (key) => Tools.stored(KEYS[key]);
   function load(key, fallback) {
     return Object.assign(fallback, stored(key) || {});
   }
-  function store(key, value) {
-    const text = JSON.stringify(value);
-    try { localStorage.setItem(KEYS[key], text); delete unsaved[key]; return true; } catch (e) { unsaved[key] = text; return false; }
-  }
+  const store = (key, value) => Tools.writeStored(KEYS[key], value);
   function textarea(label, value, rows, onInput) {
     const f = el('label', 'tool-field reflect-field');
     f.append(el('span', 'caption-label', label));
@@ -389,11 +380,10 @@ const Guides = (() => {
     store('aidDocs', t);
   }
 
-  const SHORT = { admissions: 'Admissions', aid: 'Financial aid', admitWelcome: 'Admit welcome', parents: 'Parents', blog: 'Blog' };
   // "Financial aid, Blog 2 Dec 2026" links for the sources an item names.
   function sourceLinks(keys, sources) {
     const p = el('span', 'caption sch-meta');
-    keys.forEach((k, i) => { if (i) p.append(', '); p.append(link((SHORT[k] || sources[k].label) + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url)); });
+    keys.forEach((k, i) => { if (i) p.append(', '); p.append(link((Tools.SHORT[k] || sources[k].label) + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url)); });
     return p;
   }
   const readLine = (A) => el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`);
@@ -403,7 +393,7 @@ const Guides = (() => {
     card.append(el('summary', 'section-header', 'Before you apply: aid documents'));
     const ticks = aidTicks();
     const ul = el('ul', 'sch-list');
-    A.aidFacts.forEach((f) => {
+    A.aidDocuments.forEach((f) => {
       const li = el('li', 'body');
       const row = el('label', 'tracker-row');
       const cb = el('input');
@@ -413,7 +403,13 @@ const Guides = (() => {
       li.append(row, sourceLinks(f.sources, A.sources));
       ul.append(li);
     });
-    card.append(ul);
+    const facts = el('ul', 'sch-list');
+    A.aidFacts.forEach((f) => {
+      const li = el('li', 'body', `“${f.quote}”`);
+      li.append(sourceLinks(f.sources, A.sources));
+      facts.append(li);
+    });
+    card.append(ul, facts);
     const tips = el('ul', 'sch-list');
     A.applicationTips.forEach((t) => {
       const li = el('li', 'body', `“${t.quote}”`);
@@ -511,8 +507,9 @@ const Guides = (() => {
       d.append(el('summary', 'body-strong', title), r);
       return d;
     };
+    const cities = DATA.rotation ? DATA.rotation.current : [];
     row.append(num('Aid you expect each year ($)', 'aid', 200000, 100), num('Yearly increase you assume (%)', 'increase', 20, 0.5),
-      num('Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
+      num(cities.length ? WORDING.otherTravel : 'Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
     form.append(row);
     const rateField = el('label', 'tool-field');
     rateField.append(el('span', 'caption-label', 'Rate: units per 1 USD'));
@@ -529,11 +526,14 @@ const Guides = (() => {
     form.append(fold('Show in my currency', rateField, codeField));
     const trips = c.trips = c.trips && typeof c.trips === 'object' ? c.trips : {};
     const tripFields = [];
-    (DATA.rotation ? DATA.rotation.current : []).forEach((r) => {
+    const visaLine = K.counted.find((i) => /visa/i.test(i.label));
+    cities.forEach((r) => {
       const named = /^(.*?)\s*\((.+)\)$/.exec(r.city);
       const city = named ? named[1] : r.city;
       const t = trips[r.year] = trips[r.year] && typeof trips[r.year] === 'object' ? trips[r.year] : {};
-      tripFields.push(num(`Visa, Year ${r.year} ${city} ($)`, 'visa', 50000, 50, t), num(`Flights, Year ${r.year} ${city} ($)`, 'flight', 50000, 50, t));
+      const visa = num(`Visa, Year ${r.year} ${city} ($)`, 'visa', 50000, 50, t);
+      if (visaLine && visaLine.years.length === 1 && visaLine.years[0] === r.year) visa.append(el('span', 'caption', `${visaLine.label}: ${visaLine.text} · counted in Year ${r.year}`));
+      tripFields.push(visa, num(`Flights, Year ${r.year} ${city} ($)`, 'flight', 50000, 50, t));
     });
     if (tripFields.length) form.append(fold('My visa and flight costs by city', ...tripFields));
     if (K.increase) {
@@ -551,8 +551,10 @@ const Guides = (() => {
       const cur = currency(c);
       const sumLow = ys.reduce((t, y) => t + y.netLow, 0);
       const sumHigh = ys.reduce((t, y) => t + y.netHigh, 0);
-      out.append(el('h2', 'section-header', `Four years, after your aid: ${range(sumLow, sumHigh)}`));
+      const heading = `Four years, after your aid: ${range(sumLow, sumHigh)}`;
+      out.append(el('h2', 'section-header', heading));
       const table = el('table', 'reflect-table cost-table');
+      table.append(el('caption', 'sr-only', heading));
       const hr = el('tr');
       ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'].forEach((h) => hr.append(el('th', null, h)));
       table.append(hr);
@@ -615,10 +617,12 @@ const Guides = (() => {
     return out;
   }
 
-  // Keep what is here; add what the file has that is not.
+  // Keep what is here; add what the file has that is not. True when this
+  // browser's own cost or week figures were kept over the file's.
   function restoreData(extras) {
-    if (!extras || typeof extras !== 'object') return;
+    if (!extras || typeof extras !== 'object') return false;
     const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    let kept = false;
     if (isObj(extras.journal)) {
       const mine = load('journal', {});
       Object.entries(extras.journal).forEach(([city, text]) => { if (typeof text === 'string' && !mine[city]) mine[city] = text; });
@@ -646,6 +650,7 @@ const Guides = (() => {
       const trips = {};
       [1, 2, 3, 4].forEach((k) => { const t = isObj(extras.cost.trips) && isObj(extras.cost.trips[k]) ? extras.cost.trips[k] : null; if (t) trips[k] = { visa: n(t.visa), flight: n(t.flight) }; });
       if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other), rate: n(extras.cost.rate), code: String(extras.cost.code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3), trips });
+      else kept = true;
     }
     if (isObj(extras.aidDocs)) {
       const mine = aidTicks();
@@ -654,13 +659,18 @@ const Guides = (() => {
     }
     if (isObj(extras.week)) {
       const have = stored('week');
-      if (!have) store('week', { courses: Number(extras.week.courses) || 0, el: Number(extras.week.el) || 0, own: Array.isArray(extras.week.own) ? extras.week.own.slice(0, 8) : [] });
+      const hours = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0));
+      const own = (Array.isArray(extras.week.own) ? extras.week.own : []).filter((o) => isObj(o) && typeof o.name === 'string').slice(0, 8)
+        .map((o) => ({ name: o.name.slice(0, 60), hours: hours(o.hours, 100) }));
+      if (!have) store('week', { courses: hours(extras.week.courses, 6), el: hours(extras.week.el, EL_MAX_WEEKLY), own });
+      else kept = true;
     }
+    return kept;
   }
 
   function setData(name, value) { DATA[name] = value; }
 
-  return Object.freeze({ renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, currency, convert, aidTicks, setAidTick, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS });
+  return Object.freeze({ renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, currency, convert, aidTicks, setAidTick, interviewKit, backupData, restoreData, setData, weekHours, readDate, WORDING, KEYS });
 })();
 
 if (typeof module !== 'undefined') module.exports = Guides;

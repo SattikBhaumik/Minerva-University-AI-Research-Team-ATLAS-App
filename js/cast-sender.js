@@ -26,11 +26,9 @@
 (function () {
   'use strict';
 
-  // Archive Watch custom receiver (registered 2026-08-05, hosted at /cast/).
-  // Google's Default Media Receiver 'CC1AD845' remains a working fallback if
-  // the custom receiver ever needs to be bypassed — it needs no registration
-  // but drops subtitles and provenance.
-  var CAST_APP_ID = 'CC1AD845';   // FILL IN: your Cast Console app id ('CC1AD845' = Default Media Receiver, works unregistered)
+  // Google's Default Media Receiver: it needs no registration. ATLAS has no
+  // player (#player-cast), so the Cast button never shows.
+  var CAST_APP_ID = 'CC1AD845';
   var USING_DEFAULT_RECEIVER = (CAST_APP_ID === 'CC1AD845');
 
   var castContext = null;
