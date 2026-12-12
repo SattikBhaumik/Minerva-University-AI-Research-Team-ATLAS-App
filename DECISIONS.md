@@ -1589,3 +1589,31 @@ new card closed by default, and every fact on screen in Minerva's words.
   prompt in editorial.json").
 - If Minerva ever withdraws the logo permission, swap `icons/` and
   `manifest.json` back to a type mark and remove the footer line.
+
+---
+
+## 064: JavaScript is type-checked, with no build step
+*Date: 2026-12-12*
+
+`jsconfig.json` runs TypeScript over `js/*.js` as a checker only; the
+browser still runs the same files. `node tools/test_types.mjs` (and the
+`Types` workflow) fails on any type error, and proves it can fail by
+planting a misspelled backup key and a misspelled saved-plan field in a
+scratch copy.
+
+**Why**: owner, 2026-12-12: "do this upgrade" (type checking without
+leaving JavaScript). The 38-fix audit's worst bug (F01) was one file
+using a storage key another file never knew; a checker catches that class
+before a visitor does, at no cost to the no-build rule.
+
+**How to apply**:
+- Each module's public object is `return Object.freeze({ ... })`. With
+  `strict` off, TypeScript treats a `.js` object literal as open, so
+  `Tools.TRACKER_KYE` would pass; freezing closes it. Turning `strict` on
+  instead means about 880 parameter annotations, so it waits.
+- Describe a shared data shape with a JSDoc `@typedef` where it is
+  stored (`SavedPlan` in `js/saved.js`) and annotate the functions that
+  read and write it.
+- Browser features TypeScript does not know yet, and the Cast SDK
+  globals, go in `js/types.d.ts` (never loaded by the browser).
+- Tests (`js/*.test.js`) are not checked.

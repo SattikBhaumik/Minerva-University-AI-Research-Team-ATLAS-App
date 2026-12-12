@@ -271,5 +271,5 @@ const Tour = (() => {
     else { card.style.left = `${clampX(vw - cw - m)}px`; card.style.top = `${vh - ch - m}px`; }
   }
 
-  return { init, maybeStart, start };
+  return Object.freeze({ init, maybeStart, start });
 })();

@@ -1,0 +1,36 @@
+# Type-checks the web app's JavaScript with TypeScript, without a build step:
+# the browser still runs js/*.js unchanged. It fails a change that reads a
+# property a shared object does not have (a misspelled backup key, a saved-plan
+# field that does not exist), and its two planted mistakes prove it can fail.
+
+name: Types
+
+on:
+  pull_request:
+    paths:
+      - 'js/**'
+      - 'jsconfig.json'
+      - 'tools/test_types.mjs'
+      - '.github/workflows/types.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'js/**'
+      - 'jsconfig.json'
+      - 'tools/test_types.mjs'
+      - '.github/workflows/types.yml'
+  workflow_dispatch:
+
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install TypeScript (checker only; nothing is compiled)
+        run: npm install -g typescript@6.0.2
+      - name: js/*.js type-checks, and the planted mistakes are caught
+        run: node tools/test_types.mjs

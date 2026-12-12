@@ -14,7 +14,7 @@ const Haptics = (() => {
     if (!touch || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     try { navigator.vibrate(PATTERNS[kind] || 0); } catch (e) { /* blocked: no haptic */ }
   }
-  return { play, selection: () => play('selection'), PATTERNS };
+  return Object.freeze({ play, selection: () => play('selection'), PATTERNS });
 })();
 
 if (typeof module !== 'undefined') module.exports = Haptics;

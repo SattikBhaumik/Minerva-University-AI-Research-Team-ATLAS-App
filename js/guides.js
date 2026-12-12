@@ -660,7 +660,7 @@ const Guides = (() => {
 
   function setData(name, value) { DATA[name] = value; }
 
-  return { renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, currency, convert, aidTicks, setAidTick, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS };
+  return Object.freeze({ renderCities, renderFaq, renderSchools, renderWeek, renderCost, costYears, currency, convert, aidTicks, setAidTick, interviewKit, backupData, restoreData, setData, weekHours, readDate, KEYS });
 })();
 
 if (typeof module !== 'undefined') module.exports = Guides;

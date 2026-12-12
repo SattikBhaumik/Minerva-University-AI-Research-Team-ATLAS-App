@@ -1031,7 +1031,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY };
+  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
 })();
 
 if (typeof module !== 'undefined') module.exports = Tools;

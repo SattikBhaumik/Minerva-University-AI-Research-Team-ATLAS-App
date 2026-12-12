@@ -206,7 +206,7 @@ const Catalog = (() => {
     };
   }
 
-  return { create, COLLEGES };
+  return Object.freeze({ create, COLLEGES });
 })();
 
 if (typeof module !== 'undefined') module.exports = Catalog;
