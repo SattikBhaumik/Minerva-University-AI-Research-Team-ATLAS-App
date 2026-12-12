@@ -1550,7 +1550,7 @@ by one." Answers, one by one:
 | D1 | Regular Decision I: show both dates, January 12 (admissions and aid pages) first, the blog's January 5, 2027 quoted under it. Both stay in the .ics |
 | D2 | The ~$50 US tax line counts every year ("annually") |
 | D3 | No third-party quotes; visa and flight costs are lines the student types |
-| D4 | Deadlines has two tabs, "Applying" and "At Minerva", defaulting to the role being explored. What was on Deadlines stays on At Minerva |
+| D4 | Deadlines has two tabs, "Applying" and "At Minerva", defaulting to the role being explored. Owner, 2026-12-12: "yes, move the scholarships to the Applying tab" (Minerva's list and the search sites; most programs are for students still in school). The student calendar and Stay on track stay on At Minerva |
 | D5 | Icons and preview image use Minerva's logo. The owner states the team has Minerva's permission; the footer says "Minerva University logo used with permission." and "(unofficial)" stays in every title |
 | D6 | One small static page per screen (`<view>/index.html`) for link previews; it redirects to `?view=`, which stays the canonical address and the sitemap's |
 | D7 | Shared plan links carry pathway choices only (the existing `#path=` link), never notes, ratings or if-then text |
@@ -1573,8 +1573,8 @@ new card closed by default, and every fact on screen in Minerva's words.
   The pages are in the weekly freshness watch. `js/data.test.js` checks
   shapes; quotes are checked by re-fetching, not by test.
 - Where the features live: Deadlines Applying tab (N01 timeline and .ics);
-  At Minerva tab (N03 Stay on track, N12 scholarship shortlist, the
-  existing scholarship cards); Four-year cost (N02 aid documents
+  Applying tab also holds Minerva's scholarship list with the N12
+  shortlist and the search sites; At Minerva tab (N03 Stay on track); Four-year cost (N02 aid documents
   checklist and Minerva's tips, N04 your currency, N05 cost conflicts,
   N06 your visa and flight lines per city year); Minerva's answers (N09
   Terms, N10 Where to ask); Reflect (N07 if-then, N11 Main and
