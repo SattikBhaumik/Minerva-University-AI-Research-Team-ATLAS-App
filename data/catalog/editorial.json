@@ -192,8 +192,8 @@
     }
   },
   "ifThen": {
-    "status": "draft",
-    "note": "The prompt above the if-then step on each saved plan (Reflect). Drafted by the agent on 2026-12-11 from the feature report (N07); it appears on the site only when the owner sets status to \"approved\". Until then the step shows only its field labels.",
+    "status": "approved",
+    "note": "The prompt above the if-then step on each saved plan (Reflect). Drafted by the agent on 2026-12-11 from the feature report (N07); approved by the owner on 2026-12-12.",
     "prompt": "If [obstacle], then I will [action] by [date]."
   }
 }
