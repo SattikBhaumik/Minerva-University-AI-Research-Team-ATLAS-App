@@ -896,6 +896,29 @@ const Tools = (() => {
       cf.append(ul);
       root.append(cf);
     }
+    if (STAY && STAY.lines.length) {
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
+      const ul = el('ul', 'sch-list');
+      STAY.lines.forEach((l) => {
+        const li = el('li', 'body', `“${l.quote}”`);
+        const meta = el('span', 'caption sch-meta');
+        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
+        li.append(meta);
+        ul.append(li);
+      });
+      const srcp = el('p', 'caption pw-source');
+      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
+      card.append(ul, srcp);
+      root.append(card);
+    }
+    const src = el('p', 'caption pw-source');
+    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
+    root.append(src);
+  }
+
+  // Minerva's scholarship list and the search sites: mostly for students still in school, so on Applying (owner, 2026-12-12).
+  function renderScholarships(root) {
     if (SCH && SCH.items.length) {
       const card = el('details', 'card sch-card');
       const summary = el('summary', 'section-header');
@@ -947,29 +970,10 @@ const Tools = (() => {
       card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${readDate(SITES.readOn)}.`));
       root.append(card);
     }
-    if (STAY && STAY.lines.length) {
-      const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
-      const ul = el('ul', 'sch-list');
-      STAY.lines.forEach((l) => {
-        const li = el('li', 'body', `“${l.quote}”`);
-        const meta = el('span', 'caption sch-meta');
-        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
-        li.append(meta);
-        ul.append(li);
-      });
-      const srcp = el('p', 'caption pw-source');
-      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
-      card.append(ul, srcp);
-      root.append(card);
-    }
-    const src = el('p', 'caption pw-source');
-    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
-    root.append(src);
   }
 
   function renderApplying(root) {
-    if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); renderScholarships(root); return; }
     const events = admissionEvents(ADM);
     const keys = new Set(events.flatMap((e) => e.keys));
     root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
@@ -1004,6 +1008,7 @@ const Tools = (() => {
     });
     cf.append(ul);
     root.append(cf);
+    renderScholarships(root);
     const src = el('p', 'caption pw-source');
     [...keys].forEach((k, i) => { if (i) src.append(' · '); src.append(extLink(ADM.sources[k].label, ADM.sources[k].url)); });
     src.append(` · read ${readDate(ADM.readOn)}`);
