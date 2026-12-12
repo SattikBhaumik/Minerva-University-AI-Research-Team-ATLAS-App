@@ -403,7 +403,7 @@
     note.classList.remove('is-stale');
     if (!s || s.empty) return;
     const mark = readBackupMark();
-    const when = mark && new Date(mark.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    const when = mark && new Date(mark.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     if (mark && mark.sig === s.sig) { note.textContent = `Saved to a file ${when}.`; return; }
     note.classList.add('is-stale');
     note.textContent = mark ? `Changes since you last saved to a file (${when}).` : 'Not saved to a file yet.';
@@ -486,7 +486,7 @@
         name.textContent = entry.name;
         const when = document.createElement('span');
         when.className = 'caption';
-        when.textContent = `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${new Date(entry.savedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        when.textContent = `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
         open.append(name, when);
         open.addEventListener('click', () => {
           if (currentView !== 'home') showView('home');

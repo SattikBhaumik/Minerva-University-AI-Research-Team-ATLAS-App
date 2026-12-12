@@ -26,8 +26,8 @@ const Tools = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  // readOn dates in the one format the home notice uses: "10 Dec 2026".
-  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${d} ${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1, 3)} ${y}`; }
+  // readOn dates in the one format the home notice uses: "Dec 10, 2026".
+  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1, 3)} ${d}, ${y}`; }
   function option(value, label, selected) {
     const o = el('option', null, label);
     o.value = value;
@@ -662,7 +662,7 @@ const Tools = (() => {
   // and your criteria. Printed alone; removed again after printing.
   function printAdvisor(entry, notes, r) {
     const sheet = el('div', 'advisor-sheet');
-    sheet.append(el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString()} · courses and rules from Minerva's Course Catalog 2026.v411`));
+    sheet.append(el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · courses and rules from Minerva's Course Catalog 2026.v411`));
     const picks = el('ul', 'pw-summary');
     planSummary(entry).forEach(([stage, label]) => { const li = el('li', 'body'); li.append(el('span', 'caption', `${stage}: `), label); picks.append(li); });
     sheet.append(el('h2', 'section-header', 'Picks'), picks, el('h2', 'section-header', 'Courses and why'));
@@ -825,7 +825,7 @@ const Tools = (() => {
   }
 
   function extLink(label, url, cls) { const a = el('a', cls || null, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
-  const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   const srcLink = (k, sources) => extLink(SHORT[k] + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url);
 
@@ -860,11 +860,11 @@ const Tools = (() => {
       const past = (e.end || e.start) < today;
       if (!past && !todayShown && all.some((x) => (x.end || x.start) < today)) {
         todayShown = true;
-        const t = el('p', 'caption-label cal-today', `Today, ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`);
+        const t = el('p', 'caption-label cal-today', `Today, ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`);
         t.id = 'cal-today';
         list.append(t);
       }
-      if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))); }
+      if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))); }
       list.append(calRow(e, past, '', sources));
     });
     return list;

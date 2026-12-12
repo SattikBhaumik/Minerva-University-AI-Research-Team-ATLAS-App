@@ -32,15 +32,15 @@ AS_OF = '2026-11-21'
 
 
 def read_range():
-    """'21 Nov to 10 Dec 2026': the earliest to the latest readOn among the data files."""
+    """'Nov 21 to Dec 10, 2026': the earliest to the latest readOn among the data files."""
     days = []
     for f in sorted((ROOT / 'data/catalog').glob('*.json')):
         d = json.loads(f.read_text())
         if isinstance(d, dict) and isinstance(d.get('readOn'), str):
             days.append(date.fromisoformat(d['readOn']))
     first, last = min(days), max(days)
-    return f"{first.day} {first:%b} to {last.day} {last:%b} {last.year}" if first.year == last.year \
-        else f"{first.day} {first:%b} {first.year} to {last.day} {last:%b} {last.year}"
+    return f"{first:%b} {first.day} to {last:%b} {last.day}, {last.year}" if first.year == last.year \
+        else f"{first:%b} {first.day}, {first.year} to {last:%b} {last.day}, {last.year}"
 
 
 CATALOG_URL = 'https://minerva.edu/academics/course-catalog-pdf/'
@@ -115,7 +115,7 @@ def masters_lines():
     """Minerva's own sentence on its master's and certificate, and the pages that say it."""
     src, read = MASTERS['sources']['graduate'], date.fromisoformat(MASTERS['readOn'])
     facts = [f"{p['name']}: “{p['quote']}”" for p in MASTERS['programs']]
-    links = [{'label': f"{src['label']}, read {read.day} {read:%b} {read.year}", 'url': src['url']}] + \
+    links = [{'label': f"{src['label']}, read {read:%b} {read.day}, {read.year}", 'url': src['url']}] + \
         [{'label': re.search(r'\((\w+)\)$', p['name']).group(1), 'url': p['url']} for p in MASTERS['programs']]
     return facts, links
 
@@ -530,7 +530,7 @@ def build():
         'tour': ED['tour'],
         'ifThen': ED['ifThen']['prompt'] if ED.get('ifThen', {}).get('status') == 'approved' else '',
         'wording': {k: v for k, v in ED['wording'].items() if k not in ('status', 'approvedOn')} if ED.get('wording', {}).get('status') == 'approved' else {},
-        'notice': f"For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published 27 Nov 2026) and website as read from {read_range()}; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
+        'notice': f"For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published Nov 27, 2026) and website as read from {read_range()}; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,
     }

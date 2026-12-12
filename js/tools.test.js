@@ -300,8 +300,8 @@ test('reflect: a plan slot never repeats a plan already placed in an earlier slo
   eq(Tools.pickPlans(plans.slice(0, 2), [], 3).map((p) => p.id), ['a', 'b']);
 });
 
-test('readOn dates show as "D Mon YYYY", the format of the home notice', () => {
-  eq(Tools.readDate('2026-11-22'), '22 Nov 2026');
+test('readOn dates show as "Mon D, YYYY", the format of the home notice', () => {
+  eq(Tools.readDate('2026-11-22'), 'Nov 22, 2026');
 });
 
 test('ics: the visitor\'s own if-then event names no Minerva source', () => {

@@ -26,7 +26,7 @@ const Guides = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  // One copy of each shared helper, in Tools (loaded first): links, "10 Dec 2026"
+  // One copy of each shared helper, in Tools (loaded first): links, "Dec 10, 2026"
   // dates, and storage that keeps a refused write for the visit.
   const link = (text, url) => Tools.extLink(text, url);
   const readDate = (iso) => Tools.readDate(iso);
@@ -380,7 +380,7 @@ const Guides = (() => {
     store('aidDocs', t);
   }
 
-  // "Financial aid, Blog 2 Dec 2026" links for the sources an item names.
+  // "Financial aid, Blog Dec 2, 2026" links for the sources an item names.
   function sourceLinks(keys, sources) {
     const p = el('span', 'caption sch-meta');
     keys.forEach((k, i) => { if (i) p.append(', '); p.append(link((Tools.SHORT[k] || sources[k].label) + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url)); });

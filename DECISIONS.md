@@ -1652,3 +1652,24 @@ GitHub switches scheduled checks off after 60 quiet days.
   approved by the owner, then into the code.
 - `guides.js` now borrows `stored`, `readDate`, `extLink` and `SHORT`
   from `Tools`, so `tools.js` must load before `guides.js`.
+
+---
+
+## 066: Every date ATLAS writes is US style, "Dec 11, 2026"
+*Date: 2026-12-12*
+
+Owner, 2026-12-12: "switch every date to the US style Dec 11, 2026".
+ATLAS's own dates ("read" dates, the home notice, sources, saved plans,
+the print sheet, month headings and Today) were day-first ("11 Dec
+2026") or followed the browser's locale, beside Minerva's month-first
+rows ("Dec 18"): three formats on one screen (A13).
+
+**Why**: one format a reader never has to decode, matching Minerva's own
+month-first style and the site's US English rule.
+
+**How to apply**: `Tools.readDate` (shared by `guides.js`) writes
+"Mon D, YYYY"; `tools/build_pathways.py` writes the notice range as
+"Nov 21 to Dec 11, 2026"; every `toLocaleDateString` passes `'en-US'`,
+never `undefined`, so a visitor's locale does not change the format.
+Dates typed into data prose use the same form. Tests: `js/notice.test.js`,
+`js/tools.test.js`, `js/guides.test.js`.

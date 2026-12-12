@@ -156,14 +156,14 @@ test('rotation conflicts quote Minerva on Berlin and on decisions a year ahead, 
   const berlin = hit('Students enrolled for Academic Year 2026-2027 will explore Berlin.');
   const ahead = hit('Rotations get decided at least one year in advance');
   const tba = hit('To be announced');
-  [berlin, ahead, tba].forEach((x) => { assert(x, 'quote present'); assert(/read \d{1,2} [A-Z][a-z]{2} \d{4}\)/.test(x.what), 'dated'); assert(x.source.url.startsWith('https://www.minerva.edu/'), 'linked'); });
+  [berlin, ahead, tba].forEach((x) => { assert(x, 'quote present'); assert(/read [A-Z][a-z]{2} \d{1,2}, \d{4}\)/.test(x.what), 'dated'); assert(x.source.url.startsWith('https://www.minerva.edu/'), 'linked'); });
   eq(berlin.source.url, 'https://www.minerva.edu/admit-welcome/');
   eq(tba.source.url, 'https://www.minerva.edu/parents-of-admits');
 });
 
-test('readOn dates show as "D Mon YYYY", the format of the home notice', () => {
-  eq(Guides.readDate('2026-12-10'), '10 Dec 2026');
-  eq(Guides.readDate('2026-09-01'), '1 Sep 2026');
+test('readOn dates show as "Mon D, YYYY", the format of the home notice', () => {
+  eq(Guides.readDate('2026-12-10'), 'Dec 10, 2026');
+  eq(Guides.readDate('2026-09-01'), 'Sep 1, 2026');
 });
 
 test('no ISO date in the rotation and calendar text shown on screen', () => {
