@@ -20,14 +20,16 @@
   <!-- Open Graph — read by Discord / iMessage / Slack / Bluesky / Mastodon
        / Threads (and every other major link-preview consumer). Mirror in
        per-view <title> updates from js/app.js. -->
-  <meta property="og:title" content="ATLAS">
+  <meta property="og:title" content="ATLAS: plan your Minerva years (unofficial)">
   <meta property="og:description" content="For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ATLAS">
   <meta property="og:url" content="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/">
   <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
-  <!-- <meta property="og:image" content="https://example.com/og-image.png"> -->
+  <meta property="og:image" content="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/icons/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- One address per screen: js/app.js keeps canonical, og:url, the title
        and the description in step with the view (?view=name). -->
   <link rel="canonical" href="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/">
@@ -38,6 +40,9 @@
        install prompt (handled via /.well-known/assetlinks.json). -->
   <!-- <meta name="apple-itunes-app" content="app-id=YOUR_APP_ID"> -->
 
+  <link rel="icon" href="icons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <!-- What ATLAS is, for search engines. Unofficial: no Minerva University
        organization is claimed as publisher. -->
@@ -47,10 +52,10 @@
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-11.1">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-11.2">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-12-11.1" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-12-11.2" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 
@@ -65,7 +70,7 @@
     <!-- SIDEBAR. On small screens it slides over the page; this dims the page
          behind it and a tap on it closes the menu. -->
     <div class="sidebar-scrim" id="sidebar-scrim" aria-hidden="true"></div>
-    <aside id="channels-sidebar" class="channels-sidebar" aria-label="Navigation">
+    <div id="channels-sidebar" class="channels-sidebar" role="region" aria-label="Navigation">
       <div class="sidebar-header">
         <div class="sidebar-title">ATLAS</div>
         <button class="sidebar-close" type="button" id="sidebar-close" aria-label="Close menu">
@@ -167,7 +172,7 @@
         <label class="caption motion-switch"><input type="checkbox" id="motion-switch-input"> Reduce motion</label>
         <button class="tour-link caption" type="button" id="tour-btn">Take the tour</button>
       </div>
-    </aside>
+    </div>
 
     <!-- VIEWS — one section per view, toggled by showView() -->
     <main id="main-content">
@@ -331,28 +336,29 @@
       </section>
       <footer class="site-footer">
         <p class="caption"><span class="caption-label">Unofficial.</span> ATLAS is not made, checked or endorsed by Minerva University. Made by the Minerva University AI Research Team. Facts link to Minerva's own pages, and nothing you type leaves this browser.</p>
+        <p class="caption">Minerva University logo used with permission.</p>
         <p class="caption"><a id="report-link" href="https://github.com/SattikBhaumik/Minerva-University-AI-Research-Team-ATLAS-App/issues/new?template=report-an-error.yml" target="_blank" rel="noopener">Report an error</a> (opens a public GitHub issue)</p>
       </footer>
     </main>
 
   </div>
 
-  <script src="js/compat.js?v=2026-12-11.1"></script>
-  <script src="js/api.js?v=2026-12-11.1"></script>
-  <script src="js/saved.js?v=2026-12-11.1"></script>
-  <script src="js/haptics.js?v=2026-12-11.1"></script>
-  <script src="js/pathways.js?v=2026-12-11.1"></script>
-  <script src="js/catalog.js?v=2026-12-11.1"></script>
-  <script src="js/tools.js?v=2026-12-11.1"></script>
-  <script src="js/guides.js?v=2026-12-11.1"></script>
-  <script src="js/tour.js?v=2026-12-11.1"></script>
-  <script src="js/app.js?v=2026-12-11.1"></script>
+  <script src="js/compat.js?v=2026-12-11.2"></script>
+  <script src="js/api.js?v=2026-12-11.2"></script>
+  <script src="js/saved.js?v=2026-12-11.2"></script>
+  <script src="js/haptics.js?v=2026-12-11.2"></script>
+  <script src="js/pathways.js?v=2026-12-11.2"></script>
+  <script src="js/catalog.js?v=2026-12-11.2"></script>
+  <script src="js/tools.js?v=2026-12-11.2"></script>
+  <script src="js/guides.js?v=2026-12-11.2"></script>
+  <script src="js/tour.js?v=2026-12-11.2"></script>
+  <script src="js/app.js?v=2026-12-11.2"></script>
   <!-- Additive smart-TV layer + Cast sender, written into the page only on a
        TV user agent or ?tv=1: the same test as PLATFORM in tv.js (keep the two
        identical; tools/test_tv_ua.mjs checks it). See docs/TV-PLATFORMS.md. -->
   <script>
     if (/Tizen|Web0S|webOS|VIDAA/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('tv') === '1') {
-      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-11.1"><script src="tv.js?v=2026-12-11.1"><\/script><script src="js/cast-sender.js?v=2026-12-11.1"><\/script>');
+      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-11.2"><script src="tv.js?v=2026-12-11.2"><\/script><script src="js/cast-sender.js?v=2026-12-11.2"><\/script>');
     }
   </script>
 </body>

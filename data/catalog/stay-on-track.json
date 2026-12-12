@@ -1,0 +1,71 @@
+{
+  "readOn": "2026-12-11",
+  "sources": {
+    "handbook": {
+      "label": "Undergraduate Student Handbook AY2026-27",
+      "url": "https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/6aa2bf4b099aced44e3caac4_Undergraduate%20Student%20Handbook%202026-2027.pdf"
+    }
+  },
+  "lines": [
+    {
+      "id": "ehc-binding",
+      "topic": "commitment",
+      "section": "4.6. Enrollment and Housing Commitment",
+      "page": 54,
+      "quote": "The Enrollment and Housing Commitment (EHC) serves as a binding commitment for the non-refundable financial responsibility of securing placement in Minerva housing and is a prerequisite to being registered in classes for the following year.",
+      "sources": [
+        "handbook"
+      ]
+    },
+    {
+      "id": "ehc-pay-housing",
+      "topic": "commitment",
+      "section": "2.2.1 Housing and Residential Services Fees",
+      "page": 23,
+      "quote": "If you commit to Minerva housing in a rotation city during the Enrollment and Housing Commitment process, you will have to pay for that housing whether or not you move into and live in that housing.",
+      "sources": [
+        "handbook"
+      ]
+    },
+    {
+      "id": "off-rotation",
+      "topic": "rotation",
+      "section": "5.14.1.17. Late Opt-in to a City or Being Off-Rotation",
+      "page": 87,
+      "quote": "Students who are off rotation or do not submit their Enrollment and Housing Commitment by the deadline are not guaranteed visa support or Minerva housing and are provided Minerva housing only subject to availability.",
+      "sources": [
+        "handbook"
+      ]
+    },
+    {
+      "id": "f1-rotation",
+      "topic": "rotation",
+      "section": "2.2.3. F-1 Visa Requirements Applicable to the Global Rotation",
+      "page": 26,
+      "quote": "If you have an F-1 student visa and do not live in one of the currently active Minerva rotation cities, your F-1 student status will be affected in that you are no longer classified under federal regulations as a residential student and therefore not entitled by federal law to have an active F-1 status.",
+      "sources": [
+        "handbook"
+      ]
+    },
+    {
+      "id": "housing-eight",
+      "topic": "eightSemesters",
+      "section": "2.1.4. Part-time Study and Extension of the Four-Year Program",
+      "page": 19,
+      "quote": "Housing for Minerva students is only guaranteed for a total of eight semesters and only in the student’s assigned rotation city.",
+      "sources": [
+        "handbook"
+      ]
+    },
+    {
+      "id": "aid-eight",
+      "topic": "eightSemesters",
+      "section": "3.4.5. Program Extension",
+      "page": 39,
+      "quote": "Students are not eligible for financial aid or Minerva housing/global rotation after eight semesters, and are required to be in San Francisco in independent housing if they wish to maintain their F-1 status.",
+      "sources": [
+        "handbook"
+      ]
+    }
+  ]
+}

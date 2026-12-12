@@ -1,0 +1,103 @@
+{
+  "readOn": "2026-12-11",
+  "sources": {
+    "faq": {
+      "label": "Minerva University FAQs",
+      "url": "https://www.minerva.edu/faqs/"
+    },
+    "aid": {
+      "label": "Minerva Tuition & Financial Aid",
+      "url": "https://www.minerva.edu/undergraduate/financial-aid/"
+    },
+    "parents": {
+      "label": "Minerva Parents of Admits",
+      "url": "https://www.minerva.edu/parents-of-admits/"
+    },
+    "admitWelcome": {
+      "label": "Minerva Admit Welcome",
+      "url": "https://www.minerva.edu/admit-welcome/"
+    },
+    "handbook": {
+      "label": "Undergraduate Student Handbook AY2026-27",
+      "url": "https://cdn.prod.website-files.com/69f4c03133fa120f04215dc8/6aa2bf4b099aced44e3caac4_Undergraduate%20Student%20Handbook%202026-2027.pdf"
+    },
+    "studyInTheStates": {
+      "label": "Study in the States (US Department of Homeland Security)",
+      "url": "https://studyinthestates.dhs.gov/"
+    }
+  },
+  "terms": [
+    {
+      "term": "CSS Profile",
+      "quote": "Minerva determines each family’s level of need using the information provided in your CSS profile and supporting documents.",
+      "sources": [
+        "faq"
+      ]
+    },
+    {
+      "term": "Binding Enrollment",
+      "quote": "Choosing the Binding Enrollment option formally designates that Minerva is your top choice.",
+      "sources": [
+        "faq"
+      ]
+    },
+    {
+      "term": "Deferral",
+      "quote": "Students have until June 15 to file a petition to defer their matriculation to a future year.",
+      "sources": [
+        "faq"
+      ]
+    },
+    {
+      "term": "Work-study",
+      "quote": "Students earn up to $5,000 per year through work-study positions, gaining professional experience while helping cover costs.",
+      "sources": [
+        "parents"
+      ]
+    },
+    {
+      "term": "Need-aware",
+      "quote": "financial aid availability may be considered in admissions decisions",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "term": "Title IV",
+      "quote": "Minerva does not participate in U.S. Title IV federal financial aid programs at this time.",
+      "sources": [
+        "aid"
+      ]
+    },
+    {
+      "term": "F-1",
+      "linkOnly": true,
+      "sources": [
+        "studyInTheStates"
+      ],
+      "seenOn": [
+        "admitWelcome"
+      ]
+    },
+    {
+      "term": "I-20",
+      "linkOnly": true,
+      "sources": [
+        "studyInTheStates"
+      ],
+      "seenOn": [
+        "handbook"
+      ]
+    },
+    {
+      "term": "SEVIS",
+      "linkOnly": true,
+      "sources": [
+        "studyInTheStates"
+      ],
+      "seenOn": [
+        "handbook"
+      ]
+    }
+  ]
+}

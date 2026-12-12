@@ -1535,3 +1535,56 @@ before "More colleges" was removed stopped at Year 2 (F04).
   is tried on the same layer (`startWith`, `walkPath`). Today only `more`.
 - Dates read from a source show as "10 Dec 2026" (`readDate`); ISO stays
   in machine fields only.
+
+---
+
+## 063: The owner's ten decisions, and where the 13 new features live
+*Date: 2026-12-11*
+
+Owner, 2026-12-11: "add all of the 14 new features and 10 owner
+decisions. Show me the 10 owner decisions and I will check yes or no one
+by one." Answers, one by one:
+
+| ID | Decision |
+|---|---|
+| D1 | Regular Decision I: show both dates, January 12 (admissions and aid pages) first, the blog's January 5, 2027 quoted under it. Both stay in the .ics |
+| D2 | The ~$50 US tax line counts every year ("annually") |
+| D3 | No third-party quotes; visa and flight costs are lines the student types |
+| D4 | Deadlines has two tabs, "Applying" and "At Minerva", defaulting to the role being explored. What was on Deadlines stays on At Minerva |
+| D5 | Icons and preview image use Minerva's logo. The owner states the team has Minerva's permission; the footer says "Minerva University logo used with permission." and "(unofficial)" stays in every title |
+| D6 | One small static page per screen (`<view>/index.html`) for link previews; it redirects to `?view=`, which stays the canonical address and the sitemap's |
+| D7 | Shared plan links carry pathway choices only (the existing `#path=` link), never notes, ratings or if-then text |
+| D8 | Glossary: Minerva's own sentence, or a link only |
+| D9 | Leave out Kansas City and the Minerva University System |
+| D10 | Say nothing about the 2026 US immigration changes |
+| N14 | Build the what-if major anyway, closed by default (the report advised "build last, if at all") |
+
+**Why**: these are the owner's calls on wording, sources, navigation and
+identity (see the report's "Decisions only the owner can make"). The
+standing rules decided the rest: nothing that adds a sidebar item, every
+new card closed by default, and every fact on screen in Minerva's words.
+
+**How to apply**:
+- Minerva-sourced data: `data/catalog/admissions.json` (rounds, after
+  decision steps, conflicts, aid facts, application tips, cost conflicts,
+  contacts), `stay-on-track.json` (handbook lines with printed page),
+  `glossary.json`, `masters.json`. Pages give exact days but no year:
+  the year is a machine field (`yearInferred`), never shown as "about".
+  The pages are in the weekly freshness watch. `js/data.test.js` checks
+  shapes; quotes are checked by re-fetching, not by test.
+- Where the features live: Deadlines Applying tab (N01 timeline and .ics);
+  At Minerva tab (N03 Stay on track, N12 scholarship shortlist, the
+  existing scholarship cards); Four-year cost (N02 aid documents
+  checklist and Minerva's tips, N04 your currency, N05 cost conflicts,
+  N06 your visa and flight lines per city year); Minerva's answers (N09
+  Terms, N10 Where to ask); Reflect (N07 if-then, N11 Main and
+  Alternative marks); saved plans list (N08 Copy link); After Minerva's
+  Graduate study (N13); tracker and Minors (N14 Compare with another
+  major).
+- New stored keys `atlas_shortlist` and `atlas_aid_docs` join the backup
+  list (DECISIONS 062); the if-then step and the Main/Alternative mark
+  ride on the saved plan entry.
+- The if-then prompt sentence is ATLAS wording: `editorial.json`
+  "ifThen", shown only once the owner sets it to "approved".
+- If Minerva ever withdraws the logo permission, swap `icons/` and
+  `manifest.json` back to a type mark and remove the footer line.

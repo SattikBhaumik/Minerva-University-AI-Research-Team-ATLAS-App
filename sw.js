@@ -22,7 +22,19 @@ const DATA = [
   'data/catalog/faq.json',
   'data/catalog/scholarships.json',
   'data/catalog/scholarship-sites.json',
+  'data/catalog/admissions.json',
+  'data/catalog/stay-on-track.json',
   'data/catalog/costs.json',
+  'data/catalog/glossary.json',
+];
+// The icons the manifest and the page name; same version-free URLs they use.
+const ICONS = [
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png',
+  'icons/favicon.ico',
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,7 +51,7 @@ self.addEventListener('install', (event) => {
     // On Save-Data the data list is skipped; each file is cached when a view uses it.
     const saveData = self.navigator && self.navigator.connection && self.navigator.connection.saveData;
     // addAll rejects duplicates (the preloaded pathways.json is in both).
-    await cache.addAll([...new Set([...assets, ...(saveData ? [] : DATA.map((d) => `${d}?v=${pageVersion}`)), 'manifest.json'])]);
+    await cache.addAll([...new Set([...assets, ...(saveData ? [] : DATA.map((d) => `${d}?v=${pageVersion}`)), 'manifest.json', ...ICONS])]);
     await self.skipWaiting();
   })());
 });
@@ -63,7 +75,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        if (fresh.ok) (await caches.open(CACHE)).put('./', fresh.clone());
+        // Only the app page is the offline copy; a screen's static page (cost/) just redirects.
+        if (fresh.ok && url.pathname === new URL('./', self.location.href).pathname) (await caches.open(CACHE)).put('./', fresh.clone());
         return fresh;
       } catch (e) {
         return (await caches.match('./')) || Response.error();

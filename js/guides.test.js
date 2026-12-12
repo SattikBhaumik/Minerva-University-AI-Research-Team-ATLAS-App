@@ -174,6 +174,82 @@ test('no ISO date in the rotation and calendar text shown on screen', () => {
   eq(iso, []);
 });
 
+test('currency: only a typed rate and a three-letter code convert', () => {
+  eq(Guides.currency({ rate: '0.92', code: 'eur' }), { rate: 0.92, code: 'EUR' });
+  eq(Guides.currency({ rate: 0.92 }), null, 'no code');
+  eq(Guides.currency({ code: 'EUR' }), null, 'no rate');
+  eq(Guides.currency({ rate: 0, code: 'EUR' }), null, 'zero rate');
+  eq(Guides.currency({ rate: -2, code: 'EUR' }), null, 'negative rate');
+  eq(Guides.currency({ rate: 2, code: 'EU' }), null, 'two letters');
+  eq(Guides.currency({ rate: 2, code: 'E1R' }), null, 'a digit');
+  eq(Guides.currency({ rate: 'abc', code: 'EUR' }), null, 'not a number');
+  eq(Guides.convert(59600, { rate: 0.92, code: 'EUR' }), 54832);
+  eq(Guides.convert(0, { rate: 0.92, code: 'EUR' }), 0);
+});
+
+test('four-year cost: a visa and flight line for one year adds to Yours in that year only', () => {
+  const k = read('costs.json');
+  const base = Guides.costYears(k, { aid: 0, increase: 0, travel: 100, other: 50 });
+  const ys = Guides.costYears(k, { aid: 0, increase: 0, travel: 100, other: 50, trips: { 2: { visa: 300, flight: 900 }, 3: { visa: 'x', flight: -5 } } });
+  eq(ys.map((y) => y.own), [150, 1350, 150, 150]);
+  eq(ys[1].netLow - base[1].netLow, 1200);
+  eq(ys[0].netLow, base[0].netLow, 'Year 1 unchanged');
+  eq(ys[2].netLow, base[2].netLow, 'a bad or negative entry counts as 0');
+  eq(Guides.costYears(k, { aid: 0, increase: 0, travel: 0, other: 0, trips: 'junk' }).map((y) => y.own), [0, 0, 0, 0]);
+});
+
+test('aid documents: a tick is stored under its own key, can be cleared, and joins the backup', () => {
+  for (const key of Object.keys(mem)) delete mem[key];
+  eq(Guides.KEYS.aidDocs, 'atlas_aid_docs');
+  Guides.setAidTick('css-code', true);
+  Guides.setAidTick('no-fee-waiver', true);
+  eq(JSON.parse(localStorage.getItem('atlas_aid_docs')), { 'css-code': true, 'no-fee-waiver': true });
+  eq(Guides.backupData().aidDocs, { 'css-code': true, 'no-fee-waiver': true });
+  Guides.setAidTick('css-code', false);
+  eq(Guides.aidTicks(), { 'no-fee-waiver': true });
+});
+
+test('aid documents: restore keeps local ticks, adds the file\'s, drops junk', () => {
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.setAidTick('css-code', true);
+  Guides.restoreData({ aidDocs: { 'bank-statements': true, 'income-statements': false, ['x'.repeat(200)]: true, 'ok-id': 'yes' } });
+  eq(Guides.aidTicks(), { 'css-code': true, 'bank-statements': true });
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.restoreData({ aidDocs: ['css-code'] });
+  eq(localStorage.getItem('atlas_aid_docs'), null, 'a file that is not a tick list writes nothing');
+});
+
+test('aid documents: storage that throws keeps the tick for the visit', () => {
+  for (const key of Object.keys(mem)) delete mem[key];
+  const realSet = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  try {
+    Guides.setAidTick('css-code', true);
+    eq(Guides.aidTicks(), { 'css-code': true });
+    eq(localStorage.getItem('atlas_aid_docs'), null, 'nothing reached storage');
+  } finally { localStorage.setItem = realSet; }
+  Guides.setAidTick('css-code', false);
+});
+
+test('restore: an old cost backup still loads; a new one keeps the rate, code and city lines', () => {
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.restoreData({ cost: { aid: 100, increase: 2, travel: 50, other: 10 } });
+  eq(Guides.costYears(read('costs.json'), JSON.parse(localStorage.getItem('atlas_cost')))[0].own, 60);
+  for (const key of Object.keys(mem)) delete mem[key];
+  Guides.restoreData({ cost: { aid: 0, rate: 0.9, code: 'eur', trips: { 1: { visa: 200, flight: 800 }, 9: { visa: 1 }, 2: 'x' } } });
+  const c = JSON.parse(localStorage.getItem('atlas_cost'));
+  eq([c.rate, c.code, c.trips[1], c.trips[9], c.trips[2]], [0.9, 'EUR', { visa: 200, flight: 800 }, undefined, undefined]);
+});
+
+test('admissions.json: cost conflicts, contacts and aid facts the Minerva answers screens read', () => {
+  const a = read('admissions.json');
+  assert(a.aidFacts.length && a.applicationTips.length && a.costConflicts.length && a.contacts.length, 'lists');
+  a.costConflicts.forEach((c) => eq(c.sides.length, 2));
+  a.contacts.forEach((c) => assert(/^[a-z]+@minerva\.edu$/.test(c.email) && c.quote, c.email));
+  const g = read('glossary.json');
+  g.terms.forEach((t) => assert(t.term && (t.linkOnly ? !t.quote : t.quote), t.term));
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for (const { name, fn } of tests) {

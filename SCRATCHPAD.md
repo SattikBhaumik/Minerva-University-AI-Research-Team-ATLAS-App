@@ -172,6 +172,10 @@ the entry retire when circumstances change).
 |---|---|---|
 | <!-- e.g. Web push notifications | Too-inconsistent UX across browsers; APNs/FCM cover the need on mobile | iOS + Android push ship and a real cross-platform request appears --> | | |
 | "Start here" sidebar entry | Owner, 2026-12-01: "remove the Start here thing please, i dont like it actually". Built and removed the same day; the empty-state "Start a pathway" buttons stay | The owner asks for an entry point again, or real visitors say they cannot find where to begin |
+| Kansas City pathway and the "Minerva University System" | Owner, 2026-12-11 (D9): leave out; a one-year pilot and a system with no member schools named serve few visitors and add options | Minerva names member schools or a second city |
+| Any line on the 2026 US immigration changes | Owner, 2026-12-11 (D10): say nothing; ATLAS must not interpret immigration law. "Where to ask" lists Minerva's visa address only | Minerva publishes its own guidance page to link |
+| Quotes from third-party sources (student newspaper) on visa costs | Owner, 2026-12-11 (D3): students type their own visa and flight lines | A Minerva page publishes figures |
+| Grade distributions, admissions "chancing", fit scores, rankings, push reminders, live exchange rates, machine translation, capstone or course-lottery models, a separate EL199 log | Report of 2026-12-10, "Ideas to keep out": harm learning, no public rules, third-party requests, or AI-written copy | New public evidence or rules |
 
 ---
 
@@ -180,37 +184,6 @@ the entry retire when circumstances change).
 <!-- Append-only. Format: state found → work done → state left.
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
-
-**2026-12-10: shorter tour, "?" help, course dropdowns.** Found: PR #41
-(double major) open, all checks green. Owner: user feedback says the
-14-step tour is too long; suggested a "?" icon or a dimming info box per
-screen; also "About these courses" shows every option's courses at once,
-"too much information", wants a dropdown per option. Built: tour cut to
-4 steps (roles, pathway, the three sidebar groups, save to file and the
-"?"); a "?" button beside every screen heading opens that screen's one
-line (tap or click, Esc closes, focus returns); the per-screen lines moved
-to `tour.help` in editorial.json, unchanged words. Before a tab is
-picked, "About these courses" now lists one closed dropdown per option
-with its course count. The dim-on-first-visit box was rejected (DECISIONS
-058, SCRATCHPAD Out of scope). Verified in Chromium at 1280 (light) and
-390 px (dark): 4 tour steps, 12 "?" buttons, dropdowns open one at a time,
-axe 0 violations, no console errors; tour test with a negative control.
-Left: owner to read the new tour words in editorial.json.
-Later the same day: PR #41 had merged before the tour commit was pushed,
-so the tour work waits on a new PR. Freshness issue #29: the FAQ change
-was real (category "Waiting List" became "Wait List"; new answers on the
-application deadline and graduate aid), and the extractor broke on a
-renamed class; fixed and re-extracted. The financial aid change was the
-Regular Decision I deadline (January 5 to January 12), which ATLAS does
-not show. The handbook "change" was a false alarm: CI had no pdftotext,
-so it hashed raw bytes; reproduced locally, CI now installs poppler-utils
-and the checker says "cannot compare" instead of "changed" (DECISIONS 059).
-Fingerprints re-read 2026-12-10; a local run reports unchanged.
-After PR #42 went live the owner saw the footer under the sidebar and the
-"?" sitting below the heading's text. Footer now clears the sidebar and
-centers in the rest (as the views do); the "?" is centered on the
-heading's first line. Measured at 390, 806, 1280 and 1600 px: button and
-line centers match exactly, footer starts right of the sidebar.
 
 **2026-12-11: the 38 audit fixes.** Found: live on 2026-12-10.6 after
 PRs #44 to #48; the audit in `reports/ATLAS next features and open
@@ -232,3 +205,26 @@ version contract, tokens, TV UA; Playwright sweep of 12 screens at 1280
 and 375 px, light and dark, empty and seeded, 0 axe violations, 0 console
 errors; offline after one visit. Left: owner decisions D1 to D10 in the
 report; features N01 to N14 not started.
+
+
+**2026-12-11 (later): 13 new features and the owner's ten decisions.**
+Found: PR #49 (the 38 fixes) merged. Owner: "add all of the 14 new
+features and 10 owner decisions"; answered D1 to D10 one by one and
+chose to build N14 (DECISIONS 063). Built by agent groups (Opus sourced
+every Minerva quote and did the plans work, Sonnet the Deadlines, Cost
+and Answers screens and the logo and preview pages), then an independent
+Opus check re-fetched 100+ quotes (0 missing) and found six problems
+(open-by-default cards, "about" on exact dates, scholarships moved off
+At Minerva, no what-if on Minors, previews without "(unofficial)", the
+blog date above January 12); a repair round fixed all six and a re-check
+confirmed. Coordinator then pointed the sitemap back at canonical
+?view= addresses, made the blog's .ics entry name the blog, and turned
+the sidebar into a region that becomes a dialog only while open (the
+aside could not take role=dialog). Verified: 12 unit suites, US English,
+tokens, version contract, TV UA; axe 0 on 13 screens at 1280 light and
+375 dark and with the phone menu open; no requests leave the site.
+Correction to the report: the Parents of Admits page never said "can
+apply again in Years 2 through 4"; ATLAS quotes its real words. Left:
+owner approves the if-then prompt (editorial.json "ifThen", draft, off
+the site until approved); D5 rests on the owner's word that the team has
+Minerva's permission for the logo.

@@ -201,6 +201,11 @@ const Tools = (() => {
   }
   function saveTracker(t) { return writeStored(TRACKER_KEY, t); }
   const trackerCourses = () => new Set(loadTracker().taken);
+  // The first major beside one other, counted from the same ticks; nothing is saved.
+  const whatIf = (t, other) => [...new Set([t.majors[0], other].filter(Boolean))].map((col) => ({ col, rows: C.majorProgress(col, new Set(t.taken)) }));
+  let whatIfCol = '';
+  let whatIfOpen = false;
+  let ifThenOpen = false;
 
   // From a backup file: keep what is here, add the ticks the file has that are not.
   function restoreTracker(file) {
@@ -329,6 +334,37 @@ const Tools = (() => {
     status.append(open);
     layout.append(list, status);
     root.append(layout);
+
+    if (t.majors.length) root.append(whatIfCard(t));
+  }
+
+  // What-if: these courses counted toward one other major, beside the first.
+  // Shared by the tracker and Minors; nothing is saved.
+  function whatIfCard(t) {
+    const wi = el('details', 'card sch-card');
+    wi.open = whatIfOpen;
+    wi.addEventListener('toggle', () => { whatIfOpen = wi.open; });
+    wi.append(el('summary', 'body-strong', 'Compare with another major'));
+    const others = Object.entries(C.COLLEGES).filter(([k]) => !t.majors.includes(k));
+    if (!others.some(([k]) => k === whatIfCol)) whatIfCol = '';
+    const out = el('div');
+    const fill = () => {
+      out.textContent = '';
+      if (!whatIfCol) return;
+      const grid = el('div', 'compare-grid');
+      whatIf(t, whatIfCol).forEach(({ col, rows }) => {
+        const c = el('div');
+        c.append(el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`));
+        const ul = el('ul', 'tracker-status');
+        rows.forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
+        c.append(ul);
+        grid.append(c);
+      });
+      out.append(grid, el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
+    };
+    wi.append(select('Other major', [option('', 'None', !whatIfCol), ...others.map(([k, v]) => option(k, v.name, k === whatIfCol))], (v) => { whatIfCol = v; fill(); }).wrap, out);
+    fill();
+    return wi;
   }
 
   /* ---------------- Compare plans ---------------- */
@@ -347,8 +383,9 @@ const Tools = (() => {
       return;
     }
     const q = new URLSearchParams(window.location.search);
-    let a = plans.find((p) => p.id === q.get('a')) || plans[0];
-    let b = plans.find((p) => p.id === q.get('b') && p.id !== a.id) || plans.find((p) => p.id !== a.id);
+    const pref = saved.byRank(plans);
+    let a = plans.find((p) => p.id === q.get('a')) || pref[0];
+    let b = plans.find((p) => p.id === q.get('b') && p.id !== a.id) || pref.find((p) => p.id !== a.id);
     const head = el('div', 'tool-controls');
     const opts = (cur, not) => plans.filter((p) => p.id !== not).map((p) => option(p.id, p.name, p.id === cur.id));
     head.append(
@@ -442,6 +479,7 @@ const Tools = (() => {
         list.append(card);
       });
     root.append(list);
+    if (majors.length) root.append(whatIfCard({ majors, taken: [...have] }));
   }
 
   /* ---------------- Reflect on plans (+ advisor export) ---------------- */
@@ -474,6 +512,14 @@ const Tools = (() => {
     const cur = plans.find((p) => p.id === q.get('plan')) || plans[0];
     const head = el('div', 'tool-controls');
     head.append(select('Plan', plans.map((p) => option(p.id, p.name, p.id === cur.id)), (v) => { setQuery({ plan: v }); renderReflect(root, saved); }).wrap);
+    // One main plan and up to two alternatives: Compare and the ratings below start with them.
+    const altFull = plans.filter((p) => p.rank === 'alt' && p !== cur).length >= 2;
+    const alt = option('alt', 'Alternative', cur.rank === 'alt');
+    alt.disabled = altFull;
+    const rank = select('Mark this plan', [option('', 'Not marked', !cur.rank), option('main', 'Main', cur.rank === 'main'), alt],
+      (v) => { saved.setRank(cur.id, v); window.dispatchEvent(new CustomEvent('atlas:saved')); renderReflect(root, saved); root.querySelector('[data-rank]')?.focus(); });
+    rank.s.dataset.rank = '';
+    head.append(rank.wrap);
     root.append(head);
     const notes = r.notes[pkey(cur)] = r.notes[pkey(cur)] || { courses: {}, questions: '' };
     const why = el('div', 'card');
@@ -495,6 +541,38 @@ const Tools = (() => {
     qf.append(qa);
     why.append(qf);
     root.append(why);
+
+    // If-then step: the visitor's own words and date, kept on the saved plan; never in a shared link.
+    const it = cur.ifThen || {};
+    const ift = el('details', 'card sch-card');
+    ift.open = ifThenOpen;
+    ift.addEventListener('toggle', () => { ifThenOpen = ift.open; });
+    ift.append(el('summary', 'body-strong', 'If-then step'));
+    if (P.ifThen) ift.append(el('p', 'body', P.ifThen));
+    const row = el('div', 'tool-controls');
+    const ev = [];
+    const field = (label, type, value) => {
+      const f = el('label', 'tool-field');
+      const i = el('input', 'field-input');
+      i.type = type; i.value = value || '';
+      if (type === 'text') i.maxLength = saved.MAX_IF;
+      f.append(el('span', 'caption-label', label), i);
+      row.append(f);
+      return i;
+    };
+    const ob = field('If', 'text', it.obstacle), ac = field('Then I will', 'text', it.action), by = field('By', 'date', it.date);
+    const acts = downloadIcs(ev, 'atlas-if-then.ics');
+    const sync = () => {
+      const v = { obstacle: ob.value.trim(), action: ac.value.trim(), date: by.value };
+      ev.length = 0;
+      if (v.action && v.date) ev.push({ start: v.date, title: v.obstacle ? `If ${v.obstacle}, then I will ${v.action}` : v.action, detail: `Plan: ${cur.name}`, source: 'mine' });
+      acts.style.display = ev.length ? '' : 'none';
+      return v;
+    };
+    [ob, ac, by].forEach((i) => i.addEventListener('input', () => saved.setIfThen(cur.id, sync())));
+    sync();
+    ift.append(row, acts);
+    root.append(ift);
 
     // Your own criteria, weighted, and each plan rated against them.
     const crit = el('div', 'card');
@@ -520,7 +598,7 @@ const Tools = (() => {
     addRow.append(cinField, add);
     crit.append(addRow, note);
     const slotKeys = ['ra', 'rb', 'rc'];
-    const compared = pickPlans(plans, slotKeys.map((k) => q.get(k)), 3);
+    const compared = pickPlans(saved.byRank(plans), slotKeys.map((k) => q.get(k)), 3);
     if (plans.length > 3) {
       const slots = el('div', 'tool-controls');
       compared.forEach((p, i) => slots.append(select(`Plan ${'ABC'[i]}`, plans.filter((x) => x === p || !compared.slice(0, i).includes(x)).map((x) => option(x.id, x.name, x === p)),
@@ -634,7 +712,7 @@ const Tools = (() => {
     events.forEach((e) => {
       lines.push('BEGIN:VEVENT', `UID:atlas-${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
         `DTEND;VALUE=DATE:${e.end ? next(e.end) : next(e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
-        `DESCRIPTION:${esc([e.detail, `Source: Minerva ${e.source === 'handbook' ? 'Undergraduate Student Handbook' : 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
+        `DESCRIPTION:${esc([e.detail, e.source === 'mine' ? '' : `Source: Minerva ${{ handbook: 'Undergraduate Student Handbook', admissions: 'admissions pages', blog: 'blog' }[e.source] || 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n');
@@ -670,30 +748,72 @@ const Tools = (() => {
     return latest ? latest.role : '';
   }
 
-  function renderCalendar(root, saved) {
-    root.textContent = '';
-    if (!CAL) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
-    const q = new URLSearchParams(window.location.search);
-    const thisYear = new Date().getFullYear();
-    const years = [0, 1, 2, 3, 4].map((k) => thisYear - 3 + k);
-    const asked = Number(q.get('start'));
-    const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), recentRole(saved) === 'applicant');
-    const head = el('div', 'tool-controls');
-    head.append(select('I started at Minerva in fall', years.map((y) => option(String(y), String(y), y === startYear)),
-      (v) => { setQuery({ start: v }); renderCalendar(root); }).wrap);
-    root.append(head);
-    const fromRules = (CAL.rules || []).flatMap((rule) => ruleDates(rule, startYear));
-    const all = [...(CAL.events || []).map((e) => Object.assign({}, e)), ...fromRules].sort((a, b) => a.start.localeCompare(b.start));
-    const dl = el('button', 'btn btn-primary', 'Add to my calendar (.ics)'); dl.type = 'button';
-    dl.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([icsFor(all)], { type: 'text/calendar' }));
-      a.download = `atlas-minerva-dates-class-of-${startYear + 4}.ics`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const CAL_TABS = ['applying', 'minerva'];
+  // ?tab= wins; else an applicant opens Applying and everyone else At Minerva.
+  const calendarTab = (asked, role) => (CAL_TABS.includes(asked) ? asked : role === 'applicant' ? 'applying' : 'minerva');
+
+  const SHORT = { admissions: 'Admissions', aid: 'Financial aid', admitWelcome: 'Admit welcome', parents: 'Parents', blog: 'Blog' };
+  const ROUND_DATES = [['admissionsDeadline', 'admission deadline', 'deadline'], ['aidDeadline', 'aid deadline', 'deadline'], ['decisionBy', 'decision by', 'other']];
+  // Minerva's admissions dates as calendar events. Its pages name exact days
+  // without a year, so none is "about"; a relative date ("10 days") has no day to list.
+  // A disputed deadline lists the first side's day and carries the others (owner
+  // decision D1: January 12 first); each other side keeps its own day in the .ics only.
+  function admissionEvents(adm) {
+    const out = [];
+    const add = (d, title, category, keys, extra) => d.start && out.push(Object.assign({ start: d.start, title, category, source: 'admissions', keys, read: adm.readOn, detail: extra && extra.quote }, extra));
+    const others = (r) => adm.conflicts.find((c) => c.id === r.conflict).sides.slice(1);
+    adm.rounds.forEach((r) => ROUND_DATES.forEach(([k, label, category]) => add(r[k], `${r.round}: ${label}`, category, r.sources,
+      k === 'admissionsDeadline' && r.conflict ? { flag: 'sources differ', others: others(r), detail: others(r).map((side) => `sources differ: “${side.quote}”`).join(' ') } : {})));
+    add(adm.cssProfileOpens, 'CSS Profile opens', 'other', adm.cssProfileOpens.sources, { quote: adm.cssProfileOpens.quote });
+    adm.afterDecision.forEach((a) => add(a, a.what, 'other', a.sources, { quote: a.quote }));
+    adm.conflicts.forEach((c) => c.sides.slice(1).forEach((side) => add(side, `${c.what} (${SHORT[side.sources[0]]})`, 'deadline', side.sources, { quote: side.quote, flag: 'sources differ', disputes: true, source: side.sources[0] === 'blog' ? 'blog' : 'admissions' })));
+    return out.sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  const SHORTLIST_KEY = 'atlas_shortlist';
+  const MARKS = ['interested', 'applied'];
+  function marks() { const m = stored(SHORTLIST_KEY); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; }
+  function setMark(name, state) {
+    const m = marks();
+    if (MARKS.includes(state)) m[name] = state; else delete m[name];
+    return writeStored(SHORTLIST_KEY, m);
+  }
+  const markedCount = (items) => { const m = marks(); return items.filter((it) => m[it.name]).length; };
+  // From a backup file: keep the marks here, add the ones the file has that are not.
+  function restoreShortlist(file) {
+    if (!file || typeof file !== 'object' || Array.isArray(file)) return;
+    const mine = marks();
+    Object.entries(file).slice(0, 100).forEach(([name, state]) => { if (name.length <= 100 && MARKS.includes(state) && !mine[name]) mine[name] = state; });
+    writeStored(SHORTLIST_KEY, mine);
+  }
+
+  function extLink(label, url, cls) { const a = el('a', cls || null, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+  const srcLink = (k, sources) => extLink(SHORT[k] + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url);
+
+  function calRow(e, past, when, sources) {
+    const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
+    const w = when || shortDay(e.start) + (e.end ? ` to ${shortDay(e.end)}` : '');
+    row.append(el('span', 'caption cal-when', (e.approximate ? 'about ' : '') + w), el('span', 'body', e.title));
+    if (e.keys) {
+      const links = el('span', 'caption cal-links');
+      if (e.flag) links.append(`${e.flag}: `);
+      e.keys.forEach((k, i) => { if (i) links.append(', '); links.append(extLink(SHORT[k], sources[k].url)); });
+      if (e.read) links.append(` · read ${readDate(e.read)}`);
+      row.append(links);
+    } else row.append(el('span', 'caption cal-cat', e.category || ''));
+    if (e.quote) row.append(el('span', 'caption cal-quote', `“${e.quote}”`));
+    (e.others || []).forEach((side) => {
+      const q = el('span', 'caption cal-quote', `“${side.quote}” `);
+      side.sources.forEach((k, i) => { if (i) q.append(', '); q.append(srcLink(k, sources)); });
+      row.append(q);
     });
-    const acts = el('div', 'pw-actions'); acts.append(dl);
-    root.append(acts, el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'));
+    return row;
+  }
+
+  // Dated events by month, past ones muted, with a line at today.
+  function calList(all, sources) {
     let month = '';
     let todayShown = false;
     const today = iso(new Date());
@@ -708,12 +828,59 @@ const Tools = (() => {
         list.append(t);
       }
       if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))); }
-      const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
-      const when = new Date(`${e.start}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + (e.end ? ` to ${new Date(`${e.end}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : '');
-      row.append(el('span', 'caption cal-when', (e.approximate ? 'about ' : '') + when), el('span', 'body', e.title), el('span', 'caption cal-cat', e.category || ''));
-      list.append(row);
+      list.append(calRow(e, past, '', sources));
     });
-    root.append(list);
+    return list;
+  }
+
+  function downloadIcs(events, filename) {
+    const dl = el('button', 'btn btn-primary', 'Add to my calendar (.ics)'); dl.type = 'button';
+    dl.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([icsFor(events)], { type: 'text/calendar' }));
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    const acts = el('div', 'pw-actions'); acts.append(dl);
+    return acts;
+  }
+
+  function renderCalendar(root, saved) {
+    root.textContent = '';
+    if (!CAL) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    const q = new URLSearchParams(window.location.search);
+    const tab = calendarTab(q.get('tab'), recentRole(saved));
+    const tabs = el('div', 'pw-tabs cal-tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'Deadlines for');
+    [['applying', 'Applying'], ['minerva', 'At Minerva']].forEach(([id, label]) => {
+      const b = el('button', `pw-tab${id === tab ? ' is-selected' : ''}`, label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(id === tab));
+      b.addEventListener('click', () => {
+        if (id === tab) return;
+        if (typeof Haptics !== 'undefined') Haptics.selection();
+        setQuery({ tab: id });
+        renderCalendar(root, saved);
+        root.querySelector('.cal-tabs [aria-pressed="true"]').focus();
+      });
+      tabs.append(b);
+    });
+    root.append(tabs);
+    if (tab === 'applying') { renderApplying(root); return; }
+    const thisYear = new Date().getFullYear();
+    const years = [0, 1, 2, 3, 4].map((k) => thisYear - 3 + k);
+    const asked = Number(q.get('start'));
+    const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), recentRole(saved) === 'applicant');
+    const head = el('div', 'tool-controls');
+    head.append(select('I started at Minerva in fall', years.map((y) => option(String(y), String(y), y === startYear)),
+      (v) => { setQuery({ start: v }); renderCalendar(root, saved); }).wrap);
+    root.append(head);
+    const fromRules = (CAL.rules || []).flatMap((rule) => ruleDates(rule, startYear));
+    const all = [...(CAL.events || []).map((e) => Object.assign({}, e)), ...fromRules].sort((a, b) => a.start.localeCompare(b.start));
+    root.append(downloadIcs(all, `atlas-minerva-dates-class-of-${startYear + 4}.ics`), el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'));
+    root.append(calList(all));
     if ((CAL.conflicts || []).length) {
       const cf = el('div', 'card');
       cf.append(el('h2', 'section-header', 'Where Minerva\'s own sources disagree'));
@@ -731,19 +898,28 @@ const Tools = (() => {
     }
     if (SCH && SCH.items.length) {
       const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `External scholarships Minerva lists (${SCH.items.length})`),
+      const summary = el('summary', 'section-header');
+      const count = () => { const n = markedCount(SCH.items); return `External scholarships Minerva lists (${SCH.items.length})${n ? ` · ${n} marked` : ''}`; };
+      summary.textContent = count();
+      card.append(summary,
         el('p', 'caption', `${SCH.note} Deadlines are as Minerva lists them, without a year, so they are not in the .ics file. Check each program's page.`));
       const ul = el('ul', 'sch-list');
+      const mine = marks();
       scholarshipTimeline(SCH.items, new Date()).forEach(({ item: it, mark }) => {
-        const li = el('li', 'body');
-        li.append(it.url ? (() => { const a = el('a', 'body-strong', it.name); a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; return a; })() : el('span', 'body-strong', it.name));
+        const li = el('li', 'body sch-item');
+        const main = el('div', 'sch-main');
+        main.append(it.url ? extLink(it.name, it.url, 'body-strong') : el('span', 'body-strong', it.name));
         const meta = [it.deadlineText, mark, it.eligibility].filter(Boolean).join(' · ');
-        if (meta) li.append(el('span', 'caption sch-meta', meta));
+        if (meta) main.append(el('span', 'caption sch-meta', meta));
+        const pick = el('select', 'field-input sch-mark');
+        pick.setAttribute('aria-label', `Your mark for ${it.name}`);
+        [['', 'Not marked'], ['interested', 'Interested'], ['applied', 'Applied']].forEach(([v, label]) => pick.append(option(v, label, v === (mine[it.name] || ''))));
+        pick.addEventListener('change', () => { setMark(it.name, pick.value); summary.textContent = count(); });
+        li.append(main, pick);
         ul.append(li);
       });
       const srcp = el('p', 'caption pw-source');
-      const a = el('a', null, SCH.source.label); a.href = SCH.source.url; a.target = '_blank'; a.rel = 'noopener';
-      srcp.append(el('span', 'caption-label', 'Source: '), a, ` · read ${readDate(SCH.readOn)}`);
+      srcp.append(el('span', 'caption-label', 'Source: '), extLink(SCH.source.label, SCH.source.url), ` · read ${readDate(SCH.readOn)}`);
       card.append(ul, srcp);
       root.append(card);
     }
@@ -771,13 +947,75 @@ const Tools = (() => {
       card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${readDate(SITES.readOn)}.`));
       root.append(card);
     }
+    if (STAY && STAY.lines.length) {
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
+      const ul = el('ul', 'sch-list');
+      STAY.lines.forEach((l) => {
+        const li = el('li', 'body', `“${l.quote}”`);
+        const meta = el('span', 'caption sch-meta');
+        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
+        li.append(meta);
+        ul.append(li);
+      });
+      const srcp = el('p', 'caption pw-source');
+      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
+      card.append(ul, srcp);
+      root.append(card);
+    }
     const src = el('p', 'caption pw-source');
-    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); const a = el('a', null, s.label); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; src.append(a); });
+    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
+    root.append(src);
+  }
+
+  function renderApplying(root) {
+    if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    const events = admissionEvents(ADM);
+    const keys = new Set(events.flatMap((e) => e.keys));
+    root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
+    const note = el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `);
+    ADM.roundsNote.sources.forEach((k, i) => { if (i) note.append(', '); note.append(extLink(SHORT[k], ADM.sources[k].url)); });
+    root.append(note, calList(events.filter((e) => !e.disputes), ADM.sources));
+    const undated = ADM.afterDecision.filter((a) => !a.start);
+    if (undated.length) {
+      const card = el('details', 'card sch-card');
+      card.append(el('summary', 'section-header', `No fixed date (${undated.length})`));
+      undated.forEach((a) => card.append(calRow({ title: a.what, keys: a.sources, quote: a.quote, read: ADM.readOn }, false, 'No fixed date', ADM.sources)));
+      root.append(card);
+    }
+    const cf = el('details', 'card sch-card');
+    cf.append(el('summary', 'section-header', `Where Minerva's own pages disagree (${ADM.conflicts.length})`));
+    const ul = el('ul', 'conflict-list');
+    ADM.conflicts.forEach((c) => {
+      const li = el('li', 'body');
+      li.append(el('span', 'body-strong', c.what));
+      const sub = el('ul', 'conflict-sides');
+      c.sides.forEach((side) => {
+        const item = el('li', 'body', `“${side.quote}” `);
+        side.sources.forEach((k, i) => {
+          keys.add(k);
+          if (i) item.append(', ');
+          item.append(srcLink(k, ADM.sources));
+        });
+        sub.append(item);
+      });
+      li.append(sub);
+      ul.append(li);
+    });
+    cf.append(ul);
+    root.append(cf);
+    const src = el('p', 'caption pw-source');
+    [...keys].forEach((k, i) => { if (i) src.append(' · '); src.append(extLink(ADM.sources[k].label, ADM.sources[k].url)); });
+    src.append(` · read ${readDate(ADM.readOn)}`);
     root.append(src);
   }
 
   let SCH = null;
   let SITES = null;
+  let ADM = null;
+  let STAY = null;
+  function setAdmissions(d) { ADM = d; }
+  function setStayOnTrack(d) { STAY = d; }
   function setScholarshipSites(d) { SITES = d; }
   function setCalendar(cal) { CAL = cal; }
   function setScholarships(sch) { SCH = sch; }
@@ -788,7 +1026,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY };
+  return { init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, scholarshipTimeline, defaultStartYear, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY };
 })();
 
 if (typeof module !== 'undefined') module.exports = Tools;

@@ -65,6 +65,27 @@
       "kind": "html",
       "sha256": "5564fcac2edb08aab9b6f8bb4206035a4bb278a8928ac45ee73abb1481bfcdbe",
       "notes": "data/catalog/rotation.json (Cities 3 and 4 to be announced)"
+    },
+    {
+      "label": "Undergraduate Admissions",
+      "url": "https://www.minerva.edu/undergraduate/admissions/",
+      "kind": "html",
+      "sha256": "bc9708507df9fd76bfdad8cf18418182210ead1cf361e7610fa300b7ee641049",
+      "notes": "data/catalog/admissions.json (rounds, binding option, early round name, contacts)"
+    },
+    {
+      "label": "Blog: Applying to Minerva? 5 Tips Before You Hit Submit",
+      "url": "https://www.minerva.edu/blog/applying-to-minerva-5-tips-before-you-hit-submit/",
+      "kind": "html",
+      "sha256": "b9ac427715cbe52007b87f23f9213b51d9dd4fb508f00dc3813814c877102fe6",
+      "notes": "data/catalog/admissions.json (RD I Jan. 5, 2027 conflict, application tips)"
+    },
+    {
+      "label": "Graduate Programs (masters/ redirects to graduate/mda/)",
+      "url": "https://www.minerva.edu/graduate/",
+      "kind": "html",
+      "sha256": "4970b16324274005c7f77f0237182f39afdb3b685c2604811d68ff1a451db5b9",
+      "notes": "data/catalog/masters.json (MDA and CDA sentences)"
     }
   ]
 }
