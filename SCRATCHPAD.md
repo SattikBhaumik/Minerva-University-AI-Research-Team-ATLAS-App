@@ -227,6 +227,7 @@ anything (Pillow missing; a crash exits 1 like "differences"): fixed by
 installing Pillow and failing unless compare.py prints its result line,
 checked on a planted crash. Then identical code still differed by 1 or 2
 screenshots on GitHub (2 pixels, a sidebar icon mid color fade): a 4x CPU
-slowdown reproduced it, and golden screenshots now use Playwright's
-`animations: 'disabled'` (6 of 6 repeats identical). No site files
-changed, so no version bump.
+slowdown reproduced variation, so golden screenshots now use Playwright's
+`animations: 'disabled'`; that alone left 1 difference, always the desktop
+home shot (the first page painted), so each recording now warms up with one
+unrecorded load. No site files changed, so no version bump.

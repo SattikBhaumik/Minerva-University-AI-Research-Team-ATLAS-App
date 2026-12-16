@@ -1856,11 +1856,12 @@ request claims to change nothing.
   with exit 1 (the same code as "differences found"), and the step went
   green having compared nothing. The workflow now installs Pillow and
   fails when the result line is absent.
-- Screenshots are taken with Playwright's `animations: 'disabled'`, which
-  finishes every transition first. Before that, two recordings of the same
-  code on GitHub differed by 1 or 2 pictures (2 pixels each, an icon in the
-  sidebar caught mid color fade); a 4x CPU slowdown reproduced the
-  variation locally, and the option removed it (6 of 6 shots identical).
+- Two recordings of the same code on GitHub differed by 1 or 2
+  screenshots, always the desktop home shot (2 pixels of a sidebar icon),
+  which is the first page each recording paints. Screenshots now use
+  Playwright's `animations: 'disabled'` (a 4x CPU slowdown showed run-to-run
+  variation that the option removed), and each recording loads the site
+  once, unrecorded, before its first screenshot.
 - A screen added to `index.html` is checked without editing the gate; a
   click-only state whose control is removed is noted, not failed.
 - `docs/MAINTAINING.md` is the handoff: the owner rules and what holds

@@ -139,15 +139,17 @@ async function screens(browser) {
   }
 }
 
-// Screenshots finish every CSS transition and animation first: on a slow CI
-// runner a 120 ms color fade could still be running when the shot fired, and
-// two recordings of the same code differed by a few pixels (DECISIONS.md 071).
+// Screenshots finish every CSS transition and animation first, so a fade still
+// running on a slow CI runner is never captured (DECISIONS.md 071).
 const SHOT = { fullPage: true, animations: 'disabled' };
 
 async function shots(browser) {
   const runs = [[375, 'light'], [1280, 'light'], [375, 'dark'], [1280, 'dark']];
   for (const [width, scheme] of runs) {
     const { context, page } = await newPage(browser, { width, height: 2600, scheme, storage: RICH });
+    // Warm-up, not recorded: on GitHub's runners the first page a fresh
+    // browser paints drew two sidebar icon pixels differently run to run.
+    await page.goto(BASE); await settle(page);
     for (const v of VIEWS) {
       await page.goto(BASE + v);
       await settle(page);
