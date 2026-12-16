@@ -315,7 +315,10 @@ const Pathways = (() => {
           b.setAttribute('aria-selected', String(on));
           b.classList.toggle('is-selected', on);
         });
-        placeIndicator(button, animate && Boolean(prev) && !reduceMotion());
+        // A replay picks every row in one task; reading layout here would force
+        // a layout per row, so unanimated picks place the underline next frame.
+        if (animate) placeIndicator(button, Boolean(prev) && !reduceMotion());
+        else requestAnimationFrame(() => placeIndicator(buttons.find((b) => b.classList.contains('is-selected')), false));
         if (animate && prev !== button) {
           if (typeof Haptics !== 'undefined') Haptics.selection();
           if (!reduceMotion() && button.animate) {

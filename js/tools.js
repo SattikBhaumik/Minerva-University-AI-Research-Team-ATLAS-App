@@ -885,7 +885,7 @@ const Tools = (() => {
 
   function renderCalendar(root, saved) {
     root.textContent = '';
-    if (!CAL) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    if (!CAL) { root.append(el('p', 'body data-pending', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
     const q = new URLSearchParams(window.location.search);
     const tab = calendarTab(q.get('tab'), recentRole(saved));
     const tabs = el('div', 'pw-tabs cal-tabs');
@@ -1025,7 +1025,7 @@ const Tools = (() => {
   }
 
   function renderApplying(root) {
-    if (!ADM) { root.append(el('p', 'body', 'The calendar is loading or could not be loaded. Reload to try again.')); renderScholarships(root); return; }
+    if (!ADM) { root.append(el('p', 'body data-pending', 'The calendar is loading or could not be loaded. Reload to try again.')); renderScholarships(root); return; }
     const events = admissionEvents(ADM);
     const keys = new Set(events.flatMap((e) => e.keys));
     const listed = events.filter((e) => !e.disputes);

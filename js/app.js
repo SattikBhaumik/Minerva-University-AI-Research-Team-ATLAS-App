@@ -184,12 +184,25 @@
     glossary: { get: () => API.getGlossary(), set: (d) => Guides.setData('glossary', d), view: 'faq' },
   };
   const lazyStarted = new Set();
+  // Files still on their way. The open screen is drawn once, when its last
+  // file lands, and its footer stays hidden until then, so nothing below the
+  // content jumps as each file arrives.
+  const inFlight = new Set();
+  const loadingFor = (view) => [...inFlight].some((k) => [].concat(LAZY[k].view).includes(view));
+  const syncLoading = () => $('main-content')?.classList.toggle('data-loading', loadingFor(currentView));
   function loadOnce(key) {
     if (lazyStarted.has(key)) return;
     lazyStarted.add(key);
+    inFlight.add(key);
+    syncLoading();
     const l = LAZY[key];
-    l.get().then((d) => { l.set(d); if ([].concat(l.view).includes(currentView)) renderTool(currentView); })
-      .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); });
+    l.get().then((d) => { l.set(d); })
+      .catch((err) => { lazyStarted.delete(key); console.log(`${key} load failed`, err); })
+      .finally(() => {
+        inFlight.delete(key);
+        syncLoading();
+        if ([].concat(l.view).includes(currentView) && !loadingFor(currentView)) renderTool(currentView);
+      });
   }
   // The calendar is fetched once, when Deadlines or Weekly workload opens or a
   // tool loads. The catalog follows when a tool opens or the browser is idle
@@ -224,6 +237,7 @@
     else setTimeout(loadToolData, 2000);
   }
   function renderTool(name) {
+    syncLoading();
     if (!toolsReady && CATALOG_VIEWS.includes(name)) { loadToolData(); return; }
     if (name === 'calendar' || name === 'week') loadCalendar();
     const root = $(`${name}-root`);
