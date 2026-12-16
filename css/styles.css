@@ -306,7 +306,8 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .view-inner { max-width: 640px; margin: 0 auto; }
 main:has(> .view:not([hidden]) [id$="-root"]:empty) > .site-footer,
 main:has(> .view:not([hidden]) [id$="-root"] > .spinner) > .site-footer,
-main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer { display: none; }
+main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer,
+main.data-loading > .site-footer { display: none; }
 
 /* ---- The six-level type ramp (sizes and weights from the tokens) ---- */
 .view-heading, .section-header, .sidebar-title { font-family: var(--font-display); letter-spacing: -0.005em; }
@@ -760,6 +761,9 @@ details[open]::details-content { block-size: auto; }
 /* ---- Guide me tour (js/tour.js) ---- */
 .view-head { position: relative; }
 .help-wrap { display: inline-flex; align-self: flex-start; margin-right: auto; margin-top: calc((var(--type-page-title-size) * 1.2 - 32px) / 2); }
+/* Until js/tour.js adds the "?" (after the pathway data loads), the heading
+   keeps the button's 32px and the row gap, so the title does not rewrap. */
+.view-head:not(:has(.help-wrap)) > .view-heading { margin-right: calc(32px + var(--space-3)); }
 .help-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-background); color: var(--color-text-muted); cursor: pointer; }
 .help-btn:hover, .help-btn[aria-expanded="true"] { color: var(--color-primary); border-color: var(--color-primary); }
 .help-pop {

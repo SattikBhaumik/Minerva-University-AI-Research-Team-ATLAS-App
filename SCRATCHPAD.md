@@ -205,3 +205,21 @@ and every `toLocaleDateString` (now `'en-US'`) changed; tests updated
 first and seen to fail. Checked in Chromium under en-US, en-GB and de-DE:
 no day-first or ISO date on any screen (DECISIONS 066). Version
 2026-12-12.5.
+
+**2026-12-16: three smoothness fixes.** Found: PRs #57 (JSON-LD names a
+student project) and #58 (report "Fast authentic UI design techniques")
+merged. Owner said yes to the report's three ATLAS fixes. Measured with
+the researcher's scripts (4x CPU, slow 4G with gzip): the Deadlines
+footer jumped 0.21 (375 px) and 0.13 (1280 px) as files arrived; the
+"?" help button shifted headings 0.035 at 375 px; opening a saved plan
+took 88 to 112 ms median with about 60 ms of forced layout. Fixed: the
+open screen's footer stays hidden while its files load and the screen is
+drawn once when the last one lands (`js/app.js` loadOnce, `main.data-loading`);
+the two Deadlines loading lines carry `data-pending`; the heading keeps
+the "?" button's room until it arrives (`css/styles.css`); an unanimated
+tab pick places its underline in the next frame instead of reading
+layout per row (`js/pathways.js` select). After: 0 shift on Deadlines,
+FAQ and Cost at both widths, 0 help shift, saved-plan open 72 to 84 ms
+median with about 2 ms of layout reads in script (the rest is the one
+layout the final scroll needs). Underlines checked on all 8 replayed
+rows; axe 0 and no errors on 13 screens. Version 2026-12-16.2.
