@@ -54,8 +54,8 @@
      where to announce
   3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack)
      and submit `sitemap.xml` in Google Search Console
-  4. Still to build from that report: low-cost internationalization and
-     a maintainer handoff note
+  4. Still to build from that report: low-cost internationalization
+     (the maintainer handoff note is `docs/MAINTAINING.md`)
   5. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
      project identity sections
 - **Open questions**: none beyond the owner decisions above. (The early
@@ -189,26 +189,7 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-16 (evening): ink accent and a calmer sidebar.** Found: PR #60
-merged, live on 2026-12-16.3. Owner asked to see the UI report's
-lessons as screenshots first, with no code change. Mocked on the real
-screens: three looks, each moving one of cream, serif and clay (white
-paper, ink blue accent, Atkinson Hyperlegible Next headings; all 88 text
-pairs AA), and four patterns (calmer chrome, phone bottom sheet, jump
-menu, skeleton with an undo toast). Owner: "Build ink and chrome".
-Built: the ink blue accent through `design-tokens.json` for every
-platform; the sidebar on the page background with muted items and a
-quiet current-screen fill with a 3 px accent edge; small labels in
-their source case at weight 600; one filled button on the finished path
-(DECISIONS 069). Verified: every unit suite and repo check passes,
-token contrast holds, axe 0 on 44 page checks (11 screens, light and
-dark, 375 and 1280 px); golden master against main: 64 files, 4
-differences, all that one button's class; screenshots checked by eye.
-Native token files were regenerated but not built here. The bottom
-sheet, jump menu, skeleton and toast stay mocked, not chosen. Version
-2026-12-16.4.
-
-**2026-12-16 (latest): the modern pass.** Found: PR #61 merged, live on
+**2026-12-16 (night): the modern pass.** Found: PR #61 merged, live on
 2026-12-16.4. Owner: "do the best ... modern with modern UI, dynamic
 effects all of it", fast and smooth. Ran deep research (report "Fast
 dynamic UI effects for ATLAS": crafted effects, native browser support
@@ -227,3 +208,21 @@ of main; TV check unchanged; code-review (high) found 2 issues, both
 fixed. Not built: the phone bottom sheet (reasons in 070). Owner to
 try: Undo and the jump menu with VoiceOver or TalkBack. Version
 2026-12-16.5.
+
+**2026-12-16 (latest): a browser gate and a handoff note.** Found: PR #62
+merged, live on 2026-12-16.5; the golden master and axe ran only when
+the agent ran them. Owner: "build the CI gate and the handoff note".
+Built (DECISIONS 071): `.github/workflows/browser-checks.yml` with
+`tools/browser_gate.cjs` (axe and page errors, 74 page checks, planted
+alt-text and thrown-error controls), `tools/tv_compat_delta.py` (new
+old-TV findings only), and the golden master for base and change
+(reports; fails only with the `same-behavior` label). Wrote
+`docs/MAINTAINING.md`. Verified locally: the gate passes on main and
+fails on a planted low-contrast copy (37 problems); the TV delta passes
+on identical trees and fails on a planted `inset`; the workflow's own
+shell steps ran end to end, and the golden step reported 208
+differences without the label, failed with it, and passed with it on
+identical runs. The first GitHub run went green without comparing
+anything (Pillow missing; a crash exits 1 like "differences"): fixed by
+installing Pillow and failing unless compare.py prints its result line,
+checked on a planted crash. No site files changed, so no version bump.

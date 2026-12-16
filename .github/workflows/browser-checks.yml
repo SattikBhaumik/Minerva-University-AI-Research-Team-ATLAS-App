@@ -1,0 +1,137 @@
+# Runs ATLAS in a real browser on every pull request and every push to main.
+# Three checks fail the change, because each one is always a regression:
+#   - an axe (WCAG 2.2 A and AA) violation or a page or console error on any
+#     screen, light or dark, at 375 and 1280 px, or in the states a click
+#     reaches (tools/browser_gate.cjs; two planted mistakes must be caught first);
+#   - a TV-compatibility finding the base branch did not have
+#     (tools/tv_compat_delta.py; the older findings are known and listed).
+# The golden master (tools/golden/) records the base and the change and puts
+# every difference in the run summary and an artifact. Most changes alter the
+# screen on purpose, so it reports; it fails only when the pull request has the
+# `same-behavior` label, the claim that nothing a visitor sees or does changes
+# (a refactor). See docs/MAINTAINING.md.
+
+name: Browser checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same pull request replaces the older run.
+concurrency:
+  group: browser-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PW_VERSION: '1.63.0'
+      AXE_VERSION: '4.14.1'
+      PILLOW_VERSION: '13.0.0'
+      SAME_BEHAVIOR: ${{ contains(github.event.pull_request.labels.*.name, 'same-behavior') }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # tools/golden/compare.py compares screenshots with Pillow.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Pillow (pinned)
+        run: python3 -m pip install --quiet "pillow==$PILLOW_VERSION"
+      - name: Install Chromium, Playwright and axe-core (pinned)
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PW_VERSION" "axe-core@$AXE_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      # The base is the pull request's base, the previous main on a push, or
+      # the parent commit when run by hand.
+      - name: Check out the base for comparison
+        run: |
+          base="$BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git rev-parse HEAD~1)"
+          fi
+          echo "Base: $base"
+          git worktree add --detach "$RUNNER_TEMP/base" "$base"
+      - name: Serve the change and the base
+        run: |
+          python3 -m http.server 8781 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/serve-head.log" 2>&1 &
+          python3 -m http.server 8782 --bind 127.0.0.1 --directory "$RUNNER_TEMP/base" > "$RUNNER_TEMP/serve-base.log" 2>&1 &
+          for port in 8781 8782; do
+            for i in $(seq 1 30); do
+              if curl -sf "http://127.0.0.1:$port/" > /dev/null; then break; fi
+              sleep 0.5
+            done
+            curl -sf "http://127.0.0.1:$port/" > /dev/null
+          done
+      - name: Every screen has zero axe violations and zero page errors
+        run: node tools/browser_gate.cjs http://127.0.0.1:8781/
+      - name: No new TV-compatibility finding
+        if: ${{ !cancelled() }}
+        run: python3 tools/tv_compat_delta.py "$RUNNER_TEMP/base"
+      - name: Record the golden master for the base and the change
+        id: record
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/golden/golden.cjs "$RUNNER_TEMP/golden-base" http://127.0.0.1:8782/
+          node tools/golden/golden.cjs "$RUNNER_TEMP/golden-change" http://127.0.0.1:8781/
+      - name: Compare them (fails only with the same-behavior label)
+        if: ${{ !cancelled() && steps.record.outcome == 'success' }}
+        run: |
+          set +e
+          python3 tools/golden/compare.py "$RUNNER_TEMP/golden-base" "$RUNNER_TEMP/golden-change" --max 40 > "$RUNNER_TEMP/golden-diff.txt" 2>&1
+          rc=$?
+          set -e
+          last="$(tail -n 1 "$RUNNER_TEMP/golden-diff.txt")"
+          # compare.py exits 1 for differences, and so does a Python crash: only
+          # its own result line counts as a comparison that ran.
+          if ! printf '%s\n' "$last" | grep -Eq '^[0-9]+ files compared, [0-9]+ difference\(s\)$'; then
+            cat "$RUNNER_TEMP/golden-diff.txt"
+            echo "::error::The comparison did not run (exit $rc): $last"
+            exit 1
+          fi
+          {
+            echo "### Golden master: base against this change"
+            echo
+            echo "$last"
+            echo
+            if [ "$rc" -ne 0 ]; then
+              echo '<details><summary>First differences</summary>'
+              echo
+              echo '```diff'
+              head -n 150 "$RUNNER_TEMP/golden-diff.txt"
+              echo '```'
+              echo '</details>'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$last"
+          # The first differences in the log too, readable without the artifact.
+          if [ "$rc" -ne 0 ]; then head -n 80 "$RUNNER_TEMP/golden-diff.txt"; fi
+          if [ "$rc" -eq 1 ] && [ "$SAME_BEHAVIOR" = "true" ]; then
+            echo "::error::This pull request has the same-behavior label, but the golden master changed: $last"
+            exit 1
+          fi
+          if [ "$rc" -eq 1 ]; then
+            echo "::notice::The golden master changed ($last). Expected for a change to what visitors see; the details are in the summary and the artifact."
+          fi
+      - name: Keep the comparison for review
+        if: ${{ !cancelled() && steps.record.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-master
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/golden-diff.txt
+            ${{ runner.temp }}/golden-base/shots
+            ${{ runner.temp }}/golden-change/shots

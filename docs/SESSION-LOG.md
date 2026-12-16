@@ -3,6 +3,25 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-16 (evening): ink accent and a calmer sidebar.** Found: PR #60
+merged, live on 2026-12-16.3. Owner asked to see the UI report's
+lessons as screenshots first, with no code change. Mocked on the real
+screens: three looks, each moving one of cream, serif and clay (white
+paper, ink blue accent, Atkinson Hyperlegible Next headings; all 88 text
+pairs AA), and four patterns (calmer chrome, phone bottom sheet, jump
+menu, skeleton with an undo toast). Owner: "Build ink and chrome".
+Built: the ink blue accent through `design-tokens.json` for every
+platform; the sidebar on the page background with muted items and a
+quiet current-screen fill with a 3 px accent edge; small labels in
+their source case at weight 600; one filled button on the finished path
+(DECISIONS 069). Verified: every unit suite and repo check passes,
+token contrast holds, axe 0 on 44 page checks (11 screens, light and
+dark, 375 and 1280 px); golden master against main: 64 files, 4
+differences, all that one button's class; screenshots checked by eye.
+Native token files were regenerated but not built here. The bottom
+sheet, jump menu, skeleton and toast stay mocked, not chosen. Version
+2026-12-16.4.
+
 **2026-12-16 (later): shorter, faster code, proven identical.** Found:
 PRs #57 to #59 merged, live on 2026-12-16.2. Owner asked to make the
 code that renders the site "more efficient, faster and shorter while
