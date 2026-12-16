@@ -115,6 +115,8 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           echo "$last"
+          # The first differences in the log too, readable without the artifact.
+          if [ "$rc" -ne 0 ]; then head -n 80 "$RUNNER_TEMP/golden-diff.txt"; fi
           if [ "$rc" -eq 1 ] && [ "$SAME_BEHAVIOR" = "true" ]; then
             echo "::error::This pull request has the same-behavior label, but the golden master changed: $last"
             exit 1
