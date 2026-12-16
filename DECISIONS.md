@@ -1825,3 +1825,36 @@ while scrolling; about 5.6 KB more gzipped.
   sheet near Safari's toolbar is untested on a real iPhone); count-up or
   rolling numbers; reveals on scroll; glass.
 
+---
+
+## 071: A browser checks every pull request; a written page hands ATLAS on
+*Date: 2026-12-16*
+
+Owner, 2026-12-16: "yes, build the CI gate and the handoff note", after
+the advice that the golden master and axe only ran when the agent ran
+them, and that the steps to refresh ATLAS lived in a dozen places.
+
+**Why**: the site was proven correct by hand, run by run; a future change
+by anyone could break a screen reader path, throw on a screen, or break
+old TVs, and nothing would say so. A red check must mean something
+(`docs/CI-FLEET.md`), so only what is always a regression fails: an axe
+violation, a page error, a new TV finding. The golden master changes on
+purpose in most pull requests, so it reports, and fails only when a pull
+request claims to change nothing.
+
+**How to apply**:
+- `.github/workflows/browser-checks.yml` runs on every pull request and
+  push to main: `tools/browser_gate.cjs` (every screen from `index.html`,
+  light and dark, 375 and 1280 px, plus the slim bar, jump menu and both
+  Undo rows; two planted mistakes must be caught first),
+  `tools/tv_compat_delta.py` (no finding the base lacks), and the golden
+  master for base and change with the differences in the run summary and
+  an artifact.
+- Label a refactor `same-behavior`: any golden difference then fails it.
+- A screen added to `index.html` is checked without editing the gate; a
+  click-only state whose control is removed is noted, not failed.
+- `docs/MAINTAINING.md` is the handoff: the owner rules and what holds
+  each, where every dataset comes from, the weekly freshness findings and
+  what to do for each, the steps for a new catalog revision (the revision
+  is named in eleven files), and how to ship.
+
