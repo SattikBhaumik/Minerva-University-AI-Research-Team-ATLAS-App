@@ -69,6 +69,15 @@ test('every course code shown exists in the catalog', () => {
   assert(planted.some((c) => !known.has(c)), 'negative control: an invented code should be caught');
 });
 
+test('the JSON-LD names ATLAS as an unofficial student project, never as a Minerva team', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
+  const creatorOf = (page) => JSON.parse((page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/) || [])[1] || '{}').creator || {};
+  const ok = (c) => /student project/i.test(c.name || '') && /unofficial/i.test(c.name || '') && !/Minerva/i.test(c.name || '');
+  assert(ok(creatorOf(html)), `creator is ${JSON.stringify(creatorOf(html))}`);
+  const old = html.replace(/"creator": \{[^}]*\}/, '"creator": {"@type": "Organization", "name": "Minerva University AI Research Team"}');
+  assert(!ok(creatorOf(old)), 'negative control: the old team name should be caught');
+});
+
 test('sitemap.xml lists every screen once, and index.html names a canonical address', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
   const xml = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf-8');

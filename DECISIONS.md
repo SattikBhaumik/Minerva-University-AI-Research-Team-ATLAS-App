@@ -1673,3 +1673,23 @@ month-first style and the site's US English rule.
 never `undefined`, so a visitor's locale does not change the format.
 Dates typed into data prose use the same form. Tests: `js/notice.test.js`,
 `js/tools.test.js`, `js/guides.test.js`.
+
+---
+
+## 067: The site's search data names ATLAS a student project
+*Date: 2026-12-16*
+
+The JSON-LD `creator` in `index.html` is "ATLAS student project
+(unofficial)", not "Minerva University AI Research Team".
+
+**Why**: owner, 2026-12-16: "rename the JSON-LD creator to a student
+project". Search engines read that block as who made the site; next to
+Minerva's logo (D5) the team name read as Minerva's own (report "ATLAS
+priorities after features shipped", O5). No person's name is used (the
+owner's privacy rule).
+
+**How to apply**: `js/pathways.test.js` fails if the creator stops
+saying "student project" and "unofficial" or names Minerva. The visible
+footer still says "Made by the Minerva University AI Research Team"; that
+is the owner's call, unchanged here. The `offers` block (price 0) also
+stays until the owner decides.
