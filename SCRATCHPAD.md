@@ -225,4 +225,8 @@ differences without the label, failed with it, and passed with it on
 identical runs. The first GitHub run went green without comparing
 anything (Pillow missing; a crash exits 1 like "differences"): fixed by
 installing Pillow and failing unless compare.py prints its result line,
-checked on a planted crash. No site files changed, so no version bump.
+checked on a planted crash. Then identical code still differed by 1 or 2
+screenshots on GitHub (2 pixels, a sidebar icon mid color fade): a 4x CPU
+slowdown reproduced it, and golden screenshots now use Playwright's
+`animations: 'disabled'` (6 of 6 repeats identical). No site files
+changed, so no version bump.
