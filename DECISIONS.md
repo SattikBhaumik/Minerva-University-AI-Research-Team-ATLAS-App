@@ -1768,3 +1768,60 @@ visitor's own answers are the loudest thing on the screen.
   stays `btn-primary` and "Copy link to this path" is a plain `btn`.
 - No words, layout or motion changed. The bottom sheet, jump menu,
   skeleton and undo toast were mocked and not chosen.
+
+---
+
+## 070: Modern, and still fast: motion answers people, depth marks the current question
+*Date: 2026-12-16*
+
+Owner, 2026-12-16: "go ahead and do the best! USE THE BEST DESIGNS you
+have learnt all the while keeping it fast, efficient and smooth ...
+Make this site the best site it can look, modern with modern UI,
+dynamic effects all of it!!!!" Built from `reports/Fast dynamic UI
+effects for ATLAS.md` (new) and `reports/Fast authentic UI design
+techniques.md`.
+
+**Why**: what reads as modern in 2025-2026 is a narrow set of shipped
+values (Radix, Base UI, Emil Kowalski, Rauno Freiberg, Apple), not more
+effects; the slop list (fade-up on every section, hover lifts, count-ups,
+endless glows, shimmer on fast loads) is what reads as generated. So
+every effect here answers something a person did or shows where they
+are, runs on transform and opacity, and has a reduced-motion form.
+Measured against main at 4x CPU: load unchanged (LCP 1.05 to 1.13 s, CLS
+0), interactions within Event Timing's 8 ms rounding, no long frames
+while scrolling; about 5.6 KB more gzipped.
+
+**How to apply**:
+- Depth has one job: only the question being answered now (the last
+  pathway layer) is lifted, by a warm layered shadow on `.pw-card::before`
+  that fades by opacity. No shadow on every card.
+- Type: headings balance (`text-wrap: balance`) and tighten with size
+  (L1 -0.012em, L2 -0.008em, after Apple's New York table); paragraphs
+  use `text-wrap-style: pretty`; one `:focus-visible` ink ring.
+- Undo, never a timer, never a confirm box: deleting a saved plan or
+  clearing the tracker happens at once and leaves an inline Undo where
+  it was, focused, until the next change (`SavedPaths.restore`). A timed
+  toast would fail WCAG 2.2.1 for slow and screen-reader users.
+- Jump menu: Ctrl+K or Cmd+K (never a single key, WCAG 2.1.4) or the
+  search button in the sidebar header; a native `<dialog>` with an APG
+  combobox; nothing until something is typed, at most three rows per
+  group, the count announced after typing pauses; no open animation.
+- Phones: a slim bar with the screen name and Menu slides in once the
+  heading scrolls away (an IntersectionObserver, a zero-height sticky
+  anchor inside `<main>`, never `position: fixed`), with
+  `scroll-padding-top` so focus is never hidden under it; its bottom
+  edge is a scroll-timeline progress line where supported.
+- First load shows a skeleton of the first question after 200 ms, not a
+  spinner; theme changes cross-fade in a view transition with element
+  transitions held off; the appearance switch slides (CSS only, behind
+  `@supports selector(:has(a))`); the "?" popover grows 160 ms from 97
+  percent; accordion content fades in every engine.
+- Old TV Chromium: no `inset`, no comma lists with `:focus-visible`,
+  `color-mix()` only inside `@supports`, and `--ease-spring` falls back
+  to a cubic-bezier where `linear()` is missing
+  (`tools/test_tv_compat.py` output unchanged from main).
+- Not built, and why: a phone bottom sheet for course details (the
+  inline `<details>` is simpler, keeps the path in view, and a top-layer
+  sheet near Safari's toolbar is untested on a real iPhone); count-up or
+  rolling numbers; reveals on scroll; glass.
+

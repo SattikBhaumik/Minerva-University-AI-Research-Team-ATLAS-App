@@ -79,6 +79,7 @@
     const heading = h?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS (unofficial)`;
     setPageMeta(name, heading);
+    aimTopBar(h);
     setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
     // heading (sidebar tools, back and forward; never on first load).
@@ -91,6 +92,7 @@
 
   // The tool views render on show, once the catalog has loaded.
   let pathwaysData = null;
+  let catalogData = null;
   let toolsReady = false;
   let handbookUrl = '';
   // Data only some views read is fetched the first time one of them opens (in
@@ -146,6 +148,7 @@
     if (toolDataStarted || !pathwaysData) return;
     toolDataStarted = true;
     API.getCatalog().then((cat) => {
+      catalogData = cat;
       const pdf = (Object.values(pathwaysData.courseInfo)[0] || { url: '' }).url.split('#')[0];
       Tools.init(cat, pathwaysData, pdf);
       toolsReady = true;
@@ -238,9 +241,27 @@
     // The button that was pressed is now behind the panel: focus moves in.
     if (modal && !wasOpen) $('sidebar-close')?.focus({ preventScroll: true });
   }
+  // Focus goes back to the Menu button that opened the menu: the slim bar's
+  // while it shows, otherwise the open screen's own.
+  let menuOpener = null;
   function closeMenuToButton() {
     setMenu(false);
-    /** @type {HTMLElement | null} */ (document.querySelector('.view:not([hidden]) .menu-btn'))?.focus({ preventScroll: true });
+    const back = menuOpener && $('top-bar')?.contains(menuOpener) && $('top-bar').classList.contains('is-on') ? menuOpener : document.querySelector('.view:not([hidden]) .view-head .menu-btn');
+    /** @type {HTMLElement | null} */ (back)?.focus({ preventScroll: true });
+  }
+
+  // Phones: the slim bar shows once the open screen's heading has scrolled
+  // out of view. One observer, re-aimed at each screen's heading.
+  const topBar = $('top-bar');
+  const barObserver = topBar && window.IntersectionObserver ? new IntersectionObserver(([e]) => {
+    topBar.classList.toggle('is-on', !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0));
+  }, { root: $('main-content') }) : null;
+  function aimTopBar(heading) {
+    if (!barObserver) return;
+    barObserver.disconnect();
+    topBar.classList.remove('is-on');
+    $('top-bar-title').textContent = heading?.textContent || '';
+    if (heading) barObserver.observe(heading);
   }
 
   function setSavedOpen(role, open) {
@@ -366,6 +387,11 @@
   // A passing message, then the usual line again.
   const sayInStorageNote = (text) => { $('storage-note').textContent = text; setTimeout(renderStorage, 4000); };
   let lastSaveFailed = false;
+  // The plan just deleted, kept until the next change to saved plans, so
+  // Undo can bring it back. No timer: an Undo that runs out would fail slow
+  // and screen-reader users (WCAG 2.2.1); a confirm box only asked twice.
+  /** @type {{ entry: any, index: number, at: number } | null} */
+  let undoDelete = null;
   function renderStorage() {
     renderBackupNote();
     const note = $('storage-note');
@@ -389,6 +415,120 @@
     setMenu(false);
   }
 
+  // Jump menu (Ctrl+K or the search button): screens, saved plans and catalog
+  // courses that match what was typed. Nothing shows until something is
+  // typed, and each group stops at three rows, so it never lists the catalog.
+  let jump = null;
+  const JUMP_GROUPS = ['Screens', 'Saved plans', 'Courses'];
+  function jumpMatches(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const roleName = (role) => document.querySelector(`[data-role="${role}"] span`)?.textContent || role;
+    const courses = catalogData?.courses || Object.entries(pathwaysData?.courseInfo || {}).map(([code, c]) => ({ code, title: c.title }));
+    const items = [
+      ...[...document.querySelectorAll('.tool-nav')].map((/** @type {HTMLElement} */ b) => ({ group: 'Screens', label: b.textContent.trim(), meta: '', go: () => showView(b.dataset.view, false, true) })),
+      ...SavedPaths.list().map((p) => ({ group: 'Saved plans', label: p.name, meta: roleName(p.role), go: () => startPath(p.path) })),
+      ...courses.map((c) => ({ group: 'Courses', label: `${c.code} ${c.title}`, meta: '', go: () => { toolQuery.map = `course=${encodeURIComponent(c.code)}`; showView('map', false, true); } })),
+    ];
+    const score = (label) => { const l = label.toLowerCase(); return l.startsWith(q) ? 3 : l.includes(` ${q}`) ? 2 : l.includes(q) ? 1 : 0; };
+    const kept = new Map(JUMP_GROUPS.map((g) => [g, []]));
+    items.map((it) => ({ it, s: score(it.label) })).filter((x) => x.s).sort((a, b) => b.s - a.s)
+      .forEach(({ it }) => { const g = kept.get(it.group); if (g.length < 3) g.push(it); });
+    return JUMP_GROUPS.flatMap((g) => kept.get(g));
+  }
+  function buildJump() {
+    const dialog = el('dialog', 'jump');
+    dialog.setAttribute('aria-label', 'Search ATLAS');
+    const input = /** @type {HTMLInputElement} */ (el('input', 'jump-input'));
+    Object.assign(input, { type: 'text', autocomplete: 'off', spellcheck: false, placeholder: 'Screens, saved plans, courses' });
+    input.setAttribute('aria-label', 'Search ATLAS');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'jump-list');
+    input.setAttribute('aria-expanded', 'false');
+    const field = el('div', 'jump-field');
+    field.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    field.append(input);
+    const list = el('div', 'jump-list');
+    list.id = 'jump-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Matches');
+    const status = el('p', 'caption jump-status');
+    status.setAttribute('role', 'status');
+    dialog.append(field, list, status);
+    document.body.append(dialog);
+    let results = [];
+    let active = 0;
+    let said = 0;
+    const pick = (i) => {
+      active = i;
+      list.querySelectorAll('[role="option"]').forEach((o, n) => o.setAttribute('aria-selected', String(n === i)));
+      const o = $(`jump-opt-${i}`);
+      if (o) { input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    };
+    const go = (i) => { const r = results[i]; if (!r) return; dialog.close(); r.go(); };
+    const render = () => {
+      results = jumpMatches(input.value);
+      list.textContent = '';
+      JUMP_GROUPS.forEach((g) => {
+        const rows = results.filter((r) => r.group === g);
+        if (!rows.length) return;
+        const group = el('div', 'jump-group');
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', g);
+        group.append(el('p', 'caption jump-group-label', g));
+        group.lastElementChild.setAttribute('aria-hidden', 'true');
+        rows.forEach((r) => {
+          const i = results.indexOf(r);
+          const o = el('div', 'jump-opt');
+          o.id = `jump-opt-${i}`;
+          o.setAttribute('role', 'option');
+          o.append(el('span', 'jump-label', r.label));
+          if (r.meta) o.append(el('span', 'caption jump-meta', r.meta));
+          o.addEventListener('click', () => go(i));
+          o.addEventListener('pointermove', () => { if (active !== i) pick(i); });
+          group.append(o);
+        });
+        list.append(group);
+      });
+      input.setAttribute('aria-expanded', String(results.length > 0));
+      // The count is spoken once typing pauses, not on every key (WCAG 4.1.3).
+      clearTimeout(said);
+      said = setTimeout(() => {
+        status.textContent = !input.value.trim() ? '' : results.length ? `${results.length} ${results.length === 1 ? 'match' : 'matches'}` : 'No screen, saved plan or course matches.';
+        status.classList.toggle('sr-only', results.length > 0);
+      }, 300);
+      pick(0);
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', (e) => {
+      if (!results.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pick((active + (e.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length); }
+      if (e.key === 'Enter') { e.preventDefault(); go(active); }
+    });
+    // A click on the dimmed page outside the box closes it.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    // Opened from the phone menu, the dialog hands focus back to a button in
+    // the now-hidden sidebar: send it to the visible Menu button instead.
+    dialog.addEventListener('close', () => {
+      const at = document.activeElement;
+      if (!smallScreen.matches || sidebar?.classList.contains('open') || (at && at !== document.body && !sidebar?.contains(at))) return;
+      const menu = document.querySelector('#top-bar.is-on .menu-btn') || document.querySelector('.view:not([hidden]) .view-head .menu-btn');
+      /** @type {HTMLElement | null} */ (menu)?.focus({ preventScroll: true });
+    });
+    return { dialog, input, render };
+  }
+  function openJump() {
+    if (!jump) jump = buildJump();
+    if (jump.dialog.open) return;
+    loadToolData();
+    setMenu(false);
+    jump.input.value = '';
+    jump.render();
+    jump.dialog.showModal();
+    jump.input.focus();
+  }
+
   function renderSaved() {
     renderStorage();
     const entries = SavedPaths.list();
@@ -397,7 +537,8 @@
       document.querySelector(`[data-saved-count="${role}"]`).textContent = String(mine.length);
       const list = document.querySelector(`[data-saved-list="${role}"]`);
       list.textContent = '';
-      if (!mine.length) list.append(el('li', 'caption saved-empty', 'None saved yet'));
+      const undo = undoDelete && undoDelete.entry.role === role ? undoDelete : null;
+      if (!mine.length && !undo) list.append(el('li', 'caption saved-empty', 'None saved yet'));
       mine.forEach((entry) => {
         const li = el('li', 'saved-item');
         const open = el('button', 'saved-open');
@@ -439,10 +580,12 @@
         });
         const del = iconButton('saved-delete', `Delete saved plan ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>');
         del.addEventListener('click', () => {
-          if (!window.confirm(`Delete "${entry.name}"?`)) return;
+          undoDelete = { entry, index: mine.indexOf(entry), at: entries.indexOf(entry) };
           SavedPaths.remove(entry.id);
           lastSaveFailed = false;
           renderSaved();
+          /** @type {HTMLElement | null} */ (document.querySelector('.saved-undo button'))?.focus();
+          sayInStorageNote(`Deleted "${entry.name}"`);
         });
         // The explorer's own #path= link: choices only, never notes, ranks or if-then words.
         const copy = iconButton('saved-delete', `Copy link to ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>');
@@ -464,6 +607,22 @@
         li.append(open, copy, ren, del);
         list.append(li);
       });
+      // The deleted plan's row, where it was: its name and an Undo button.
+      if (undo) {
+        const row = el('li', 'saved-item saved-undo');
+        const back = el('button', 'btn btn-ghost btn-small', 'Undo');
+        back.type = 'button';
+        back.setAttribute('aria-label', `Undo deleting ${undo.entry.name}`);
+        back.addEventListener('click', () => {
+          const { entry } = undo;
+          undoDelete = null;
+          if (!SavedPaths.restore(entry, undo.at)) lastSaveFailed = true;
+          renderSaved();
+          /** @type {HTMLElement | null} */ (document.querySelector(`[data-saved-list="${entry.role}"] [data-id="${entry.id}"]`))?.focus();
+        });
+        row.append(el('span', 'caption saved-undo-text', `Deleted "${undo.entry.name}"`), back);
+        list.insertBefore(row, list.children[undo.index] || null);
+      }
     });
   }
 
@@ -490,6 +649,7 @@
       if (!file) return;
       // Only a load into an empty browser leaves nothing that the file does not hold.
       const wasEmpty = atlasSignature()?.empty;
+      undoDelete = null;
       let note = null;
       try { note = restoreFromFile(JSON.parse(await file.text())); } catch (err) { note = null; }
       input.value = '';
@@ -501,6 +661,7 @@
 
     window.addEventListener('atlas:saved', renderSaved);
     window.addEventListener('pathways:save', (/** @type {CustomEvent<{ path: string[], name: string, ok?: boolean }>} */ e) => {
+      undoDelete = null;
       e.detail.ok = SavedPaths.save(e.detail.path, e.detail.name);
       lastSaveFailed = !e.detail.ok;
       // Ask the browser not to clear saved plans under storage pressure.
@@ -509,10 +670,13 @@
       renderSaved();
       if (e.detail.ok) setSavedOpen(e.detail.path[0], true);
     });
-    menuBtns.forEach((b) => b.addEventListener('click', () => setMenu(!sidebar.classList.contains('open'))));
+    menuBtns.forEach((b) => b.addEventListener('click', () => { menuOpener = b; setMenu(!sidebar.classList.contains('open')); }));
     $('sidebar-close')?.addEventListener('click', closeMenuToButton);
+    $('jump-btn')?.addEventListener('click', openJump);
     $('sidebar-scrim')?.addEventListener('click', closeMenuToButton);
     document.addEventListener('keydown', (e) => {
+      // Ctrl+K (Cmd+K on a Mac) opens the jump menu; a modifier key, so typing never triggers it.
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openJump(); return; }
       if (e.key === 'Escape' && sidebar?.classList.contains('open') && smallScreen.matches && !document.querySelector('.tour-card')) closeMenuToButton();
     });
     // Widening the window to the permanent sidebar leaves nothing to dim.
@@ -565,7 +729,13 @@
         input.checked = input.value === current;
         input.addEventListener('change', () => {
           if (!input.checked) return;
-          applyTheme(input.value);
+          // A rare change, so the old colors cross-fade into the new ones as one
+          // picture; element transitions are held off so nothing lags behind.
+          const root = document.documentElement;
+          const done = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-swap')));
+          root.classList.add('theme-swap');
+          if (document.startViewTransition) document.startViewTransition(() => applyTheme(input.value)).finished.finally(done);
+          else { applyTheme(input.value); done(); }
           try {
             if (input.value === 'system') localStorage.removeItem('app_theme'); else localStorage.setItem('app_theme', input.value);
           } catch (err) { /* storage blocked: the choice lasts until reload */ }

@@ -88,6 +88,23 @@ const SavedPaths = (() => {
     return write(list().filter((e) => e.id !== id));
   }
 
+  // Undo of a delete: the plan comes back as it was, at the position it held
+  // (`at`, its index before the delete), unless its path was saved again
+  // since. A rank it can no longer hold (another main plan, or two
+  // alternatives already) is dropped.
+  /** @param {SavedPlan} entry @param {number} [at] */
+  function restore(entry, at) {
+    const entries = list();
+    const key = entry.path.join('.');
+    if (entries.some((e) => e.id === entry.id || e.path.join('.') === key)) return false;
+    const back = { ...entry };
+    const room = back.rank === 'main' ? !entries.some((e) => e.rank === 'main') : entries.filter((e) => e.rank === 'alt').length < 2;
+    if (back.rank && !room) delete back.rank;
+    if (Number.isInteger(at) && at >= 0) entries.splice(Math.min(at, entries.length), 0, back);
+    else { entries.push(back); entries.sort((a, b) => b.savedAt.localeCompare(a.savedAt)); }
+    return write(entries);
+  }
+
   // One main plan and up to two alternatives; a new main replaces the old one.
   function setRank(id, rank) {
     if (rank && !RANKS.includes(rank)) return false;
@@ -170,7 +187,7 @@ const SavedPaths = (() => {
     return { added, ok: write(current) };
   }
 
-  return Object.freeze({ list, save, rename, remove, setRank, byRank, setIfThen, shareLink, usage, importAll, KEY, MAX_NAME, MAX_IF, LIMIT_CHARS });
+  return Object.freeze({ list, save, rename, remove, restore, setRank, byRank, setIfThen, shareLink, usage, importAll, KEY, MAX_NAME, MAX_IF, LIMIT_CHARS });
 })();
 
 if (typeof module !== 'undefined') module.exports = SavedPaths;

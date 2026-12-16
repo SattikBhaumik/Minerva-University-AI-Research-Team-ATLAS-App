@@ -221,8 +221,9 @@ html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-
 .channels-sidebar.open { transform: translateX(0); }
 .sidebar-footer { margin-top: auto; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); }
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
-.sidebar-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -8px -8px -8px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-text); cursor: pointer; }
-.sidebar-close:hover, .sidebar-nav-item:hover:not(.active), .saved-toggle:hover, .saved-open:hover, .saved-delete:hover, .pw-tab:hover:not(.is-selected) { background: var(--color-surface-alt); }
+.sidebar-close, .jump-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -8px -8px -8px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-text); cursor: pointer; }
+.jump-btn { margin-left: auto; margin-right: var(--space-1); }
+.sidebar-close:hover, .jump-btn:hover, .sidebar-nav-item:hover:not(.active), .saved-toggle:hover, .saved-open:hover, .saved-delete:hover, .pw-tab:hover:not(.is-selected) { background: var(--color-surface-alt); }
 /* The dimmed page behind the open menu: opacity only, no blur (blur is
    costly on phones). It does not exist once the sidebar is permanent. */
 .sidebar-scrim {
@@ -237,6 +238,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
   padding: 11px 16px; border: none; background: none; cursor: pointer;
   border-radius: var(--radius-control); font-size: 0.95rem; font-weight: 500;
   color: var(--color-text-muted); text-align: left;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 /* Navigation stays quieter than the content (DECISIONS.md 069): the
    current screen is a quiet fill with an accent edge, not a solid block. */
@@ -261,7 +263,7 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .view:not([hidden]) { display: block; }
 .view-inner { max-width: 640px; margin: 0 auto; }
 main:has(> .view:not([hidden]) [id$="-root"]:empty) > .site-footer,
-main:has(> .view:not([hidden]) [id$="-root"] > .spinner) > .site-footer,
+main:has(> .view:not([hidden]) [id$="-root"] > .skeleton) > .site-footer,
 main:has(> .view:not([hidden]) [id$="-root"] > .data-pending) > .site-footer,
 main.data-loading > .site-footer { display: none; }
 
@@ -283,14 +285,6 @@ main.data-loading > .site-footer { display: none; }
   background: var(--color-surface); padding: var(--space-4);
 }
 .pw-source a, .pw-links a, .cal-links a, .cal-quote a, .conflict-sides a, .sch-list a, .site-footer a { color: var(--color-primary); }
-
-/* ---- Spinner ---- */
-.spinner {
-  width: 24px; height: 24px; border: 3px solid var(--color-border);
-  border-top-color: var(--color-primary); border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- Pathway explorer ----
  * Each stage is a layer: a card with a horizontal tab row. Picking a tab
@@ -655,10 +649,10 @@ main.data-loading > .site-footer { display: none; }
    (Chromium); elsewhere they open at once, as before (report M9). */
 :root { interpolate-size: allow-keywords; }
 details::details-content {
-  block-size: 0; overflow-y: clip;
-  transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+  block-size: 0; overflow-y: clip; opacity: 0;
+  transition: block-size var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
 }
-details[open]::details-content { block-size: auto; }
+details[open]::details-content { block-size: auto; opacity: 1; }
 /* Sidebar tool to page heading: the label morphs into the heading (M6). */
 ::view-transition-group(atlas-heading) { animation-duration: var(--dur-enter); animation-timing-function: var(--ease-out); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-base); }
@@ -714,3 +708,136 @@ details[open]::details-content { block-size: auto; }
 .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
 .tour-nav { display: flex; gap: var(--space-2); margin-left: auto; }
 @media (forced-colors: active) { .tour-spot { outline: 3px solid Highlight; } .sidebar-nav-item.active { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* ---- Modern pass (DECISIONS.md 070) ----
+   Type craft: headings balance their lines and tighten as they grow;
+   paragraphs avoid a lone last word. Browsers without these ignore them. */
+.view-heading, .section-header, .pw-prompt, .tour-title { text-wrap: balance; }
+.view-heading { letter-spacing: -0.012em; }
+.section-header { letter-spacing: -0.008em; }
+p, li { text-wrap-style: pretty; }
+a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+@supports (color: color-mix(in srgb, red, red)) { ::selection { background: color-mix(in srgb, var(--color-primary) 22%, transparent); } }
+input, textarea { caret-color: var(--color-primary); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Depth with a job: only the question being answered now is lifted. Its
+   shadow lives on a pseudo-element and fades by opacity, so when the next
+   layer arrives the old one settles without repainting a shadow. Warm ink
+   shadows in light, a faint rim and a deep drop in dark. */
+:root { --shadow-raised: 0 1px 1px rgba(33, 24, 15, 0.04), 0 2px 6px rgba(33, 24, 15, 0.06), 0 14px 30px -12px rgba(33, 24, 15, 0.2); }
+html[data-theme="dark"] { --shadow-raised: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 16px 34px -12px rgba(0, 0, 0, 0.75); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --shadow-raised: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 16px 34px -12px rgba(0, 0, 0, 0.75); } }
+.pw-card { position: relative; isolation: isolate; }
+.pw-card::before {
+  content: ''; position: absolute; top: -1px; right: -1px; bottom: -1px; left: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: var(--shadow-raised); opacity: 0; transition: opacity var(--dur-enter) var(--ease-out);
+}
+.pw-stack > .pw-layer:last-child .pw-card::before { opacity: 1; }
+
+/* First load: the shape of the first question instead of a spinner. It
+   waits 200 ms before it shows, so a fast load never flashes it, and it
+   breathes by opacity only. js/pathways.js replaces it on mount. */
+.skeleton { animation: pw-fade 1ms linear 200ms both; }
+.sk-notice { height: 9.5rem; margin-bottom: var(--space-4); border-left: 3px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
+.sk-bar, .sk-tabs > div { border-radius: 4px; background: var(--color-surface-alt); animation: sk-breathe 1.2s ease-in-out infinite alternate; }
+.sk-stage { width: 3.5rem; height: 0.8rem; margin-bottom: var(--space-2); }
+.sk-prompt { width: 62%; height: 1.4rem; margin-bottom: var(--space-3); }
+.sk-tabs { display: flex; gap: var(--space-2); }
+.sk-tabs > div { flex: 1; height: 56px; border-radius: var(--radius-control); }
+@keyframes sk-breathe { to { opacity: 0.55; } }
+@media (min-width: 768px) { .sk-notice { height: 4.6rem; } }
+
+/* Jump menu (js/app.js openJump): a native modal dialog. It opens with no
+   animation, because people open it many times a day; the row under the
+   keyboard or pointer gets the same quiet fill and accent edge as the
+   sidebar's current screen. */
+.jump {
+  width: min(560px, calc(100vw - 24px)); max-height: min(70vh, 520px); margin: 10vh auto auto; padding: 0;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  background: var(--color-background); color: var(--color-text); box-shadow: var(--shadow-raised); overflow: hidden;
+}
+.jump[open] { display: flex; flex-direction: column; }
+.jump::backdrop { background: rgba(20, 14, 8, 0.32); }
+.jump-field { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); }
+.jump-field svg { flex-shrink: 0; }
+.jump-input { flex: 1; min-width: 0; padding: var(--space-2) 0; border: 0; background: none; color: var(--color-text); font-size: 1.0625rem; }
+.jump-input:focus-visible { outline: none; }
+.jump-field:focus-within { box-shadow: inset 0 -2px 0 var(--color-primary); outline: 2px solid transparent; outline-offset: -2px; }
+.jump-input::placeholder { color: var(--color-placeholder); opacity: 1; }
+.jump-list { overflow-y: auto; overscroll-behavior: contain; }
+.jump-list:not(:empty) { padding: var(--space-1) 0 var(--space-2); }
+.jump-group-label { padding: var(--space-2) var(--space-4) var(--space-1); font-weight: 600; }
+.jump-opt { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); min-height: 44px; margin: 0 var(--space-2); padding: 10px var(--space-3); border-radius: var(--radius-control); cursor: pointer; }
+.jump-opt[aria-selected="true"] { background: var(--color-surface-alt); box-shadow: inset 3px 0 0 var(--color-primary); }
+.jump-meta { white-space: nowrap; }
+.jump-status:not(:empty):not(.sr-only) { padding: var(--space-3) var(--space-4); }
+@media (forced-colors: active) { .jump-opt[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* Phones: a slim bar with the screen's name and Menu slides in once the
+   heading has scrolled away (js/app.js aimTopBar). It sits in a zero-height
+   sticky anchor inside <main>, so it takes no room and is never
+   position: fixed (the Safari rule above). Transform and opacity only;
+   hidden means visibility: hidden, so it leaves the tab order. The scroll
+   padding keeps a focused control from hiding under it (WCAG 2.4.11). */
+.top-bar-anchor { position: sticky; top: 0; z-index: 20; height: 0; }
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: 56px; padding: 0 var(--space-2) 0 var(--space-4);
+  background: var(--color-background); border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 6px 16px -12px rgba(33, 24, 15, 0.35);
+  transform: translateY(-100%); opacity: 0; visibility: hidden;
+  transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in), visibility 0s linear var(--dur-exit);
+}
+.top-bar.is-on {
+  transform: none; opacity: 1; visibility: visible;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), visibility 0s;
+}
+.top-bar-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Its bottom edge fills as the screen scrolls: how far through a long path
+   or answer list you are. A scroll timeline on <main>, so it runs off the
+   main thread; where scroll timelines are missing there is no line. */
+@supports (animation-timeline: scroll()) {
+  .top-bar { position: relative; }
+  .top-bar::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--color-primary);
+    transform-origin: 0 50%; transform: scaleX(0); animation: bar-progress linear both; animation-timeline: scroll(nearest block);
+  }
+}
+@keyframes bar-progress { to { transform: scaleX(1); } }
+@media (max-width: 767px) { #main-content { scroll-padding-top: 64px; } }
+@media (min-width: 768px) { .top-bar-anchor { display: none; } }
+@media print { .top-bar-anchor { display: none; } }
+
+/* A deleted plan leaves a row with Undo in its place (js/app.js renderSaved). */
+.saved-undo { justify-content: space-between; gap: var(--space-2); padding: 2px 0 2px var(--space-2); }
+.saved-undo-text { min-width: 0; overflow-wrap: anywhere; }
+.tracker-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* Theme change: no element runs its own color transition during the swap. */
+.theme-swap *, .theme-swap *::before, .theme-swap *::after { transition: none !important; }
+/* The "?" popover grows from its button: 160 ms from 4 px and 97 percent,
+   the size Radix uses; transform and opacity only. */
+.help-pop { transform-origin: 0 0; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+@starting-style { .help-pop:not([hidden]) { opacity: 0; transform: translateY(4px) scale(0.97); } }
+
+/* Appearance: where :has() works, one filled segment slides to the choice
+   (the Radix segmented control, CSS only); elsewhere the checked segment
+   fills at once, as before. */
+@supports selector(:has(a)) {
+  .appearance-options { position: relative; isolation: isolate; }
+  .appearance-options::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; z-index: -1; width: calc(100% / 3);
+    background: var(--color-primary); transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .appearance-options:has(input[value="light"]:checked)::before { transform: translateX(100%); }
+  .appearance-options:has(input[value="dark"]:checked)::before { transform: translateX(200%); }
+  .appearance-options input:checked + span { background: transparent; font-weight: var(--type-caption-weight); transition: color var(--dur-fast); }
+  .theme-swap .appearance-options::before { transition: transform var(--dur-fast) var(--ease-out) !important; }
+}
+
+/* Chromium before 113 (2022-and-older TVs) has no linear(): a var() holding
+   one voids every transition in the same list, so buttons and tabs would lose
+   all of theirs. Those browsers get a cubic-bezier with a small overshoot. */
+@supports not (transition-timing-function: linear(0, 1)) { :root { --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); } }
