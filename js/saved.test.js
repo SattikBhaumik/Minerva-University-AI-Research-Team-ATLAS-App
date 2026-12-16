@@ -41,6 +41,47 @@ test('remove deletes only that entry', () => {
   assert(names.length === 1 && names[0] === 'two', names.join(','));
 });
 
+test('restore undoes a delete exactly, in place by date', () => {
+  store = {};
+  const at = (d) => `2026-12-${d}T10:00:00.000Z`;
+  store[SavedPaths.KEY] = JSON.stringify([
+    { id: 'c', role: 'applicant', path: ['applicant', 'c'], name: 'three', savedAt: at(14) },
+    { id: 'b', role: 'applicant', path: ['applicant', 'b'], name: 'two', savedAt: at(12), rank: 'main', ifThen: { obstacle: 'x' } },
+    { id: 'a', role: 'applicant', path: ['applicant', 'a'], name: 'one', savedAt: at(10) },
+  ]);
+  const before = SavedPaths.list();
+  const gone = before[1];
+  SavedPaths.remove('b');
+  assert(SavedPaths.restore(gone, 1), 'restore should succeed');
+  assert(JSON.stringify(SavedPaths.list()) === JSON.stringify(before), JSON.stringify(SavedPaths.list()));
+  // Plans saved at the same moment keep their order too.
+  store[SavedPaths.KEY] = JSON.stringify(before.map((e) => ({ ...e, savedAt: at(16) })));
+  const same = SavedPaths.list();
+  SavedPaths.remove(same[0].id);
+  SavedPaths.restore(same[0], 0);
+  assert(SavedPaths.list().map((e) => e.id).join() === same.map((e) => e.id).join(), SavedPaths.list().map((e) => e.id).join());
+});
+
+test('restore refuses a path saved again, and drops a rank taken since', () => {
+  store = {};
+  SavedPaths.save(['applicant', 'a'], 'one');
+  const one = SavedPaths.list()[0];
+  SavedPaths.remove(one.id);
+  SavedPaths.save(['applicant', 'a'], 'again');
+  assert(!SavedPaths.restore(one), 'a re-saved path must not come back twice');
+  assert(SavedPaths.list().length === 1, 'still one plan');
+  store = {};
+  SavedPaths.save(['applicant', 'b'], 'b');
+  SavedPaths.save(['applicant', 'c'], 'c');
+  const [c, b] = SavedPaths.list();
+  SavedPaths.setRank(b.id, 'main');
+  const ranked = SavedPaths.list().find((e) => e.id === b.id);
+  SavedPaths.remove(b.id);
+  SavedPaths.setRank(c.id, 'main');
+  assert(SavedPaths.restore(ranked), 'restore should succeed');
+  assert(SavedPaths.list().filter((e) => e.rank === 'main').length === 1, 'never two main plans');
+});
+
 test('corrupt or blocked storage: empty list, save reports failure', () => {
   store = { atlas_saved_paths: '{not json' };
   assert(SavedPaths.list().length === 0, 'corrupt data should read as empty');

@@ -3,6 +3,23 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-16 (later): shorter, faster code, proven identical.** Found:
+PRs #57 to #59 merged, live on 2026-12-16.2. Owner asked to make the
+code that renders the site "more efficient, faster and shorter while
+still doing the things the site is doing right now". Built a golden
+master (now `tools/golden/`): 60 screen snapshots, two 74-step
+interaction runs, URLs, storage, downloads, 62 light, dark and print
+screenshots; two runs of main matched, and a planted text and CSS change
+were both caught (after fixing three harness gaps found that way:
+coverage that only saw the last page, screenshots cut at 2,600 px, a
+port number in the recorded DOM, plus a print transition caught
+midway). Four agents refactored separate files against it, then the
+code-review (no important issues) and simplify skills ran, and a fifth
+agent applied the simplify fixes. Final full run: 126 files, 0
+differences. Code 5,158 to 4,481 lines; all loaded files 127.9 to 108.8
+KB gzipped; explorer ready 1.58 s to 1.05 s at 4x CPU and slow 4G
+(DECISIONS 068). Version 2026-12-16.3.
+
 **2026-12-16: three smoothness fixes.** Found: PRs #57 (JSON-LD names a
 student project) and #58 (report "Fast authentic UI design techniques")
 merged. Owner said yes to the report's three ATLAS fixes. Measured with

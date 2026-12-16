@@ -12,6 +12,7 @@ const Tools = (() => {
   let P = null;          // pathways data
   let catalogPdf = '';
   let lastMet = null;     // tracker requirements met at the last render
+  let clearedTicks = null; // the ticks just cleared, until the next change, for Undo
   const openSections = new Set();   // tracker sections the visitor opened or closed
   const closedSections = new Set();
 
@@ -231,7 +232,7 @@ const Tools = (() => {
   function renderTracker(root) {
     const t = loadTracker();
     root.textContent = '';
-    const update = (fn) => { fn(t); writeStored(TRACKER_KEY, t); renderTracker(root); };
+    const update = (fn) => { clearedTicks = null; fn(t); writeStored(TRACKER_KEY, t); renderTracker(root); };
     const head = nest('div', 'tool-controls', select('Major', collegeOptions(t.majors[0], [t.majors[1]]), (v) => update((x) => { x.majors = [v, x.majors[1]].filter(Boolean); })).wrap);
     if (t.majors.length) head.append(select('Second major (optional)', collegeOptions(t.majors[1], [t.majors[0]]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
     root.append(head);
@@ -301,7 +302,21 @@ const Tools = (() => {
     nowOpen.slice(0, 12).forEach((c) => open.append(el('p', 'body', title(c))));
     if (nowOpen.length > 12) open.append(el('p', 'caption', `${nowOpen.length - 12} more`));
     open.append(el('p', 'caption', 'Ticks stay in this browser only. The catalog is the authority; check with your advisor.'),
-      button('btn btn-ghost', 'Clear all ticks', () => { if (window.confirm('Clear every tick?')) update((x) => { x.taken = []; }); }));
+      // Clearing happens at once and leaves Undo in its place, with no timer,
+      // instead of a confirm box (DECISIONS.md 070).
+      clearedTicks
+        ? nest('div', 'tracker-undo', el('span', 'caption', 'All ticks cleared'), button('btn btn-ghost btn-small', 'Undo', () => {
+          const back = clearedTicks;
+          update((x) => { x.taken = back; });
+          /** @type {HTMLElement | null} */ (root.querySelector('.tracker-clear'))?.focus();
+        }))
+        : button('btn btn-ghost tracker-clear', 'Clear all ticks', () => {
+          clearedTicks = t.taken.slice();
+          t.taken = [];
+          writeStored(TRACKER_KEY, t);
+          renderTracker(root);
+          /** @type {HTMLElement | null} */ (root.querySelector('.tracker-undo button'))?.focus();
+        }));
     status.append(open);
     root.append(nest('div', 'tracker-grid', list, status));
 

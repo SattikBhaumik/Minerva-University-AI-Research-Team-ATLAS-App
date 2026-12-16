@@ -157,6 +157,9 @@ never steals focus) are stated explicitly so they don't get
 
 ## Out of scope (intentionally)
 
+- A phone bottom sheet for course details (2026-12-16): inline
+  `<details>` is simpler and keeps the path in view; a top-layer sheet
+  beside Safari's toolbar is untested on a real iPhone. DECISIONS 070.
 - A box per screen that dims the page on first visit (2026-12-10): ten
   interruptions instead of one long tour; the "?" beside each heading
   answers the same need on request. DECISIONS 058.
@@ -186,24 +189,7 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-16 (later): shorter, faster code, proven identical.** Found:
-PRs #57 to #59 merged, live on 2026-12-16.2. Owner asked to make the
-code that renders the site "more efficient, faster and shorter while
-still doing the things the site is doing right now". Built a golden
-master (now `tools/golden/`): 60 screen snapshots, two 74-step
-interaction runs, URLs, storage, downloads, 62 light, dark and print
-screenshots; two runs of main matched, and a planted text and CSS change
-were both caught (after fixing three harness gaps found that way:
-coverage that only saw the last page, screenshots cut at 2,600 px, a
-port number in the recorded DOM, plus a print transition caught
-midway). Four agents refactored separate files against it, then the
-code-review (no important issues) and simplify skills ran, and a fifth
-agent applied the simplify fixes. Final full run: 126 files, 0
-differences. Code 5,158 to 4,481 lines; all loaded files 127.9 to 108.8
-KB gzipped; explorer ready 1.58 s to 1.05 s at 4x CPU and slow 4G
-(DECISIONS 068). Version 2026-12-16.3.
-
-**2026-12-16 (latest): ink accent and a calmer sidebar.** Found: PR #60
+**2026-12-16 (evening): ink accent and a calmer sidebar.** Found: PR #60
 merged, live on 2026-12-16.3. Owner asked to see the UI report's
 lessons as screenshots first, with no code change. Mocked on the real
 screens: three looks, each moving one of cream, serif and clay (white
@@ -221,3 +207,23 @@ differences, all that one button's class; screenshots checked by eye.
 Native token files were regenerated but not built here. The bottom
 sheet, jump menu, skeleton and toast stay mocked, not chosen. Version
 2026-12-16.4.
+
+**2026-12-16 (latest): the modern pass.** Found: PR #61 merged, live on
+2026-12-16.4. Owner: "do the best ... modern with modern UI, dynamic
+effects all of it", fast and smooth. Ran deep research (report "Fast
+dynamic UI effects for ATLAS": crafted effects, native browser support
+to Dec 2026 including old TV Chromium, accessible components). Built
+(DECISIONS 070): lift on the current question only, balanced and tuned
+headings, inline untimed Undo for plan delete and Clear all ticks
+(no confirm boxes), a Ctrl+K jump menu over screens, saved plans and
+catalog courses, a phone slim bar with a scroll progress line, a
+skeleton first load, a theme cross-fade, a sliding appearance switch,
+popover and accordion fades, an old-TV spring fallback. Verified: all
+unit suites (saved 16 with 2 new) and repo checks pass; golden master
+64 files identical to main after removing only the three intended
+additions; axe 0 on 60 page checks (11 screens and 4 new states, light
+and dark, 375 and 1280 px); load and interaction timings within noise
+of main; TV check unchanged; code-review (high) found 2 issues, both
+fixed. Not built: the phone bottom sheet (reasons in 070). Owner to
+try: Undo and the jump menu with VoiceOver or TalkBack. Version
+2026-12-16.5.
