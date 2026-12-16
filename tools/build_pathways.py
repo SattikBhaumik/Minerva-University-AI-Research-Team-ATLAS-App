@@ -559,9 +559,16 @@ def appendix():
     return '\n'.join(out)
 
 
+def compact_json(data):
+    """Compact JSON, but each course and node on its own line, so a diff shows which changed."""
+    dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
+    rows = lambda d: ',\n'.join(f'{dump(k)}:{dump(v)}' for k, v in d.items())
+    return '{' + ','.join(f'{dump(k)}:' + (f'{{\n{rows(v)}\n}}' if k in ('courseInfo', 'nodes') else dump(v)) for k, v in data.items()) + '}\n'
+
+
 if __name__ == '__main__':
     data = build()
-    (ROOT / 'data/pathways.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    (ROOT / 'data/pathways.json').write_text(compact_json(data))
     (ROOT / 'docs/research/atlas-catalog-2026.md').write_text(appendix())
     choices = [n for n in data['nodes'].values() if n['kind'] == 'choice']
     print(f"{len(data['nodes'])} nodes, {len(choices)} choices, max options {max(len(n['options']) for n in choices)}")

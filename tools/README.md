@@ -130,6 +130,7 @@ fail.
 | `test_tv_focus.mjs`, `test_tv_ua.mjs`, `test_packaged_origin.mjs` | The TV web layer's focus engine, its detection, and its packaged build. |
 | `test_staleness.py` | Fails once the last Applying date, the last calendar event, or the cost year has passed. `TODAY=YYYY-MM-DD` overrides the clock. |
 | `check_links.py`, `test_check_links.py` | Monthly check of the scholarship, scholarship-site and story links; writes `data/catalog/link-report.json`, never fails. |
+| `golden/golden.cjs`, `golden/compare.py`, `golden/covreport.cjs` | Golden master for refactors: records every screen (375 and 1280 px, empty and seeded), a 74-step interaction run, URLs, storage, downloads and light, dark and print screenshots; `compare.py` diffs two runs (pixel noise of 12 levels or less ignored). Record main, record your change, compare: 0 differences means identical behavior. DECISIONS 068. |
 | `test_us_english.py` | One spelling locale in every string a person reads, on every platform. Exceptions carry their reason. |
 | `test_fire_tv_manifest.py`, `test_version_contract.py`, `test_ios_floor.py`, `test_tvos_floor.py` | The store gates above. |
 

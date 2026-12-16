@@ -139,6 +139,9 @@ const SavedPaths = (() => {
   function importAll(entries) {
     if (!Array.isArray(entries)) return { added: 0, ok: false };
     const current = list();
+    // Each path's first plan, as a search of the list finds it.
+    const byPath = new Map();
+    current.forEach((x) => { const k = x.path.join('.'); if (!byPath.has(k)) byPath.set(k, x); });
     let added = 0;
     // A rank or if-then from the file fills only what this browser lacks.
     const merge = (entry, e) => {
@@ -151,7 +154,8 @@ const SavedPaths = (() => {
       const valid = e && Array.isArray(e.path) && e.path.length && e.path.every((x) => typeof x === 'string' && /^[\w-]+$/.test(x))
         && typeof e.name === 'string' && ['applicant', 'minervan'].includes(e.path[0]);
       if (!valid) return;
-      const mine = current.find((x) => x.path.join('.') === e.path.join('.'));
+      const key = e.path.join('.');
+      const mine = byPath.get(key);
       if (mine) { merge(mine, e); return; }
       const entry = {
         id: newId(), role: e.path[0], path: e.path,
@@ -159,6 +163,7 @@ const SavedPaths = (() => {
       };
       merge(entry, e);
       current.push(entry);
+      byPath.set(key, entry);
       added++;
     });
     current.sort((a, b) => b.savedAt.localeCompare(a.savedAt));

@@ -19,8 +19,13 @@ const text = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').repla
 
 const index = read('index.html');
 const views = [...index.matchAll(/<section id="view-(\w+)"/g)].map((m) => m[1]).filter((v) => v !== 'home');
-const appViews = [...read('js/app.js').matchAll(/^\s+(\w+): \$\('view-\w+'\),$/gm)].map((m) => m[1]);
-check('the tool screens in index.html are the ones app.js swaps', views.length > 0 && [...views].sort().join() === [...appViews].sort().join(), `${views} vs ${appViews}`);
+// app.js swaps the screens it finds as <section class="view">, so each sidebar button needs one.
+check('app.js builds its screens from every section.view in the page', read('js/app.js').includes("document.querySelectorAll('section.view')"), 'a hand-written list can miss a screen');
+const screens = (html) => [...html.matchAll(/<section id="view-(\w+)" class="([^"]*)"/g)].filter((m) => m[2].split(' ').includes('view')).map((m) => m[1]);
+const sidebar = (html) => [...html.matchAll(/<button class="sidebar-nav-item tool-nav"[^>]*data-view="(\w+)"/g)].map((m) => m[1]);
+const noScreen = (html) => sidebar(html).filter((v) => !screens(html).includes(v));
+check('every sidebar screen has its section.view in index.html', sidebar(index).length >= 10 && noScreen(index).length === 0, noScreen(index).join());
+check('control: a sidebar button without its section is caught', noScreen(index.replace('<section id="view-cost" class="view"', '<section id="view-cost" class="panel"')).join() === 'cost', 'not caught');
 
 const section = (v) => index.match(new RegExp(`<section id="view-${v}".*?</section>`, 's'))[0];
 const heading = (v) => text(section(v).match(/class="view-heading">(.*?)<\/h1>/)[1]);

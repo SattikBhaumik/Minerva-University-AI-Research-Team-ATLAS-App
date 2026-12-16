@@ -185,27 +185,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-12 (later): the remaining defects.** Found: PRs #53 and #54
-merged, live on 2026-12-12.3; the report "ATLAS priorities after
-features shipped" listed defects A01 to A13 and upkeep gaps U01 to U03.
-Owner: fix all of them; decided O2 (day and month only on Applying rows)
-and approved five wordings (O3). Built by agent groups (Sonnet for CI,
-upkeep, the app shell and cost; Opus for Deadlines), then an
-independent Opus check (clock moved to 2027-01-20, 2027-07-20 and
-2028-09-01, network off, throttled) and an Opus repair round; a re-check
-confirmed. Coordinator re-checked the Year 4 picker in January 2027 and
-the end-of-cycle note in July 2027 in Chromium, ran every test, and
-bumped the version to 2026-12-12.4 (DECISIONS 065). Left open: template text
-remains in `cast/index.html` (TV receiver, unused by ATLAS); whether a
-GITHUB_TOKEN commit resets GitHub's 60-day clock can only be seen on
-GitHub.
-Then the owner chose one date format: "switch every date to the US style
-Dec 11, 2026". `readDate`, the notice range, source labels, data prose
-and every `toLocaleDateString` (now `'en-US'`) changed; tests updated
-first and seen to fail. Checked in Chromium under en-US, en-GB and de-DE:
-no day-first or ISO date on any screen (DECISIONS 066). Version
-2026-12-12.5.
-
 **2026-12-16: three smoothness fixes.** Found: PRs #57 (JSON-LD names a
 student project) and #58 (report "Fast authentic UI design techniques")
 merged. Owner said yes to the report's three ATLAS fixes. Measured with
@@ -223,3 +202,20 @@ FAQ and Cost at both widths, 0 help shift, saved-plan open 72 to 84 ms
 median with about 2 ms of layout reads in script (the rest is the one
 layout the final scroll needs). Underlines checked on all 8 replayed
 rows; axe 0 and no errors on 13 screens. Version 2026-12-16.2.
+
+**2026-12-16 (later): shorter, faster code, proven identical.** Found:
+PRs #57 to #59 merged, live on 2026-12-16.2. Owner asked to make the
+code that renders the site "more efficient, faster and shorter while
+still doing the things the site is doing right now". Built a golden
+master (now `tools/golden/`): 60 screen snapshots, two 74-step
+interaction runs, URLs, storage, downloads, 62 light, dark and print
+screenshots; two runs of main matched, and a planted text and CSS change
+were both caught (after fixing three harness gaps found that way:
+coverage that only saw the last page, screenshots cut at 2,600 px, a
+port number in the recorded DOM, plus a print transition caught
+midway). Four agents refactored separate files against it, then the
+code-review (no important issues) and simplify skills ran, and a fifth
+agent applied the simplify fixes. Final full run: 126 files, 0
+differences. Code 5,158 to 4,481 lines; all loaded files 127.9 to 108.8
+KB gzipped; explorer ready 1.58 s to 1.05 s at 4x CPU and slow 4G
+(DECISIONS 068). Version 2026-12-16.3.

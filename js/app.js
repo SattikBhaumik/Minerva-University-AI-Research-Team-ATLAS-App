@@ -14,15 +14,14 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const viewHome = $('view-home');
+  // Every screen by name: each <section id="view-NAME" class="view"> in index.html.
+  const views = Object.fromEntries([.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('section.view'))].map((s) => [s.id.replace('view-', ''), s]));
   const roleBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-role]'));
   let pathways = null;
   let currentView = 'home';
   const hapticSelection = () => { if (typeof Haptics !== 'undefined') Haptics.selection(); };
-  /** @type {<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => HTMLElementTagNameMap[K]} */
-  const el = (tag, cls, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  const { el, shortDate } = Tools;
   const iconButton = (cls, label, svg) => { const b = el('button', cls); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = svg; return b; };
-  const shortDate = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   // Swap views, inside a view transition where the browser has one. With a
   // source element (the sidebar label that was tapped), that label morphs
@@ -58,27 +57,13 @@
 
   function applyViewSwap(name, fromHistory, focusHeading = false) {
     if (!fromHistory) rememberToolQuery(currentView);
-    const views = {
-      home: viewHome,
-      map: $('view-map'),
-      tracker: $('view-tracker'),
-      compare: $('view-compare'),
-      minors: $('view-minors'),
-      reflect: $('view-reflect'),
-      calendar: $('view-calendar'),
-      cities: $('view-cities'),
-      faq: $('view-faq'),
-      schools: $('view-schools'),
-      week: $('view-week'),
-      cost: $('view-cost'),
-    };
     if (!views[name]) {
       name = 'home';
       if (fromHistory) history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
     }
     currentView = name;
 
-    Object.entries(views).forEach(([n, view]) => { if (view) view.hidden = n !== name; });
+    Object.entries(views).forEach(([n, view]) => { view.hidden = n !== name; });
     document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ b) => {
       b.classList.toggle('active', b.dataset.view === name);
       b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false');
@@ -90,7 +75,7 @@
       const url = name === 'home' ? `${location.pathname}${location.hash}` : `?view=${name}${rest ? `&${rest}` : ''}${location.hash}`;
       history.pushState({ view: name }, '', url);
     }
-    const h = views[name]?.querySelector('.view-heading');
+    const h = /** @type {HTMLElement | null} */ (views[name]?.querySelector('.view-heading'));
     const heading = h?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS (unofficial)`;
     setPageMeta(name, heading);
@@ -108,17 +93,16 @@
   let pathwaysData = null;
   let toolsReady = false;
   let handbookUrl = '';
-  // Data only one view reads is fetched the first time that view opens (in
-  // this order), so a visit that never opens it never downloads it.
+  // Data only some views read is fetched the first time one of them opens (in
+  // this order), so a visit that never opens one never downloads it.
   const LAZY = {
     costs: { get: API.getCosts, set: (d) => Guides.setData('costs', d), view: ['cost'] },
     rotation: { get: API.getRotation, set: (d) => Guides.setData('rotation', d), view: ['cities', 'cost'] },
     faq: { get: API.getFaq, set: (d) => Guides.setData('faq', d), view: ['faq'] },
-    guidesAdmissions: { get: API.getAdmissions, set: (d) => Guides.setData('admissions', d), view: ['cost', 'faq'] },
-    glossary: { get: API.getGlossary, set: (d) => Guides.setData('glossary', d), view: ['faq'] },
     scholarships: { get: API.getScholarships, set: (d) => Tools.setScholarships(d), view: ['calendar'] },
     scholarshipSites: { get: API.getScholarshipSites, set: (d) => Tools.setScholarshipSites(d), view: ['calendar'] },
-    admissions: { get: API.getAdmissions, set: (d) => Tools.setAdmissions(d), view: ['calendar'] },
+    admissions: { get: API.getAdmissions, set: (d) => { Guides.setData('admissions', d); Tools.setAdmissions(d); }, view: ['cost', 'faq', 'calendar'] },
+    glossary: { get: API.getGlossary, set: (d) => Guides.setData('glossary', d), view: ['faq'] },
     stayOnTrack: { get: API.getStayOnTrack, set: (d) => Tools.setStayOnTrack(d), view: ['calendar'] },
   };
   const lazyStarted = new Set();
@@ -280,7 +264,7 @@
     return `Loaded from the file: ${added} ${added === 1 ? 'plan' : 'plans'}, notes and ticks.${kept ? ' Your own cost and week figures were kept.' : ''}`;
   }
   function restoreFromFile(parsed) {
-    const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    const { isObj } = Tools;
     const file = isObj(parsed) ? parsed : {};
     const plans = Array.isArray(parsed) ? parsed : file.plans;
     if (!Array.isArray(plans) && !['reflect', 'tracker', 'shortlist', 'extras'].some((k) => isObj(file[k]))) return null;
@@ -422,19 +406,19 @@
         open.append(el('span', 'saved-name', entry.name), el('span', 'caption', `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${shortDate(entry.savedAt)}`));
         open.addEventListener('click', () => startPath(entry.path));
         // Swap the row for a text box: a new name, or the link to copy by hand.
-        const textBox = (value, label, setup) => {
+        // The caller sets it up, then focuses and selects it.
+        const textBox = (value, label) => {
           const input = el('input', 'field-input saved-input');
           input.type = 'text';
           input.value = value;
           input.setAttribute('aria-label', label);
-          setup(input);
           li.replaceChildren(input);
-          input.focus();
-          input.select();
+          return input;
         };
         const ren = iconButton('saved-delete saved-rename', `Rename saved plan ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>');
         // Enter or leaving the box saves the name, Esc cancels.
-        ren.addEventListener('click', () => textBox(entry.name, 'New name for this plan', (input) => {
+        ren.addEventListener('click', () => {
+          const input = textBox(entry.name, 'New name for this plan');
           input.maxLength = SavedPaths.MAX_NAME;
           let done = false;
           const finish = (keep) => {
@@ -450,7 +434,9 @@
             if (e.key === 'Escape') { e.preventDefault(); finish(false); }
           });
           input.addEventListener('blur', () => finish(true));
-        }));
+          input.focus();
+          input.select();
+        });
         const del = iconButton('saved-delete', `Delete saved plan ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>');
         del.addEventListener('click', () => {
           if (!window.confirm(`Delete "${entry.name}"?`)) return;
@@ -464,11 +450,12 @@
           const link = SavedPaths.shareLink(entry, `${location.origin}${location.pathname}`);
           // No clipboard: show the link selected, for the visitor to copy.
           const fallback = () => {
-            textBox(link, `Link to ${entry.name}`, (input) => {
-              input.readOnly = true;
-              input.addEventListener('blur', () => renderSaved());
-              input.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); input.blur(); } });
-            });
+            const input = textBox(link, `Link to ${entry.name}`);
+            input.readOnly = true;
+            input.addEventListener('blur', () => renderSaved());
+            input.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            input.focus();
+            input.select();
             sayInStorageNote('Copy the selected link.');
           };
           if (!navigator.clipboard) { fallback(); return; }

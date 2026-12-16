@@ -43,6 +43,28 @@ const Tools = (() => {
   // Requirement rows with their marks; `isNew(r)` draws the check of one just met.
   const progressList = (rows, isNew) => nest('ul', 'tracker-status', ...rows.map((r) => nest('li', `body ${r.ok ? 'is-done' : ''}`, mark(r.ok, isNew && isNew(r)), `${r.label}: ${r.done}/${r.need}`)));
   const foldCard = (label, cls = 'section-header') => nest('details', 'card sch-card', el('summary', cls, label));
+  const titledCard = (heading, ...parts) => nest('div', 'card', el('h2', 'section-header', heading), ...parts);
+  function remover(name, onClick) { const b = button('saved-delete', '×', onClick); b.setAttribute('aria-label', `Remove ${name}`); return b; }
+  function textarea(label, value, rows, onInput) {
+    const ta = el('textarea', 'field-input');
+    ta.rows = rows; ta.value = value || '';
+    ta.addEventListener('input', () => onInput(ta.value));
+    return labeled(label, ta, 'tool-field reflect-field');
+  }
+  // US-style dates, one Intl formatter each, built on first use. An invalid date
+  // reads "Invalid Date", as toLocaleDateString has it (format would throw).
+  const dateFormat = (options) => {
+    let f = null;
+    return (d) => {
+      if (isNaN(d)) return 'Invalid Date';
+      f = f || new Intl.DateTimeFormat('en-US', options);
+      return f.format(d);
+    };
+  };
+  const dayMonth = dateFormat({ month: 'short', day: 'numeric' });
+  const monthYear = dateFormat({ month: 'long', year: 'numeric' });
+  const fullDate = dateFormat({ month: 'short', day: 'numeric', year: 'numeric' });
+  const shortDate = (at) => fullDate(new Date(at));
   // `parent` with `nodes` appended, `sep` between each two.
   const joinTo = (parent, nodes, sep) => { parent.append(...nodes.flatMap((n, i) => (i ? [sep, n] : [n]))); return parent; };
   // Status marks as inline SVG icons (done: check in a circle; to do: circle).
@@ -124,8 +146,6 @@ const Tools = (() => {
     const draw = () => {
       const animate = performance.now() - shownAt < 400;
       const box = diagram.getBoundingClientRect();
-      svg.setAttribute('width', box.width);
-      svg.setAttribute('height', box.height);
       const cr = centerCard.getBoundingClientRect();
       const cy = cr.top + cr.height / 2 - box.top;
       const line = (x1, n, side) => {
@@ -137,11 +157,15 @@ const Tools = (() => {
         return p;
       };
       // Every line starts at the center card, so they all grow outward from it.
-      // All are measured before any is drawn, so drawing forces no second layout.
-      svg.replaceChildren(...fromNodes.map((n) => line(cr.left - box.left, n, 'right')), ...toNodes.map((n) => line(cr.right - box.left, n, 'left')));
+      // All are measured before the svg is sized or drawn, so drawing forces no second layout.
+      const paths = [...fromNodes.map((n) => line(cr.left - box.left, n, 'right')), ...toNodes.map((n) => line(cr.right - box.left, n, 'left'))];
+      svg.setAttribute('width', box.width);
+      svg.setAttribute('height', box.height);
+      svg.replaceChildren(...paths);
     };
-    requestAnimationFrame(draw);
+    // The observer's first callback is the first draw.
     if (window.ResizeObserver) new ResizeObserver(draw).observe(diagram);
+    else requestAnimationFrame(draw);
 
     // The whole chain back to Year 1, as nested lists.
     const tree = (code0, seen) => {
@@ -209,11 +233,11 @@ const Tools = (() => {
     root.textContent = '';
     const update = (fn) => { fn(t); writeStored(TRACKER_KEY, t); renderTracker(root); };
     const head = nest('div', 'tool-controls', select('Major', collegeOptions(t.majors[0], [t.majors[1]]), (v) => update((x) => { x.majors = [v, x.majors[1]].filter(Boolean); })).wrap);
-    if (t.majors.length) head.append(select('Second major (optional)', collegeOptions(t.majors[1]).filter((o) => o.value !== t.majors[0]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
+    if (t.majors.length) head.append(select('Second major (optional)', collegeOptions(t.majors[1], [t.majors[0]]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
     root.append(head);
 
     const have = new Set(t.taken);
-    const list = nest('div', 'card', el('h2', 'section-header', 'Courses taken'));
+    const list = titledCard('Courses taken');
     const box = (codes, label) => {
       const cb = el('input');
       cb.type = 'checkbox'; cb.id = `tr-${codes[0]}`; cb.checked = codes.every((c) => have.has(c));
@@ -242,12 +266,11 @@ const Tools = (() => {
     const status = el('div', 'tracker-side');
     const nowMet = new Set();
     t.majors.forEach((col) => {
-      status.append(nest('div', 'card', el('h2', 'section-header', `${C.COLLEGES[col].name} major`), progressList(C.majorProgress(col, have), (r) => {
-        // Requirements met by this tick (not on the first render) draw their check.
-        const key = `${col}|${r.label}`;
-        if (r.ok) nowMet.add(key);
-        return r.ok && lastMet !== null && !lastMet.has(key);
-      })));
+      const rows = C.majorProgress(col, have);
+      const key = (r) => `${col}|${r.label}`;
+      rows.forEach((r) => { if (r.ok) nowMet.add(key(r)); });
+      // Requirements met by this tick (not on the first render) draw their check.
+      status.append(titledCard(`${C.COLLEGES[col].name} major`, progressList(rows, (r) => r.ok && lastMet !== null && !lastMet.has(key(r)))));
     });
     lastMet = nowMet;
     // Credits against the tuition cap and degree, with internship hours.
@@ -260,10 +283,10 @@ const Tools = (() => {
     const hin = el('input', 'field-input');
     hin.type = 'number'; hin.min = '0'; hin.step = '10'; hin.value = t.elHours || '';
     hin.addEventListener('change', () => update((x) => { x.elHours = Math.max(0, Number(hin.value) || 0); }));
-    status.append(nest('div', 'card', el('h2', 'section-header', 'Credits'), cl, labeled('Internship hours logged (240 hours = 4 credits, 120 = 2)', hin)));
+    status.append(titledCard('Credits', cl, labeled('Internship hours logged (240 hours = 4 credits, 120 = 2)', hin)));
 
     // Years 3 and 4: capstone steps and the major's Senior Tutorials.
-    const plan = nest('div', 'card', el('h2', 'section-header', 'Years 3 and 4'), el('p', 'caption-label', 'Capstone'));
+    const plan = titledCard('Years 3 and 4', el('p', 'caption-label', 'Capstone'));
     C.CAPSTONE.forEach((c) => plan.append(box([c], `${title(c)} · ${C.course[c].credits} credits`)));
     t.majors.forEach((col) => {
       plan.append(el('p', 'caption-label', col === 'B' ? 'Business Practicum' : `Senior Tutorials listed for ${C.COLLEGES[col].name}`));
@@ -272,7 +295,7 @@ const Tools = (() => {
     });
     status.append(plan);
 
-    const open = nest('div', 'card', el('h2', 'section-header', 'Open to you now'));
+    const open = titledCard('Open to you now');
     const nowOpen = C.openNow(have, t.majors).filter((c) => t.majors.includes(C.prefixOf(c)));
     if (!nowOpen.length) open.append(el('p', 'caption', 'Tick the courses you have taken to see what opens.'));
     nowOpen.slice(0, 12).forEach((c) => open.append(el('p', 'body', title(c))));
@@ -296,7 +319,11 @@ const Tools = (() => {
     const fill = () => {
       out.textContent = '';
       if (whatIfCol) {
-        out.append(nest('div', 'compare-grid', ...whatIf(t, whatIfCol).map(({ col, rows }) => nest('div', null, el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`), progressList(rows)))),
+        const column = ({ col, rows }) => {
+          const name = `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`;
+          return nest('div', null, el('h3', 'caption-label', name), progressList(rows));
+        };
+        out.append(nest('div', 'compare-grid', ...whatIf(t, whatIfCol).map(column)),
           el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
       }
     };
@@ -310,7 +337,7 @@ const Tools = (() => {
   // A plan's picks, one line per choice.
   function planSummary(entry) {
     return nest('ul', 'pw-summary', ...C.walkPath(P, entry.path)
-      .filter((l) => l.holder && l.node.kind === 'choice' && l.holder.id !== 'more')
+      .filter((l) => l.holder && l.node.kind === 'choice')
       .map((l) => nest('li', 'body', el('span', 'caption', `${l.node.stage}: `), l.holder.label)));
   }
 
@@ -334,7 +361,7 @@ const Tools = (() => {
     const onlyA = [...ca].filter((c) => !cb.has(c)).sort();
     const onlyB = [...cb].filter((c) => !ca.has(c)).sort();
     const col = (entry, only) => {
-      const card = nest('div', 'card', el('h2', 'section-header', entry.name), planSummary(entry));
+      const card = titledCard(entry.name, planSummary(entry));
       const col = C.planCollege(P, entry.path);
       const after = col && P.nodes[`after-${col}`];
       if (after) {
@@ -350,7 +377,7 @@ const Tools = (() => {
       return card;
     };
     root.append(nest('div', 'compare-grid', col(a, onlyA), col(b, onlyB)),
-      nest('div', 'card', el('h2', 'section-header', `In both plans (${both.length})`), ...both.map((c) => el('p', 'body', title(c)))));
+      titledCard(`In both plans (${both.length})`, ...both.map((c) => el('p', 'body', title(c)))));
   }
 
   /* ---------------- Minors and double majors ---------------- */
@@ -376,7 +403,7 @@ const Tools = (() => {
     root.append(head, el('p', 'caption', `Major${majors.length > 1 ? 's' : ''}: ${majors.map((m) => C.COLLEGES[m].name).join(', ') || 'none yet'} · ${have.size} courses counted. A degree allows up to two majors and two minors.`));
 
     // A plan that picked "Double major" shows its second major here too.
-    [...majors.slice(1), second].filter(Boolean).forEach((col) => root.append(nest('div', 'card', el('h2', 'section-header', `${C.COLLEGES[col].name} as a second major`), progressList(C.majorProgress(col, have)))));
+    [...majors.slice(1), second].filter(Boolean).forEach((col) => root.append(titledCard(`${C.COLLEGES[col].name} as a second major`, progressList(C.majorProgress(col, have)))));
     const list = el('div', 'minor-grid');
     C.minorStatus(have, majors)
       .sort((x, y) => (x.blocked - y.blocked) || (x.flexible - y.flexible) || (x.missing.length - y.missing.length))
@@ -429,15 +456,9 @@ const Tools = (() => {
     rank.s.dataset.rank = '';
     root.append(nest('div', 'tool-controls', select('Plan', plans.map((p) => option(p.id, p.name, p.id === cur.id)), (v) => { setQuery({ plan: v }); renderReflect(root, saved); }).wrap, rank.wrap));
     const notes = r.notes[pkey(cur)] = r.notes[pkey(cur)] || { courses: {}, questions: '' };
-    const noteField = (label, rows, value, set) => {
-      const ta = el('textarea', 'field-input');
-      ta.rows = rows; ta.value = value || '';
-      ta.addEventListener('input', () => { set(ta.value); saveReflect(r); });
-      return labeled(label, ta, 'tool-field reflect-field');
-    };
-    const why = nest('div', 'card', el('h2', 'section-header', 'Why this?'), el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
-    [...C.planCourses(P, cur.path)].sort().forEach((code) => why.append(noteField(title(code), 2, notes.courses[code], (v) => { notes.courses[code] = v; })));
-    why.append(noteField('Open questions for an advisor or a Minervan', 3, notes.questions, (v) => { notes.questions = v; }));
+    const why = titledCard('Why this?', el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
+    [...C.planCourses(P, cur.path)].sort().forEach((code) => why.append(textarea(title(code), notes.courses[code], 2, (v) => { notes.courses[code] = v; saveReflect(r); })));
+    why.append(textarea('Open questions for an advisor or a Minervan', notes.questions, 3, (v) => { notes.questions = v; saveReflect(r); }));
     root.append(why);
 
     // If-then step: the visitor's own words and date, kept on the saved plan; never in a shared link.
@@ -474,7 +495,7 @@ const Tools = (() => {
     root.append(ift);
 
     // Your own criteria, weighted, and each plan rated against them.
-    const crit = nest('div', 'card', el('h2', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
+    const crit = titledCard('Your criteria', el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
     const cin = el('input', 'field-input'); cin.placeholder = 'e.g. research experience, time for art, cost of extra courses';
     cin.setAttribute('aria-label', 'New criterion');
     const note = el('p', 'caption');
@@ -506,12 +527,14 @@ const Tools = (() => {
       };
       const table = nest('table', 'reflect-table', nest('tr', null, el('th', null, 'Criterion'), el('th', null, 'Weight'), ...compared.map((p) => el('th', null, p.name))));
       r.criteria.forEach((cr, i) => {
-        const del = button('saved-delete', '×', () => { r.criteria.splice(i, 1); commit(); });
-        del.setAttribute('aria-label', `Remove ${cr.name}`);
-        table.append(nest('tr', null, nest('td', null, cr.name + ' ', del), pickCell(`Weight for ${cr.name}`, [1, 2, 3], cr.weight, (v) => { cr.weight = v; }),
-          ...compared.map((p) => pickCell(`Rating for ${p.name}, ${cr.name}`, [0, 1, 2, 3, 4, 5], rated(r, p, cr.name), (v) => { (r.ratings[pkey(p)] = r.ratings[pkey(p)] || {})[cr.name] = v; }))));
+        const nameCell = nest('td', null, cr.name + ' ', remover(cr.name, () => { r.criteria.splice(i, 1); commit(); }));
+        const weight = pickCell(`Weight for ${cr.name}`, [1, 2, 3], cr.weight, (v) => { cr.weight = v; });
+        const rate = (p, v) => { (r.ratings[pkey(p)] = r.ratings[pkey(p)] || {})[cr.name] = v; };
+        const ratings = compared.map((p) => pickCell(`Rating for ${p.name}, ${cr.name}`, [0, 1, 2, 3, 4, 5], rated(r, p, cr.name), (v) => rate(p, v)));
+        table.append(nest('tr', null, nameCell, weight, ...ratings));
       });
-      table.append(nest('tr', null, el('td', 'body-strong', 'Weighted total'), el('td'), ...compared.map((p) => el('td', 'body-strong', String(r.criteria.reduce((sum, cr) => sum + cr.weight * rated(r, p, cr.name), 0))))));
+      const total = (p) => String(r.criteria.reduce((sum, cr) => sum + cr.weight * rated(r, p, cr.name), 0));
+      table.append(nest('tr', null, el('td', 'body-strong', 'Weighted total'), el('td'), ...compared.map((p) => el('td', 'body-strong', total(p)))));
       crit.append(nest('div', 'reflect-table-wrap', table));
     }
     if (plans.length < 3) crit.append(el('p', 'caption', `${plans.length} of 3 plans saved. Try a third that differs on purpose: another college, or the opposite choice at one step.`));
@@ -521,7 +544,7 @@ const Tools = (() => {
   // A one-page sheet: the plan's picks, courses with your notes, questions,
   // and your criteria. Printed alone; removed again after printing.
   function printAdvisor(entry, notes, r) {
-    const sheet = nest('div', 'advisor-sheet', el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · courses and rules from Minerva's Course Catalog 2026.v411`));
+    const sheet = nest('div', 'advisor-sheet', el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${shortDate(entry.savedAt)} · courses and rules from Minerva's Course Catalog 2026.v411`));
     sheet.append(el('h2', 'section-header', 'Picks'), planSummary(entry), el('h2', 'section-header', 'Courses and why'));
     [...C.planCourses(P, entry.path)].sort().forEach((code) => {
       const p = nest('p', 'body', el('span', 'body-strong', title(code)));
@@ -682,7 +705,7 @@ const Tools = (() => {
   }
 
   function extLink(label, url, cls) { const a = el('a', cls, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
-  const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const shortDay = (iso0) => dayMonth(new Date(`${iso0}T12:00:00`));
 
   const srcLink = (k, sources) => extLink(SHORT[k] + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url);
   const sourceLine = (s, readOn) => nest('p', 'caption pw-source', el('span', 'caption-label', 'Source: '), extLink(s.label, s.url), ` · read ${readDate(readOn)}`);
@@ -717,11 +740,11 @@ const Tools = (() => {
       const past = (e.end || e.start) < today;
       if (!past && !todayShown) {
         todayShown = true;
-        const t = el('p', 'caption-label cal-today', `Today, ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`);
+        const t = el('p', 'caption-label cal-today', `Today, ${dayMonth(new Date())}`);
         t.id = 'cal-today';
         list.append(t);
       }
-      if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', new Date(`${m}-01T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))); }
+      if (m !== month) { month = m; list.append(el('h2', 'section-header cal-month', monthYear(new Date(`${m}-01T12:00:00`)))); }
       list.append(calRow(e, past, '', sources));
     });
     return list;
@@ -766,7 +789,7 @@ const Tools = (() => {
       (v) => { setQuery({ start: v }); renderCalendar(root, saved); }).wrap), downloadIcs(all, `atlas-minerva-dates-class-of-${startYear + 4}.ics`),
       el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'), calList(all));
     if ((CAL.conflicts || []).length) {
-      root.append(nest('div', 'card', el('h2', 'section-header', 'Where Minerva\'s own sources disagree'),
+      root.append(titledCard('Where Minerva\'s own sources disagree',
         conflictList(CAL.conflicts, (c) => [el('li', 'body', `Calendar: ${c.calendar}`), el('li', 'body', `Handbook: ${c.handbook}`)])));
     }
     if (STAY && STAY.lines.length) {
@@ -878,7 +901,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, ifThenEvent, scholarshipTimeline, defaultStartYear, classYears, classEvents, WORDING, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, extLink, SHORT, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
+  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, ifThenEvent, scholarshipTimeline, defaultStartYear, classYears, classEvents, WORDING, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, extLink, el, nest, button, labeled, isObj, foldCard, card: titledCard, remover, textarea, shortDate, SHORT, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
 })();
 
 if (typeof module !== 'undefined') module.exports = Tools;

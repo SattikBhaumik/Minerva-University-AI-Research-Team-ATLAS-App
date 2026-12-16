@@ -29,12 +29,7 @@ const Tour = (() => {
   let opener = null;
   let busy = false;
 
-  function el(tag, cls, text) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
+  const { el } = Tools;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduced = () => document.documentElement.classList.contains('reduce-motion')
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches;

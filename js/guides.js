@@ -20,53 +20,25 @@ const Guides = (() => {
   const KEYS = { journal: 'atlas_journal', interview: 'atlas_interview', schools: 'atlas_schools', week: 'atlas_week', cost: 'atlas_cost', aidDocs: 'atlas_aid_docs' };
   const DATA = { rotation: null, faq: null, costs: null, admissions: null, glossary: null };
 
-  function el(tag, cls, text) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-  // One copy of each shared helper, in Tools (loaded first): links, "Dec 10, 2026"
-  // dates, and storage that keeps a refused write for the visit.
+  // One copy of each shared helper, in Tools (loaded first): elements, cards and fields,
+  // links, "Dec 10, 2026" dates, and storage that keeps a refused write for the visit.
+  const { el, button, remover, card, foldCard, textarea, isObj, labeled: field } = Tools;
   const link = (text, url) => Tools.extLink(text, url);
   const readDate = (iso) => Tools.readDate(iso);
   const stored = (key) => Tools.stored(KEYS[key]);
   const load = (key, fallback) => Object.assign(fallback, stored(key) || {});
   const store = (key, value) => Tools.writeStored(KEYS[key], value);
-  const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
-  function field(label, input, cls = 'tool-field') {
-    const f = el('label', cls);
-    f.append(el('span', 'caption-label', label), input);
-    return f;
-  }
-  function textarea(label, value, rows, onInput) {
-    const ta = el('textarea', 'field-input');
-    ta.rows = rows; ta.value = value || '';
-    ta.addEventListener('input', () => onInput(ta.value));
-    return field(label, ta, 'tool-field reflect-field');
-  }
-  // A number input that puts a typed value outside 0..max back in range.
-  function numberInput(cls, value, max, step, fix, onChange) {
+  // A number input that puts a typed value outside 0..max (or not `whole`) back in range.
+  function numberInput(cls, value, max, step, onChange, whole) {
     const i = el('input', cls);
     i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(value);
-    i.addEventListener('input', () => { const v = fix(i.value); if (i.value !== '' && Number(i.value) !== v) i.value = String(v); onChange(v); });
+    i.addEventListener('input', () => {
+      const n = Number(i.value);
+      const v = Math.min(max, Math.max(0, (whole ? Math.round(n) : n) || 0));
+      if (i.value !== '' && n !== v) i.value = String(v);
+      onChange(v);
+    });
     return i;
-  }
-  function button(cls, text, onClick) {
-    const b = el('button', cls, text);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-  }
-  function remover(name, onClick) {
-    const b = button('saved-delete', '×', onClick);
-    b.setAttribute('aria-label', `Remove ${name}`);
-    return b;
-  }
-  function card(title, ...parts) {
-    const c = el('div', 'card');
-    c.append(el('h2', 'section-header', title), ...parts);
-    return c;
   }
   // A list of body items; parts(entry) gives what each item holds.
   function list(cls, entries, parts) {
@@ -267,7 +239,7 @@ const Guides = (() => {
     const save = () => store('week', w);
     const redraw = () => renderWeek(root, handbookUrl);
     const controls = el('div', 'card');
-    const num = (label, value, max, onChange) => field(label, numberInput('field-input', value, max, 1, (x) => wholeHours(x, max), (v) => { onChange(v); save(); draw(); }));
+    const num = (label, value, max, onChange) => field(label, numberInput('field-input', value, max, 1, (v) => { onChange(v); save(); draw(); }, true));
     const row = el('div', 'tool-controls');
     row.append(num('Courses this semester', w.courses, 6, (v) => { w.courses = v; }),
       num(`EL199 hours a week (at most ${EL_MAX_WEEKLY})`, w.el, EL_MAX_WEEKLY, (v) => { w.el = v; }));
@@ -278,7 +250,7 @@ const Guides = (() => {
       const r = el('div', 'tool-controls week-own');
       const name = el('input', 'field-input'); name.value = o.name; name.placeholder = 'e.g. sleep, a job, a club'; name.setAttribute('aria-label', 'Commitment');
       name.addEventListener('input', () => { o.name = name.value.slice(0, 60); save(); });
-      const hrs = numberInput('field-input week-hours', o.hours, 100, 1, (x) => wholeHours(x, 100), (v) => { o.hours = v; save(); draw(); });
+      const hrs = numberInput('field-input week-hours', o.hours, 100, 1, (v) => { o.hours = v; save(); draw(); }, true);
       hrs.setAttribute('aria-label', `Hours a week for ${o.name || 'this commitment'}`);
       r.append(field('Commitment', name), hrs, el('span', 'caption', 'h/week'), remover(o.name, () => { w.own.splice(i, 1); save(); redraw(); }));
       controls.append(r);
@@ -371,8 +343,8 @@ const Guides = (() => {
   }
   // A folded card of Minerva's own words, read on A.readOn.
   function quoteCard(title, A, ...lists) {
-    const d = el('details', 'card sch-card');
-    d.append(el('summary', 'section-header', title), ...lists, el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`));
+    const d = foldCard(title);
+    d.append(...lists, el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`));
     return d;
   }
 
@@ -420,7 +392,7 @@ const Guides = (() => {
     const form = card('Your numbers', el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
     const row = el('div', 'tool-controls cost-inputs');
     const num = (label, key, max, step, holder = c) => field(label, numberInput('field-input', holder[key] || 0, max, step,
-      (x) => Math.min(max, Math.max(0, Number(x) || 0)), (v) => { holder[key] = v; store('cost', c); draw(); }));
+      (v) => { holder[key] = v; store('cost', c); draw(); }));
     const fold = (title, ...fields) => {
       const d = el('details', 'cost-fold');
       const r = el('div', 'tool-controls cost-inputs');
