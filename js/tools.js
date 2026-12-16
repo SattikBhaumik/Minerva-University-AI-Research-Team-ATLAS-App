@@ -1,13 +1,8 @@
 /**
- * Tools: the views beside the pathway explorer.
- *
- *   Prerequisite map   what a course needs and what it opens
- *   Course tracker     tick courses taken; progress against catalog rules
- *   Compare plans      two saved plans side by side
- *   Minors & majors    which minors or second major a plan or tracker fits
- *
- * All data is Minerva's catalog (js/catalog.js) and the visitor's own
- * saved plans and ticks, which stay in this browser (js/saved.js).
+ * Tools: the views beside the pathway explorer (prerequisite map, course
+ * tracker, compare, minors, reflect, deadlines and scholarships). All data is
+ * Minerva's own (js/catalog.js, data/catalog/) and the visitor's saved plans,
+ * ticks and marks, which stay in this browser (js/saved.js).
  */
 const Tools = (() => {
   'use strict';
@@ -26,23 +21,30 @@ const Tools = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  function nest(tag, cls, ...kids) { const e = el(tag, cls); e.append(...kids); return e; }
+  function button(cls, text, onClick) { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
   // readOn dates in the one format the home notice uses: "Dec 10, 2026".
-  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1, 3)} ${d}, ${y}`; }
+  function readDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); return `${mon(m - 1)} ${d}, ${y}`; }
   function option(value, label, selected) {
     const o = el('option', null, label);
     o.value = value;
     if (selected) o.selected = true;
     return o;
   }
+  const labeled = (label, control, cls = 'tool-field') => nest('label', cls, el('span', 'caption-label', label), control);
   function select(label, options, onChange) {
-    const wrap = el('label', 'tool-field');
-    wrap.append(el('span', 'caption-label', label));
     const s = el('select', 'field-input');
-    options.forEach((o) => s.append(o));
+    s.append(...options);
     s.addEventListener('change', () => onChange(s.value));
-    wrap.append(s);
-    return { wrap, s };
+    return { wrap: labeled(label, s), s };
   }
+  // The colleges, leaving out `skip`, after a "None" option unless `none` is false.
+  const collegeOptions = (cur, skip = [], none = true) => [...(none ? [option('', 'None', !cur)] : []), ...Object.entries(C.COLLEGES).filter(([k]) => !skip.includes(k)).map(([k, v]) => option(k, v.name, k === cur))];
+  // Requirement rows with their marks; `isNew(r)` draws the check of one just met.
+  const progressList = (rows, isNew) => nest('ul', 'tracker-status', ...rows.map((r) => nest('li', `body ${r.ok ? 'is-done' : ''}`, mark(r.ok, isNew && isNew(r)), `${r.label}: ${r.done}/${r.need}`)));
+  const foldCard = (label, cls = 'section-header') => nest('details', 'card sch-card', el('summary', cls, label));
+  // `parent` with `nodes` appended, `sep` between each two.
+  const joinTo = (parent, nodes, sep) => { parent.append(...nodes.flatMap((n, i) => (i ? [sep, n] : [n]))); return parent; };
   // Status marks as inline SVG icons (done: check in a circle; to do: circle).
   function mark(ok, isNew) {
     const span = el('span', `tracker-mark ${ok ? 'is-done' : ''}${isNew ? ' is-new' : ''}`);
@@ -54,16 +56,10 @@ const Tools = (() => {
     return span;
   }
   // An empty state's one next action: go to the explorer's first question.
-  function startButton() {
-    const b = el('button', 'btn btn-primary', 'Start a pathway');
-    b.type = 'button';
-    b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('atlas:start')));
-    const row = el('div', 'pw-actions'); row.append(b);
-    return row;
-  }
+  const startButton = () => nest('div', 'pw-actions', button('btn btn-primary', 'Start a pathway', () => window.dispatchEvent(new CustomEvent('atlas:start'))));
   const title = (code) => (C.course[code] ? `${code} ${C.course[code].title}` : code);
-  const pageUrl = (code) => `${catalogPdf}#page=${C.course[code].page}`;
-  const relevantCourses = (col) => [...C.core(col), ...C.concentrationCourses(col).filter((c) => !C.core(col).includes(c))];
+  // Course codes are unique, so a major's core (typed Major Core) and its concentration courses never overlap.
+  const relevantCourses = (col) => [...C.core(col), ...C.concentrationCourses(col)];
 
   function setQuery(params) {
     const q = new URLSearchParams(window.location.search);
@@ -77,24 +73,16 @@ const Tools = (() => {
     root.textContent = '';
     const start = C.course[code] && C.COLLEGES[C.prefixOf(code)] ? code : 'NS142';
     const col = C.prefixOf(start);
-    const head = el('div', 'tool-controls');
-    const colSel = select('College', Object.entries(C.COLLEGES).map(([k, v]) => option(k, v.name, k === col)), (k) => renderMap(root, relevantCourses(k)[0]));
-    const courseSel = select('Course', relevantCourses(col).map((c) => option(c, title(c), c === start)), (c) => renderMap(root, c));
-    head.append(colSel.wrap, courseSel.wrap);
-    root.append(head);
+    root.append(nest('div', 'tool-controls', select('College', collegeOptions(col, [], false), (k) => renderMap(root, relevantCourses(k)[0])).wrap,
+      select('Course', relevantCourses(col).map((c) => option(c, title(c), c === start)), (c) => renderMap(root, c)).wrap));
     setQuery({ course: start });
 
-    const chip = (c) => {
-      const b = el('button', 'map-chip', title(c));
-      b.type = 'button';
-      b.addEventListener('click', () => renderMap(root, c));
-      return b;
-    };
+    const chip = (c) => button('map-chip', title(c), () => renderMap(root, c));
     // A drawn diagram: needs on the left, the course in the middle, what it
     // opens on the right. Nodes are real buttons; the lines are an SVG
     // overlay measured from where the nodes actually landed.
     const diagram = el('div', 'map-diagram map-animate');
-    const lane = (label) => { const l = el('div', 'map-lane'); l.append(el('p', 'caption-label map-lane-label', label)); return l; };
+    const lane = (label) => nest('div', 'map-lane', el('p', 'caption-label map-lane-label', label));
     const needs = lane('Needs');
     const groups = C.prereqs(start);
     const fromNodes = [];
@@ -106,15 +94,9 @@ const Tools = (() => {
       needs.append(box);
       fromNodes.push(box);
     });
-    const mid = el('div', 'map-lane map-lane-center');
-    const centerCard = el('div', 'card map-center');
     const c = C.course[start];
-    centerCard.append(el('p', 'caption', C.COLLEGES[col] ? C.COLLEGES[col].name : ''), el('h2', 'section-header', title(start)),
-      el('p', 'body', c.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')));
-    const a = el('a', 'caption pw-about-link', `Full description in the catalog, p. ${c.page}`);
-    a.href = pageUrl(start); a.target = '_blank'; a.rel = 'noopener';
-    centerCard.append(a);
-    mid.append(centerCard);
+    const centerCard = nest('div', 'card map-center', el('p', 'caption', C.COLLEGES[col].name), el('h2', 'section-header', title(start)),
+      el('p', 'body', c.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')), extLink(`Full description in the catalog, p. ${c.page}`, `${catalogPdf}#page=${c.page}`, 'caption pw-about-link'));
     const opens = lane('Opens');
     const un = C.unlocks(start).filter((x) => ['Major Core', 'Concentration'].includes(C.course[x].type));
     const toNodes = [];
@@ -125,19 +107,16 @@ const Tools = (() => {
     svg.setAttribute('aria-hidden', 'true');
     needs.setAttribute('role', 'group'); needs.setAttribute('aria-label', `What ${start} needs`);
     opens.setAttribute('role', 'group'); opens.setAttribute('aria-label', `What ${start} opens`);
-    diagram.append(svg, needs, mid, opens);
+    diagram.append(svg, needs, nest('div', 'map-lane map-lane-center', centerCard), opens);
     root.append(diagram);
 
     // The diagram's relationships in plain sentences, built from the same
     // data, for screen readers, printing and searching the page.
-    const words = el('div', 'card map-words map-animate-late');
-    words.append(el('h2', 'section-header', 'In words'));
     const parts = groups.map((g) => g.codes.map(title).join(' or ') + (g.coreq ? ' (can be taken together)' : ''));
     const needText = !parts.length ? 'only the Year 1 Cornerstones'
       : parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-    words.append(el('p', 'body', `${title(start)} needs ${needText}.`),
-      el('p', 'body', un.length ? `It opens ${un.map(title).join(', ')}.` : 'No other course lists it as a prerequisite.'));
-    root.append(words);
+    root.append(nest('div', 'card map-words map-animate-late', el('h2', 'section-header', 'In words'), el('p', 'body', `${title(start)} needs ${needText}.`),
+      el('p', 'body', un.length ? `It opens ${un.map(title).join(', ')}.` : 'No other course lists it as a prerequisite.')));
 
     // Lines draw themselves only on the first layout; a later redraw
     // (window resize) just repositions them.
@@ -147,40 +126,35 @@ const Tools = (() => {
       const box = diagram.getBoundingClientRect();
       svg.setAttribute('width', box.width);
       svg.setAttribute('height', box.height);
-      svg.textContent = '';
       const cr = centerCard.getBoundingClientRect();
-      const line = (x1, y1, x2, y2) => {
+      const cy = cr.top + cr.height / 2 - box.top;
+      const line = (x1, n, side) => {
+        const r = n.getBoundingClientRect(), x2 = r[side] - box.left, y2 = r.top + r.height / 2 - box.top, mx = (x1 + x2) / 2;
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const mx = (x1 + x2) / 2;
-        p.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+        p.setAttribute('d', `M${x1},${cy} C${mx},${cy} ${mx},${y2} ${x2},${y2}`);
         p.setAttribute('pathLength', '1');
         if (animate) p.setAttribute('class', 'map-path-draw');
-        svg.append(p);
+        return p;
       };
-      const cy = cr.top + cr.height / 2 - box.top;
       // Every line starts at the center card, so they all grow outward from it.
-      fromNodes.forEach((n) => { const r = n.getBoundingClientRect(); line(cr.left - box.left, cy, r.right - box.left, r.top + r.height / 2 - box.top); });
-      toNodes.forEach((n) => { const r = n.getBoundingClientRect(); line(cr.right - box.left, cy, r.left - box.left, r.top + r.height / 2 - box.top); });
+      // All are measured before any is drawn, so drawing forces no second layout.
+      svg.replaceChildren(...fromNodes.map((n) => line(cr.left - box.left, n, 'right')), ...toNodes.map((n) => line(cr.right - box.left, n, 'left')));
     };
     requestAnimationFrame(draw);
     if (window.ResizeObserver) new ResizeObserver(draw).observe(diagram);
 
     // The whole chain back to Year 1, as nested lists.
-    const chain = el('div', 'card map-chain map-animate-late');
-    chain.append(el('h2', 'section-header', 'Full chain'));
     const tree = (code0, seen) => {
       const ul = el('ul', 'map-tree');
       C.prereqs(code0).forEach((g) => {
-        const li = el('li', 'body');
-        li.append(g.codes.map(title).join(' or '));
-        g.codes.forEach((x) => { if (!seen.has(x)) { const s = new Set(seen); s.add(x); const sub = tree(x, s); if (sub.children.length) li.append(sub); } });
+        const li = nest('li', 'body', g.codes.map(title).join(' or '));
+        g.codes.forEach((x) => { if (!seen.has(x)) { const sub = tree(x, new Set([...seen, x])); if (sub.children.length) li.append(sub); } });
         ul.append(li);
       });
       return ul;
     };
     const t = tree(start, new Set([start]));
-    chain.append(t.children.length ? t : el('p', 'caption', 'Nothing before it but the Cornerstones.'));
-    root.append(chain);
+    root.append(nest('div', 'card map-chain map-animate-late', el('h2', 'section-header', 'Full chain'), t.children.length ? t : el('p', 'caption', 'Nothing before it but the Cornerstones.')));
   }
 
   /* ---------------- Course tracker ---------------- */
@@ -194,13 +168,12 @@ const Tools = (() => {
     const text = JSON.stringify(value);
     try { localStorage.setItem(key, text); delete unsaved[key]; return true; } catch (e) { unsaved[key] = text; return false; }
   }
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
   function loadTracker() {
-    const t = Object.assign({ majors: [], minors: [], taken: [] }, stored(TRACKER_KEY) || {});
+    const t = Object.assign({ majors: [], minors: [], taken: [] }, stored(TRACKER_KEY));
     t.majors = [...new Set(t.majors)];
     return t;
   }
-  function saveTracker(t) { return writeStored(TRACKER_KEY, t); }
-  const trackerCourses = () => new Set(loadTracker().taken);
   // The first major beside one other, counted from the same ticks; nothing is saved.
   const whatIf = (t, other) => [...new Set([t.majors[0], other].filter(Boolean))].map((col) => ({ col, rows: C.majorProgress(col, new Set(t.taken)) }));
   let whatIfCol = '';
@@ -215,7 +188,7 @@ const Tools = (() => {
 
   // From a backup file: keep what is here, add the ticks the file has that are not.
   function restoreTracker(file) {
-    if (!file || typeof file !== 'object' || Array.isArray(file)) return;
+    if (!isObj(file)) return;
     const strings = (a, ok) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && ok(x)) : []);
     const isCourse = (x) => /^[A-Z]{1,3}\d{2,5}[A-Z]?$/.test(x);
     const isCollege = (x) => Object.keys(Catalog.COLLEGES).includes(x);
@@ -228,48 +201,37 @@ const Tools = (() => {
       t.minors = strings(file.minors, isCollege).slice(0, 2);
     }
     if (!(Number(t.elHours) > 0) && Number(file.elHours) > 0) t.elHours = Number(file.elHours);
-    saveTracker(t);
+    writeStored(TRACKER_KEY, t);
   }
 
   function renderTracker(root) {
     const t = loadTracker();
     root.textContent = '';
-    const head = el('div', 'tool-controls');
-    const colOpts = (cur, none) => [...(none ? [option('', 'None', !cur)] : []), ...Object.entries(C.COLLEGES).map(([k, v]) => option(k, v.name, k === cur))];
-    const update = (fn) => { fn(t); saveTracker(t); renderTracker(root); };
-    head.append(
-      select('Major', colOpts(t.majors[0], true).filter((o) => !o.value || o.value !== t.majors[1]), (v) => update((x) => { x.majors = [v, x.majors[1]].filter(Boolean); })).wrap,
-    );
-    if (t.majors.length) head.append(select('Second major (optional)', colOpts(t.majors[1], true).filter((o) => o.value !== t.majors[0]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
+    const update = (fn) => { fn(t); writeStored(TRACKER_KEY, t); renderTracker(root); };
+    const head = nest('div', 'tool-controls', select('Major', collegeOptions(t.majors[0], [t.majors[1]]), (v) => update((x) => { x.majors = [v, x.majors[1]].filter(Boolean); })).wrap);
+    if (t.majors.length) head.append(select('Second major (optional)', collegeOptions(t.majors[1]).filter((o) => o.value !== t.majors[0]), (v) => update((x) => { x.majors = [x.majors[0], v].filter(Boolean); })).wrap);
     root.append(head);
 
     const have = new Set(t.taken);
-    const layout = el('div', 'tracker-grid');
-    const list = el('div', 'card');
-    list.append(el('h2', 'section-header', 'Courses taken'));
+    const list = nest('div', 'card', el('h2', 'section-header', 'Courses taken'));
     const box = (codes, label) => {
-      const id = `tr-${codes[0]}`;
-      const row = el('label', 'tracker-row');
       const cb = el('input');
-      cb.type = 'checkbox'; cb.id = id; cb.checked = codes.every((c) => have.has(c));
+      cb.type = 'checkbox'; cb.id = `tr-${codes[0]}`; cb.checked = codes.every((c) => have.has(c));
       cb.addEventListener('change', () => update((x) => {
         const s = new Set(x.taken);
         codes.forEach((c) => (cb.checked ? s.add(c) : s.delete(c)));
         x.taken = [...s];
       }));
-      row.append(cb, el('span', 'body', label));
-      return row;
+      return nest('label', 'tracker-row', cb, el('span', 'body', label));
     };
     // Remembers what the visitor opened or closed, so ticking a box (which
     // redraws the tracker) does not collapse the section they are in.
     const section = (name, rows, open) => {
-      const d = el('details', 'tracker-section');
+      const d = nest('details', 'tracker-section', el('summary', 'body-strong', name), ...rows);
       d.open = openSections.has(name) || (open && !closedSections.has(name));
       d.addEventListener('toggle', () => {
         if (d.open) { openSections.add(name); closedSections.delete(name); } else { openSections.delete(name); closedSections.add(name); }
       });
-      d.append(el('summary', 'body-strong', name));
-      rows.forEach((r) => d.append(r));
       return d;
     };
     list.append(section('Year 1 Cornerstones', C.CORNERSTONES.map((pair) => box(pair, `${C.course[pair[1]].title} (${pair.join(', ')})`)), t.taken.length === 0));
@@ -280,66 +242,45 @@ const Tools = (() => {
     const status = el('div', 'tracker-side');
     const nowMet = new Set();
     t.majors.forEach((col) => {
-      const card = el('div', 'card');
-      card.append(el('h2', 'section-header', `${C.COLLEGES[col].name} major`));
-      const ul = el('ul', 'tracker-status');
-      C.majorProgress(col, have).forEach((r) => {
-        const li = el('li', `body ${r.ok ? 'is-done' : ''}`);
+      status.append(nest('div', 'card', el('h2', 'section-header', `${C.COLLEGES[col].name} major`), progressList(C.majorProgress(col, have), (r) => {
         // Requirements met by this tick (not on the first render) draw their check.
         const key = `${col}|${r.label}`;
         if (r.ok) nowMet.add(key);
-        li.append(mark(r.ok, r.ok && lastMet !== null && !lastMet.has(key)), `${r.label}: ${r.done}/${r.need}`);
-        ul.append(li);
-      });
-      card.append(ul);
-      status.append(card);
+        return r.ok && lastMet !== null && !lastMet.has(key);
+      })));
     });
     lastMet = nowMet;
     // Credits against the tuition cap and degree, with internship hours.
     const cr = C.creditSummary(have, Number(t.elHours) || 0);
-    const credits = el('div', 'card');
-    credits.append(el('h2', 'section-header', 'Credits'));
     const cl = el('ul', 'tracker-status');
     [[`${cr.attempted} of 120 attempted credits (what tuition covers)`],
       [`${cr.total} of 120 credits toward the degree`, cr.total >= 120],
       [`Internship (EL199): ${cr.el} credits; at most 8 from transfer, prior learning and internships`]]
       .forEach(([text, ok]) => { const li = el('li', `body ${ok ? 'is-done' : ''}`); if (ok !== undefined) li.append(mark(ok)); li.append(text); cl.append(li); });
-    credits.append(cl);
-    const hours = el('label', 'tool-field');
-    hours.append(el('span', 'caption-label', 'Internship hours logged (240 hours = 4 credits, 120 = 2)'));
     const hin = el('input', 'field-input');
     hin.type = 'number'; hin.min = '0'; hin.step = '10'; hin.value = t.elHours || '';
     hin.addEventListener('change', () => update((x) => { x.elHours = Math.max(0, Number(hin.value) || 0); }));
-    hours.append(hin);
-    credits.append(hours);
-    status.append(credits);
+    status.append(nest('div', 'card', el('h2', 'section-header', 'Credits'), cl, labeled('Internship hours logged (240 hours = 4 credits, 120 = 2)', hin)));
 
     // Years 3 and 4: capstone steps and the major's Senior Tutorials.
-    const plan = el('div', 'card');
-    plan.append(el('h2', 'section-header', 'Years 3 and 4'));
-    plan.append(el('p', 'caption-label', 'Capstone'));
+    const plan = nest('div', 'card', el('h2', 'section-header', 'Years 3 and 4'), el('p', 'caption-label', 'Capstone'));
     C.CAPSTONE.forEach((c) => plan.append(box([c], `${title(c)} · ${C.course[c].credits} credits`)));
     t.majors.forEach((col) => {
-      const tut = C.majorTutorials(col);
       plan.append(el('p', 'caption-label', col === 'B' ? 'Business Practicum' : `Senior Tutorials listed for ${C.COLLEGES[col].name}`));
-      tut.forEach((c) => plan.append(box([c], title(c))));
+      C.majorTutorials(col).forEach((c) => plan.append(box([c], title(c))));
       if (col !== 'B') plan.append(el('p', 'caption', 'Majors also need 8 more credits from Senior Tutorials, extra concentration courses or approved internships.'));
     });
     status.append(plan);
 
-    const open = el('div', 'card');
-    open.append(el('h2', 'section-header', 'Open to you now'));
+    const open = nest('div', 'card', el('h2', 'section-header', 'Open to you now'));
     const nowOpen = C.openNow(have, t.majors).filter((c) => t.majors.includes(C.prefixOf(c)));
     if (!nowOpen.length) open.append(el('p', 'caption', 'Tick the courses you have taken to see what opens.'));
     nowOpen.slice(0, 12).forEach((c) => open.append(el('p', 'body', title(c))));
     if (nowOpen.length > 12) open.append(el('p', 'caption', `${nowOpen.length - 12} more`));
-    const reset = el('button', 'btn btn-ghost', 'Clear all ticks');
-    reset.type = 'button';
-    reset.addEventListener('click', () => { if (window.confirm('Clear every tick?')) update((x) => { x.taken = []; }); });
-    open.append(el('p', 'caption', 'Ticks stay in this browser only. The catalog is the authority; check with your advisor.'), reset);
+    open.append(el('p', 'caption', 'Ticks stay in this browser only. The catalog is the authority; check with your advisor.'),
+      button('btn btn-ghost', 'Clear all ticks', () => { if (window.confirm('Clear every tick?')) update((x) => { x.taken = []; }); }));
     status.append(open);
-    layout.append(list, status);
-    root.append(layout);
+    root.append(nest('div', 'tracker-grid', list, status));
 
     if (t.majors.length) root.append(whatIfCard(t));
   }
@@ -347,38 +288,30 @@ const Tools = (() => {
   // What-if: these courses counted toward one other major, beside the first.
   // Shared by the tracker and Minors; nothing is saved.
   function whatIfCard(t) {
-    const wi = el('details', 'card sch-card');
+    const wi = foldCard('Compare with another major', 'body-strong');
     wi.open = whatIfOpen;
     wi.addEventListener('toggle', () => { whatIfOpen = wi.open; });
-    wi.append(el('summary', 'body-strong', 'Compare with another major'));
-    const others = Object.entries(C.COLLEGES).filter(([k]) => !t.majors.includes(k));
-    if (!others.some(([k]) => k === whatIfCol)) whatIfCol = '';
+    if (t.majors.includes(whatIfCol)) whatIfCol = '';
     const out = el('div');
     const fill = () => {
       out.textContent = '';
-      if (!whatIfCol) return;
-      const grid = el('div', 'compare-grid');
-      whatIf(t, whatIfCol).forEach(({ col, rows }) => {
-        const c = el('div');
-        c.append(el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`));
-        const ul = el('ul', 'tracker-status');
-        rows.forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
-        c.append(ul);
-        grid.append(c);
-      });
-      out.append(grid, el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
+      if (whatIfCol) {
+        out.append(nest('div', 'compare-grid', ...whatIf(t, whatIfCol).map(({ col, rows }) => nest('div', null, el('h3', 'caption-label', `${C.COLLEGES[col].name}${col === t.majors[0] ? ' (your major)' : ''}`), progressList(rows)))),
+          el('p', 'caption', 'The catalog is the authority; check with your advisor.'));
+      }
     };
-    wi.append(select('Other major', [option('', 'None', !whatIfCol), ...others.map(([k, v]) => option(k, v.name, k === whatIfCol))], (v) => { whatIfCol = v; fill(); }).wrap, out);
+    wi.append(select('Other major', collegeOptions(whatIfCol, t.majors), (v) => { whatIfCol = v; fill(); }).wrap, out);
     fill();
     return wi;
   }
 
   /* ---------------- Compare plans ---------------- */
 
+  // A plan's picks, one line per choice.
   function planSummary(entry) {
-    return C.walkPath(P, entry.path)
+    return nest('ul', 'pw-summary', ...C.walkPath(P, entry.path)
       .filter((l) => l.holder && l.node.kind === 'choice' && l.holder.id !== 'more')
-      .map((l) => [l.node.stage, l.holder.label]);
+      .map((l) => nest('li', 'body', el('span', 'caption', `${l.node.stage}: `), l.holder.label)));
   }
 
   function renderCompare(root, saved) {
@@ -392,48 +325,32 @@ const Tools = (() => {
     const pref = saved.byRank(plans);
     let a = plans.find((p) => p.id === q.get('a')) || pref[0];
     let b = plans.find((p) => p.id === q.get('b') && p.id !== a.id) || pref.find((p) => p.id !== a.id);
-    const head = el('div', 'tool-controls');
     const opts = (cur, not) => plans.filter((p) => p.id !== not).map((p) => option(p.id, p.name, p.id === cur.id));
-    head.append(
+    root.append(nest('div', 'tool-controls',
       select('Plan A', opts(a), (v) => { setQuery({ a: v }); renderCompare(root, saved); }).wrap,
-      select('Plan B', opts(b, a.id), (v) => { setQuery({ b: v }); renderCompare(root, saved); }).wrap,
-    );
-    root.append(head);
+      select('Plan B', opts(b, a.id), (v) => { setQuery({ b: v }); renderCompare(root, saved); }).wrap));
     const ca = C.planCourses(P, a.path), cb = C.planCourses(P, b.path);
     const both = [...ca].filter((c) => cb.has(c)).sort();
     const onlyA = [...ca].filter((c) => !cb.has(c)).sort();
     const onlyB = [...cb].filter((c) => !ca.has(c)).sort();
-    const grid = el('div', 'compare-grid');
     const col = (entry, only) => {
-      const card = el('div', 'card');
-      card.append(el('h2', 'section-header', entry.name));
-      const ul = el('ul', 'pw-summary');
-      planSummary(entry).forEach(([stage, label]) => { const li = el('li', 'body'); li.append(el('span', 'caption', `${stage}: `), label); ul.append(li); });
-      card.append(ul);
+      const card = nest('div', 'card', el('h2', 'section-header', entry.name), planSummary(entry));
       const col = C.planCollege(P, entry.path);
       const after = col && P.nodes[`after-${col}`];
       if (after) {
         const facts = (after.options.find((o) => o.id === 'undecided') || after.options[0]).facts;
-        const out = el('div', 'compare-outcomes');
-        out.append(el('p', 'caption-label', `After Minerva: ${C.COLLEGES[col].name} (Minerva's figures)`));
+        const out = nest('div', 'compare-outcomes', el('p', 'caption-label', `After Minerva: ${C.COLLEGES[col].name} (Minerva's figures)`));
         facts.forEach((f) => out.append(el('p', 'body', f)));
         const chosen = after.options.find((o) => entry.path.includes(o.id) && o.id !== 'undecided');
         if (chosen) chosen.facts.filter((f) => /%/.test(f)).forEach((f) => out.append(el('p', 'body', f)));
-        const src = el('a', 'caption pw-about-link', after.options[0].source.label);
-        src.href = after.options[0].source.url; src.target = '_blank'; src.rel = 'noopener';
-        out.append(src);
+        out.append(extLink(after.options[0].source.label, after.options[0].source.url, 'caption pw-about-link'));
         card.append(out);
       }
-      card.append(el('p', 'caption-label', `Only in this plan (${only.length})`));
-      only.forEach((c) => card.append(el('p', 'body', title(c))));
+      card.append(el('p', 'caption-label', `Only in this plan (${only.length})`), ...only.map((c) => el('p', 'body', title(c))));
       return card;
     };
-    grid.append(col(a, onlyA), col(b, onlyB));
-    root.append(grid);
-    const common = el('div', 'card');
-    common.append(el('h2', 'section-header', `In both plans (${both.length})`));
-    both.forEach((c) => common.append(el('p', 'body', title(c))));
-    root.append(common);
+    root.append(nest('div', 'compare-grid', col(a, onlyA), col(b, onlyB)),
+      nest('div', 'card', el('h2', 'section-header', `In both plans (${both.length})`), ...both.map((c) => el('p', 'body', title(c)))));
   }
 
   /* ---------------- Minors and double majors ---------------- */
@@ -443,39 +360,28 @@ const Tools = (() => {
     const plans = saved.list();
     const q = new URLSearchParams(window.location.search);
     const src = q.get('from') || 'tracker';
-    const head = el('div', 'tool-controls');
-    head.append(select('Courses from', [option('tracker', 'My course tracker', src === 'tracker'), ...plans.map((p) => option(p.id, `Saved plan: ${p.name}`, p.id === src))],
+    const head = nest('div', 'tool-controls', select('Courses from', [option('tracker', 'My course tracker', src === 'tracker'), ...plans.map((p) => option(p.id, `Saved plan: ${p.name}`, p.id === src))],
       (v) => { setQuery({ from: v }); renderMinors(root, saved); }).wrap);
     let have, majors;
     const plan = plans.find((p) => p.id === src);
     if (plan) { have = C.planCourses(P, plan.path); majors = C.planMajors(P, plan.path); }
-    else { have = trackerCourses(); majors = loadTracker().majors; }
+    else { const t = loadTracker(); have = new Set(t.taken); majors = t.majors; }
     // A degree holds at most two majors: a plan that already has two offers no third.
     // With no major yet, the one picked here is the major, so nothing shows blocked before then.
     const noMajor = !majors.length;
     const picked = majors.length < 2 && !majors.includes(q.get('second')) ? q.get('second') || '' : '';
     const second = noMajor ? '' : picked;
-    if (majors.length < 2) head.append(select(noMajor ? 'Major' : 'Try a second major', [option('', 'None', !picked), ...Object.entries(C.COLLEGES).filter(([k]) => !majors.includes(k)).map(([k, v]) => option(k, v.name, k === picked))],
-      (v) => { setQuery({ second: v }); renderMinors(root, saved); }).wrap);
+    if (majors.length < 2) head.append(select(noMajor ? 'Major' : 'Try a second major', collegeOptions(picked, majors), (v) => { setQuery({ second: v }); renderMinors(root, saved); }).wrap);
     if (noMajor && picked) majors = [picked];
-    root.append(head);
-    root.append(el('p', 'caption', `Major${majors.length > 1 ? 's' : ''}: ${majors.map((m) => C.COLLEGES[m].name).join(', ') || 'none yet'} · ${have.size} courses counted. A degree allows up to two majors and two minors.`));
+    root.append(head, el('p', 'caption', `Major${majors.length > 1 ? 's' : ''}: ${majors.map((m) => C.COLLEGES[m].name).join(', ') || 'none yet'} · ${have.size} courses counted. A degree allows up to two majors and two minors.`));
 
     // A plan that picked "Double major" shows its second major here too.
-    [...majors.slice(1), second].filter(Boolean).forEach((col) => {
-      const card = el('div', 'card');
-      card.append(el('h2', 'section-header', `${C.COLLEGES[col].name} as a second major`));
-      const ul = el('ul', 'tracker-status');
-      C.majorProgress(col, have).forEach((r) => { const li = el('li', `body ${r.ok ? 'is-done' : ''}`); li.append(mark(r.ok), `${r.label}: ${r.done}/${r.need}`); ul.append(li); });
-      card.append(ul);
-      root.append(card);
-    });
+    [...majors.slice(1), second].filter(Boolean).forEach((col) => root.append(nest('div', 'card', el('h2', 'section-header', `${C.COLLEGES[col].name} as a second major`), progressList(C.majorProgress(col, have)))));
     const list = el('div', 'minor-grid');
     C.minorStatus(have, majors)
       .sort((x, y) => (x.blocked - y.blocked) || (x.flexible - y.flexible) || (x.missing.length - y.missing.length))
       .forEach((m) => {
-        const card = el('div', `card minor-card ${m.blocked ? 'is-blocked' : ''}`);
-        card.append(el('p', 'caption', m.college), el('h2', 'body-strong', m.name));
+        const card = nest('div', `card minor-card ${m.blocked ? 'is-blocked' : ''}`, el('p', 'caption', m.college), el('h2', 'body-strong', m.name));
         if (m.blocked) card.append(el('p', 'caption', `Not available: a minor must be in a different college from your major${majors.length > 1 ? 's' : ''}.`));
         else if (m.flexible) card.append(el('p', 'body', `Interdisciplinary; the catalog says it can be met in multiple ways. Listed: ${m.codes.join(', ')}.`));
         else {
@@ -491,11 +397,9 @@ const Tools = (() => {
   /* ---------------- Reflect on plans (+ advisor export) ---------------- */
 
   const REFLECT_KEY = 'atlas_reflect';
-  function loadReflect() {
-    return Object.assign({ notes: {}, criteria: [], ratings: {} }, stored(REFLECT_KEY) || {});
-  }
   function saveReflect(r) { writeStored(REFLECT_KEY, r); }
   const pkey = (entry) => entry.path.join('.');
+  const rated = (r, entry, name) => (r.ratings[pkey(entry)] || {})[name] || 0;
 
   // `n` plans for the comparison: each wanted id in turn, else the first plan not yet placed.
   function pickPlans(plans, wanted, n) {
@@ -509,61 +413,46 @@ const Tools = (() => {
   function renderReflect(root, saved) {
     root.textContent = '';
     const plans = saved.list();
-    const r = loadReflect();
+    const r = Object.assign({ notes: {}, criteria: [], ratings: {} }, stored(REFLECT_KEY));
     if (!plans.length) {
       root.append(el('p', 'body', 'Save a plan first (the "Save this plan" button at the end of a pathway). Three plans that differ on purpose make the comparison below worth doing.'), startButton());
       return;
     }
     const q = new URLSearchParams(window.location.search);
     const cur = plans.find((p) => p.id === q.get('plan')) || plans[0];
-    const head = el('div', 'tool-controls');
-    head.append(select('Plan', plans.map((p) => option(p.id, p.name, p.id === cur.id)), (v) => { setQuery({ plan: v }); renderReflect(root, saved); }).wrap);
+    const commit = () => { saveReflect(r); renderReflect(root, saved); };
     // One main plan and up to two alternatives: Compare and the ratings below start with them.
-    const altFull = plans.filter((p) => p.rank === 'alt' && p !== cur).length >= 2;
     const alt = option('alt', 'Alternative', cur.rank === 'alt');
-    alt.disabled = altFull;
+    alt.disabled = plans.filter((p) => p.rank === 'alt' && p !== cur).length >= 2;
     const rank = select('Mark this plan', [option('', 'Not marked', !cur.rank), option('main', 'Main', cur.rank === 'main'), alt],
       (v) => { saved.setRank(cur.id, v); window.dispatchEvent(new CustomEvent('atlas:saved')); renderReflect(root, saved); root.querySelector('[data-rank]')?.focus(); });
     rank.s.dataset.rank = '';
-    head.append(rank.wrap);
-    root.append(head);
+    root.append(nest('div', 'tool-controls', select('Plan', plans.map((p) => option(p.id, p.name, p.id === cur.id)), (v) => { setQuery({ plan: v }); renderReflect(root, saved); }).wrap, rank.wrap));
     const notes = r.notes[pkey(cur)] = r.notes[pkey(cur)] || { courses: {}, questions: '' };
-    const why = el('div', 'card');
-    why.append(el('h2', 'section-header', 'Why this?'), el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
-    [...C.planCourses(P, cur.path)].sort().forEach((code) => {
-      const f = el('label', 'tool-field reflect-field');
-      f.append(el('span', 'caption-label', title(code)));
+    const noteField = (label, rows, value, set) => {
       const ta = el('textarea', 'field-input');
-      ta.rows = 2; ta.value = notes.courses[code] || '';
-      ta.addEventListener('input', () => { notes.courses[code] = ta.value; saveReflect(r); });
-      f.append(ta);
-      why.append(f);
-    });
-    const qf = el('label', 'tool-field reflect-field');
-    qf.append(el('span', 'caption-label', 'Open questions for an advisor or a Minervan'));
-    const qa = el('textarea', 'field-input');
-    qa.rows = 3; qa.value = notes.questions || '';
-    qa.addEventListener('input', () => { notes.questions = qa.value; saveReflect(r); });
-    qf.append(qa);
-    why.append(qf);
+      ta.rows = rows; ta.value = value || '';
+      ta.addEventListener('input', () => { set(ta.value); saveReflect(r); });
+      return labeled(label, ta, 'tool-field reflect-field');
+    };
+    const why = nest('div', 'card', el('h2', 'section-header', 'Why this?'), el('p', 'caption', 'A sentence per course in your own words. Saved in this browser only.'));
+    [...C.planCourses(P, cur.path)].sort().forEach((code) => why.append(noteField(title(code), 2, notes.courses[code], (v) => { notes.courses[code] = v; })));
+    why.append(noteField('Open questions for an advisor or a Minervan', 3, notes.questions, (v) => { notes.questions = v; }));
     root.append(why);
 
     // If-then step: the visitor's own words and date, kept on the saved plan; never in a shared link.
     const it = cur.ifThen || {};
-    const ift = el('details', 'card sch-card');
+    const ift = foldCard('If-then step', 'body-strong');
     ift.open = ifThenOpen;
     ift.addEventListener('toggle', () => { ifThenOpen = ift.open; });
-    ift.append(el('summary', 'body-strong', 'If-then step'));
     if (P.ifThen) ift.append(el('p', 'body', P.ifThen));
     const row = el('div', 'tool-controls');
     const ev = [];
     const field = (label, type, value) => {
-      const f = el('label', 'tool-field');
       const i = el('input', 'field-input');
       i.type = type; i.value = value || '';
       if (type === 'text') i.maxLength = saved.MAX_IF;
-      f.append(el('span', 'caption-label', label), i);
-      row.append(f);
+      row.append(labeled(label, i));
       return i;
     };
     const ob = field('If', 'text', it.obstacle), ac = field('Then I will', 'text', it.action), by = field('By', 'date', it.date);
@@ -585,14 +474,9 @@ const Tools = (() => {
     root.append(ift);
 
     // Your own criteria, weighted, and each plan rated against them.
-    const crit = el('div', 'card');
-    crit.append(el('h2', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
-    const addRow = el('div', 'tool-controls');
-    const cinField = el('label', 'tool-field');
+    const crit = nest('div', 'card', el('h2', 'section-header', 'Your criteria'), el('p', 'caption', 'Name what matters to you, weight it 1 to 3, then rate up to three plans 1 to 5. The scores are yours, not ATLAS\'s.'));
     const cin = el('input', 'field-input'); cin.placeholder = 'e.g. research experience, time for art, cost of extra courses';
     cin.setAttribute('aria-label', 'New criterion');
-    cinField.append(el('span', 'caption-label', 'New criterion'), cin);
-    const add = el('button', 'btn btn-ghost', 'Add criterion'); add.type = 'button';
     const note = el('p', 'caption');
     note.setAttribute('role', 'status');
     if (r.criteria.length >= 6) note.textContent = 'Six criteria at most.';
@@ -601,80 +485,53 @@ const Tools = (() => {
       if (!v) return;
       if (r.criteria.length >= 6) { note.textContent = 'Six criteria at most.'; return; }
       if (r.criteria.some((c) => c.name.toLowerCase() === v.toLowerCase())) { note.textContent = 'Already listed.'; return; }
-      r.criteria.push({ name: v, weight: 2 }); saveReflect(r); renderReflect(root, saved);
+      r.criteria.push({ name: v, weight: 2 }); commit();
     };
-    add.addEventListener('click', addCriterion);
     cin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCriterion(); } });
-    addRow.append(cinField, add);
-    crit.append(addRow, note);
+    crit.append(nest('div', 'tool-controls', labeled('New criterion', cin), button('btn btn-ghost', 'Add criterion', addCriterion)), note);
     const slotKeys = ['ra', 'rb', 'rc'];
     const compared = pickPlans(saved.byRank(plans), slotKeys.map((k) => q.get(k)), 3);
     if (plans.length > 3) {
-      const slots = el('div', 'tool-controls');
-      compared.forEach((p, i) => slots.append(select(`Plan ${'ABC'[i]}`, plans.filter((x) => x === p || !compared.slice(0, i).includes(x)).map((x) => option(x.id, x.name, x === p)),
-        (v) => { setQuery({ [slotKeys[i]]: v }); renderReflect(root, saved); }).wrap));
-      crit.append(slots);
+      crit.append(nest('div', 'tool-controls', ...compared.map((p, i) => select(`Plan ${'ABC'[i]}`, plans.filter((x) => x === p || !compared.slice(0, i).includes(x)).map((x) => option(x.id, x.name, x === p)),
+        (v) => { setQuery({ [slotKeys[i]]: v }); renderReflect(root, saved); }).wrap)));
     }
     if (r.criteria.length) {
-      const table = el('table', 'reflect-table');
-      const hr = el('tr'); hr.append(el('th', null, 'Criterion'), el('th', null, 'Weight'));
-      compared.forEach((p) => hr.append(el('th', null, p.name)));
-      table.append(hr);
+      // A table cell with a select; a rating of 0 reads "-" (not rated).
+      const pickCell = (label, ns, value, set) => {
+        const s = el('select', 'field-input');
+        s.setAttribute('aria-label', label);
+        ns.forEach((n) => s.append(option(String(n), n ? String(n) : '-', n === value)));
+        s.addEventListener('change', () => { set(Number(s.value)); commit(); });
+        return nest('td', null, s);
+      };
+      const table = nest('table', 'reflect-table', nest('tr', null, el('th', null, 'Criterion'), el('th', null, 'Weight'), ...compared.map((p) => el('th', null, p.name))));
       r.criteria.forEach((cr, i) => {
-        const tr = el('tr');
-        const name = el('td'); name.append(cr.name + ' ');
-        const del = el('button', 'saved-delete', '×'); del.type = 'button'; del.setAttribute('aria-label', `Remove ${cr.name}`);
-        del.addEventListener('click', () => { r.criteria.splice(i, 1); saveReflect(r); renderReflect(root, saved); });
-        name.append(del);
-        const w = el('td'); const ws = el('select', 'field-input');
-        ws.setAttribute('aria-label', `Weight for ${cr.name}`);
-        [1, 2, 3].forEach((n) => ws.append(option(String(n), String(n), n === cr.weight)));
-        ws.addEventListener('change', () => { cr.weight = Number(ws.value); saveReflect(r); renderReflect(root, saved); });
-        w.append(ws);
-        tr.append(name, w);
-        compared.forEach((p) => {
-          const td = el('td'); const rs = el('select', 'field-input');
-          rs.setAttribute('aria-label', `Rating for ${p.name}, ${cr.name}`);
-          const cur0 = ((r.ratings[pkey(p)] || {})[cr.name]) || 0;
-          [0, 1, 2, 3, 4, 5].forEach((n) => rs.append(option(String(n), n ? String(n) : '-', n === cur0)));
-          rs.addEventListener('change', () => { (r.ratings[pkey(p)] = r.ratings[pkey(p)] || {})[cr.name] = Number(rs.value); saveReflect(r); renderReflect(root, saved); });
-          td.append(rs); tr.append(td);
-        });
-        table.append(tr);
+        const del = button('saved-delete', '×', () => { r.criteria.splice(i, 1); commit(); });
+        del.setAttribute('aria-label', `Remove ${cr.name}`);
+        table.append(nest('tr', null, nest('td', null, cr.name + ' ', del), pickCell(`Weight for ${cr.name}`, [1, 2, 3], cr.weight, (v) => { cr.weight = v; }),
+          ...compared.map((p) => pickCell(`Rating for ${p.name}, ${cr.name}`, [0, 1, 2, 3, 4, 5], rated(r, p, cr.name), (v) => { (r.ratings[pkey(p)] = r.ratings[pkey(p)] || {})[cr.name] = v; }))));
       });
-      const tot = el('tr'); tot.append(el('td', 'body-strong', 'Weighted total'), el('td'));
-      compared.forEach((p) => tot.append(el('td', 'body-strong', String(r.criteria.reduce((sum, cr) => sum + cr.weight * (((r.ratings[pkey(p)] || {})[cr.name]) || 0), 0)))));
-      table.append(tot);
-      const wrap = el('div', 'reflect-table-wrap'); wrap.append(table);
-      crit.append(wrap);
+      table.append(nest('tr', null, el('td', 'body-strong', 'Weighted total'), el('td'), ...compared.map((p) => el('td', 'body-strong', String(r.criteria.reduce((sum, cr) => sum + cr.weight * rated(r, p, cr.name), 0))))));
+      crit.append(nest('div', 'reflect-table-wrap', table));
     }
     if (plans.length < 3) crit.append(el('p', 'caption', `${plans.length} of 3 plans saved. Try a third that differs on purpose: another college, or the opposite choice at one step.`));
-    root.append(crit);
-
-    const actions = el('div', 'pw-actions');
-    const pr = el('button', 'btn btn-primary', 'Print for an advisor'); pr.type = 'button';
-    pr.addEventListener('click', () => printAdvisor(cur, notes, r));
-    actions.append(pr);
-    root.append(actions);
+    root.append(crit, nest('div', 'pw-actions', button('btn btn-primary', 'Print for an advisor', () => printAdvisor(cur, notes, r))));
   }
 
   // A one-page sheet: the plan's picks, courses with your notes, questions,
   // and your criteria. Printed alone; removed again after printing.
   function printAdvisor(entry, notes, r) {
-    const sheet = el('div', 'advisor-sheet');
-    sheet.append(el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · courses and rules from Minerva's Course Catalog 2026.v411`));
-    const picks = el('ul', 'pw-summary');
-    planSummary(entry).forEach(([stage, label]) => { const li = el('li', 'body'); li.append(el('span', 'caption', `${stage}: `), label); picks.append(li); });
-    sheet.append(el('h2', 'section-header', 'Picks'), picks, el('h2', 'section-header', 'Courses and why'));
+    const sheet = nest('div', 'advisor-sheet', el('h1', 'view-heading', `ATLAS plan: ${entry.name}`), el('p', 'caption', `Saved ${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · courses and rules from Minerva's Course Catalog 2026.v411`));
+    sheet.append(el('h2', 'section-header', 'Picks'), planSummary(entry), el('h2', 'section-header', 'Courses and why'));
     [...C.planCourses(P, entry.path)].sort().forEach((code) => {
-      const p = el('p', 'body'); p.append(el('span', 'body-strong', title(code)));
+      const p = nest('p', 'body', el('span', 'body-strong', title(code)));
       if (notes.courses[code]) p.append(` · ${notes.courses[code]}`);
       sheet.append(p);
     });
     if (notes.questions) sheet.append(el('h2', 'section-header', 'Open questions'), el('p', 'body advisor-questions', notes.questions));
     if (r.criteria.length) {
       sheet.append(el('h2', 'section-header', 'What matters to me'));
-      r.criteria.forEach((cr) => sheet.append(el('p', 'body', `${cr.name} (weight ${cr.weight}): rated ${((r.ratings[pkey(entry)] || {})[cr.name]) || '-'} of 5`)));
+      r.criteria.forEach((cr) => sheet.append(el('p', 'body', `${cr.name} (weight ${cr.weight}): rated ${rated(r, entry, cr.name) || '-'} of 5`)));
     }
     document.body.append(sheet);
     document.body.classList.add('printing-advisor');
@@ -711,7 +568,7 @@ const Tools = (() => {
   function classEvents(cal, startYear) {
     const events = cal.events || [];
     const fall = Math.min(...events.map((e) => Number(e.start.slice(0, 4))));
-    const fixed = fall >= startYear && fall <= startYear + 3 ? events.map((e) => Object.assign({}, e)) : [];
+    const fixed = fall >= startYear && fall <= startYear + 3 ? events.map((e) => ({ ...e })) : [];
     return [...fixed, ...(cal.rules || []).flatMap((rule) => ruleDates(rule, startYear))].sort((a, b) => a.start.localeCompare(b.start));
   }
 
@@ -741,12 +598,12 @@ const Tools = (() => {
   function icsFor(events) {
     const esc = (t) => String(t || '').replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, '\\n');
     const day = (s) => s.replace(/-/g, '');
-    const next = (s) => { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+    const next = (s) => { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return day(d.toISOString().slice(0, 10)); };
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ATLAS//Minerva dates//EN', 'CALSCALE:GREGORIAN'];
     events.forEach((e) => {
       lines.push('BEGIN:VEVENT', `UID:atlas-${e.uid || `${day(e.start)}-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}@atlas`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
-        `DTEND;VALUE=DATE:${e.end ? next(e.end) : next(e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
+        `DTEND;VALUE=DATE:${next(e.end || e.start)}`, `SUMMARY:${esc((e.approximate ? 'About: ' : '') + e.title)}`,
         `DESCRIPTION:${esc([e.detail, e.source === 'mine' ? '' : `Source: Minerva ${{ handbook: 'Undergraduate Student Handbook', admissions: 'admissions pages', blog: 'blog' }[e.source] || 'academic calendar'}. Check with Minerva before relying on it.`].filter(Boolean).join(' '))}`, 'END:VEVENT');
     });
     lines.push('END:VCALENDAR');
@@ -757,9 +614,10 @@ const Tools = (() => {
   // year. A cycle runs August to July, as ruleDates counts a class's years: a date this cycle that is already
   // behind today shows its next occurrence, next year's. A month without a day counts as that month's last day.
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const mon = (i) => MONTHS[i][0].toUpperCase() + MONTHS[i].slice(1, 3);
   function scholarshipTimeline(items, now) {
     const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const cycle = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+    const cycle = defaultStartYear(now);
     const rows = items.map((item, i) => {
       const m = /^Deadline:\s*([A-Za-z]+)(?:\s+(\d{1,2})\b)?/.exec(item.deadlineText || '');
       const month = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1;
@@ -769,8 +627,7 @@ const Tools = (() => {
       const passed = at < todayUtc;
       if (passed) at = on(cycle + 1 + (month < 7 ? 1 : 0));
       const days = Math.round((at - todayUtc) / 86400000);
-      const next = `${MONTHS[month][0].toUpperCase()}${MONTHS[month].slice(1, 3)} ${new Date(at).getUTCFullYear()}`;
-      return { item, mark: passed ? WORDING.scholarshipNext.replace('<Mon YYYY>', next) : !m[2] ? '' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`, at, i };
+      return { item, mark: passed ? WORDING.scholarshipNext.replace('<Mon YYYY>', `${mon(month)} ${new Date(at).getUTCFullYear()}`) : !m[2] ? '' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`, at, i };
     });
     return rows.sort((a, b) => (a.at - b.at) || (a.i - b.i)).map(({ item, mark }) => ({ item, mark }));
   }
@@ -809,7 +666,7 @@ const Tools = (() => {
 
   const SHORTLIST_KEY = 'atlas_shortlist';
   const MARKS = ['interested', 'applied'];
-  function marks() { const m = stored(SHORTLIST_KEY); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; }
+  function marks() { const m = stored(SHORTLIST_KEY); return isObj(m) ? m : {}; }
   function setMark(name, state) {
     const m = marks();
     if (MARKS.includes(state)) m[name] = state; else delete m[name];
@@ -818,16 +675,20 @@ const Tools = (() => {
   const markedCount = (items) => { const m = marks(); return items.filter((it) => m[it.name]).length; };
   // From a backup file: keep the marks here, add the ones the file has that are not.
   function restoreShortlist(file) {
-    if (!file || typeof file !== 'object' || Array.isArray(file)) return;
+    if (!isObj(file)) return;
     const mine = marks();
     Object.entries(file).slice(0, 100).forEach(([name, state]) => { if (name.length <= 100 && MARKS.includes(state) && !mine[name]) mine[name] = state; });
     writeStored(SHORTLIST_KEY, mine);
   }
 
-  function extLink(label, url, cls) { const a = el('a', cls || null, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function extLink(label, url, cls) { const a = el('a', cls, label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
   const shortDay = (iso0) => new Date(`${iso0}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   const srcLink = (k, sources) => extLink(SHORT[k] + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url);
+  const sourceLine = (s, readOn) => nest('p', 'caption pw-source', el('span', 'caption-label', 'Source: '), extLink(s.label, s.url), ` · read ${readDate(readOn)}`);
+  // Each disagreement: what it is about, then what each source says.
+  const conflictList = (conflicts, sides) => nest('ul', 'conflict-list', ...conflicts.map((c) => nest('li', 'body', el('span', 'body-strong', c.what), nest('ul', 'conflict-sides', ...sides(c)))));
+  const pending = () => el('p', 'body data-pending', 'The calendar is loading or could not be loaded. Reload to try again.');
 
   function calRow(e, past, when, sources) {
     const row = el('div', `cal-row cal-${e.category || 'other'}${past ? ' cal-past' : ''}`);
@@ -841,24 +702,20 @@ const Tools = (() => {
       row.append(links);
     } else row.append(el('span', 'caption cal-cat', e.category || ''));
     if (e.quote) row.append(el('span', 'caption cal-quote', `“${e.quote}”`));
-    (e.others || []).forEach((side) => {
-      const q = el('span', 'caption cal-quote', `“${side.quote}” `);
-      side.sources.forEach((k, i) => { if (i) q.append(', '); q.append(srcLink(k, sources)); });
-      row.append(q);
-    });
+    (e.others || []).forEach((side) => row.append(joinTo(el('span', 'caption cal-quote', `“${side.quote}” `), side.sources.map((k) => srcLink(k, sources)), ', ')));
     return row;
   }
 
   // Dated events by month, past ones muted, with a line at today.
   function calList(all, sources) {
     let month = '';
-    let todayShown = false;
     const today = iso(new Date());
+    let todayShown = !all.some((x) => (x.end || x.start) < today);
     const list = el('div', 'card cal-list');
     all.forEach((e) => {
       const m = e.start.slice(0, 7);
       const past = (e.end || e.start) < today;
-      if (!past && !todayShown && all.some((x) => (x.end || x.start) < today)) {
+      if (!past && !todayShown) {
         todayShown = true;
         const t = el('p', 'caption-label cal-today', `Today, ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`);
         t.id = 'cal-today';
@@ -871,107 +728,72 @@ const Tools = (() => {
   }
 
   function downloadIcs(events, filename) {
-    const dl = el('button', 'btn btn-primary', 'Add to my calendar (.ics)'); dl.type = 'button';
-    dl.addEventListener('click', () => {
-      const a = document.createElement('a');
+    return nest('div', 'pw-actions', button('btn btn-primary', 'Add to my calendar (.ics)', () => {
+      const a = el('a');
       a.href = URL.createObjectURL(new Blob([icsFor(events)], { type: 'text/calendar' }));
       a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
-    const acts = el('div', 'pw-actions'); acts.append(dl);
-    return acts;
+    }));
   }
 
   function renderCalendar(root, saved) {
     root.textContent = '';
-    if (!CAL) { root.append(el('p', 'body data-pending', 'The calendar is loading or could not be loaded. Reload to try again.')); return; }
+    if (!CAL) { root.append(pending()); return; }
     const q = new URLSearchParams(window.location.search);
-    const tab = calendarTab(q.get('tab'), recentRole(saved));
+    const role = recentRole(saved), tab = calendarTab(q.get('tab'), role);
     const tabs = el('div', 'pw-tabs cal-tabs');
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', 'Deadlines for');
     [['applying', 'Applying'], ['minerva', 'At Minerva']].forEach(([id, label]) => {
-      const b = el('button', `pw-tab${id === tab ? ' is-selected' : ''}`, label);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(id === tab));
-      b.addEventListener('click', () => {
+      const b = button(`pw-tab${id === tab ? ' is-selected' : ''}`, label, () => {
         if (id === tab) return;
         if (typeof Haptics !== 'undefined') Haptics.selection();
         setQuery({ tab: id });
         renderCalendar(root, saved);
         root.querySelector('.cal-tabs [aria-pressed="true"]').focus();
       });
+      b.setAttribute('aria-pressed', String(id === tab));
       tabs.append(b);
     });
     root.append(tabs);
     if (tab === 'applying') { renderApplying(root); return; }
     const years = classYears(new Date(), CAL.events);
     const asked = Number(q.get('start'));
-    const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), recentRole(saved) === 'applicant');
-    const head = el('div', 'tool-controls');
-    head.append(select(WORDING.classPicker, years.map((y) => option(String(y), String(y), y === startYear)),
-      (v) => { setQuery({ start: v }); renderCalendar(root, saved); }).wrap);
-    root.append(head);
+    const startYear = years.includes(asked) ? asked : defaultStartYear(new Date(), role === 'applicant');
     const all = classEvents(CAL, startYear);
-    root.append(downloadIcs(all, `atlas-minerva-dates-class-of-${startYear + 4}.ics`), el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'));
-    root.append(calList(all));
+    root.append(nest('div', 'tool-controls', select(WORDING.classPicker, years.map((y) => option(String(y), String(y), y === startYear)),
+      (v) => { setQuery({ start: v }); renderCalendar(root, saved); }).wrap), downloadIcs(all, `atlas-minerva-dates-class-of-${startYear + 4}.ics`),
+      el('p', 'caption', 'All-day events from Minerva\'s academic calendar and Undergraduate Student Handbook. Dates marked "about" are approximate in the handbook itself. Minerva\'s own pages win if anything differs.'), calList(all));
     if ((CAL.conflicts || []).length) {
-      const cf = el('div', 'card');
-      cf.append(el('h2', 'section-header', 'Where Minerva\'s own sources disagree'));
-      const ul = el('ul', 'conflict-list');
-      CAL.conflicts.forEach((c) => {
-        const li = el('li', 'body');
-        li.append(el('span', 'body-strong', c.what));
-        const sub = el('ul', 'conflict-sides');
-        sub.append(el('li', 'body', `Calendar: ${c.calendar}`), el('li', 'body', `Handbook: ${c.handbook}`));
-        li.append(sub);
-        ul.append(li);
-      });
-      cf.append(ul);
-      root.append(cf);
+      root.append(nest('div', 'card', el('h2', 'section-header', 'Where Minerva\'s own sources disagree'),
+        conflictList(CAL.conflicts, (c) => [el('li', 'body', `Calendar: ${c.calendar}`), el('li', 'body', `Handbook: ${c.handbook}`)])));
     }
     if (STAY && STAY.lines.length) {
-      const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `Stay on track (${STAY.lines.length})`));
-      const ul = el('ul', 'sch-list');
-      STAY.lines.forEach((l) => {
-        const li = el('li', 'body', `“${l.quote}”`);
-        const meta = el('span', 'caption sch-meta');
-        meta.append(extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`));
-        li.append(meta);
-        ul.append(li);
-      });
-      const srcp = el('p', 'caption pw-source');
-      srcp.append(el('span', 'caption-label', 'Source: '), extLink(STAY.sources.handbook.label, STAY.sources.handbook.url), ` · read ${readDate(STAY.readOn)}`);
-      card.append(ul, srcp);
+      const card = foldCard(`Stay on track (${STAY.lines.length})`);
+      card.append(nest('ul', 'sch-list', ...STAY.lines.map((l) => nest('li', 'body', `“${l.quote}”`, nest('span', 'caption sch-meta', extLink(`${l.section}, page ${l.page}`, `${STAY.sources.handbook.url}#page=${l.page}`))))),
+        sourceLine(STAY.sources.handbook, STAY.readOn));
       root.append(card);
     }
-    const src = el('p', 'caption pw-source');
-    Object.values(CAL.sources || {}).forEach((s, i) => { if (i) src.append(' · '); src.append(extLink(s.label, s.url)); });
-    root.append(src);
+    root.append(joinTo(el('p', 'caption pw-source'), Object.values(CAL.sources || {}).map((s) => extLink(s.label, s.url)), ' · '));
   }
 
   // Minerva's scholarship list and the search sites: mostly for students still in school, so on Applying (owner, 2026-12-12).
   function renderScholarships(root) {
     if (SCH && SCH.items.length) {
-      const card = el('details', 'card sch-card');
       const summary = el('summary', 'section-header');
-      const count = () => { const n = markedCount(SCH.items); return `External scholarships Minerva lists (${SCH.items.length})${n ? ` · ${n} marked` : ''}`; };
-      summary.textContent = count();
-      card.append(summary,
+      const card = nest('details', 'card sch-card', summary,
         el('p', 'caption', `${SCH.note} Deadlines are as Minerva lists them, without a year, so they are not in the .ics file. Check each program's page.`));
       const only = el('input'); only.type = 'checkbox';
-      const onlyRow = el('label', 'tracker-row sch-only');
       // The label is the summary's own "N marked"; ticking it shows only those.
       const onlyLabel = el('span', 'body');
-      onlyRow.append(only, onlyLabel);
+      const onlyRow = nest('label', 'tracker-row sch-only', only, onlyLabel);
       const ul = el('ul', 'sch-list');
       const rows = [];
       const showOnly = () => { const m = marks(); rows.forEach(([li, name]) => { li.hidden = only.checked && !m[name]; }); };
       const sync = () => {
-        summary.textContent = count();
         const n = markedCount(SCH.items);
+        summary.textContent = `External scholarships Minerva lists (${SCH.items.length})${n ? ` · ${n} marked` : ''}`;
         onlyLabel.textContent = `${n} marked`;
         onlyRow.hidden = !n;
         if (onlyRow.hidden && only.checked) { only.checked = false; showOnly(); }
@@ -979,45 +801,35 @@ const Tools = (() => {
       only.addEventListener('change', showOnly);
       const mine = marks();
       scholarshipTimeline(SCH.items, new Date()).forEach(({ item: it, mark }) => {
-        const li = el('li', 'body sch-item');
-        const main = el('div', 'sch-main');
-        main.append(it.url ? extLink(it.name, it.url, 'body-strong') : el('span', 'body-strong', it.name));
+        const main = nest('div', 'sch-main', it.url ? extLink(it.name, it.url, 'body-strong') : el('span', 'body-strong', it.name));
         const meta = [it.deadlineText, mark, it.eligibility].filter(Boolean).join(' · ');
         if (meta) main.append(el('span', 'caption sch-meta', meta));
         const pick = el('select', 'field-input sch-mark');
         pick.setAttribute('aria-label', `Your mark for ${it.name}`);
         [['', 'Not marked'], ['interested', 'Interested'], ['applied', 'Applied']].forEach(([v, label]) => pick.append(option(v, label, v === (mine[it.name] || ''))));
         pick.addEventListener('change', () => { setMark(it.name, pick.value); sync(); });
-        li.append(main, pick);
+        const li = nest('li', 'body sch-item', main, pick);
         ul.append(li);
         rows.push([li, it.name]);
       });
       sync();
-      const srcp = el('p', 'caption pw-source');
-      srcp.append(el('span', 'caption-label', 'Source: '), extLink(SCH.source.label, SCH.source.url), ` · read ${readDate(SCH.readOn)}`);
-      card.append(onlyRow, ul, srcp);
+      card.append(onlyRow, ul, sourceLine(SCH.source, SCH.readOn));
       root.append(card);
     }
     // Search sites run by others: closed, then closed again per group, so
     // nobody faces thirty links at once (owner rule against overwhelming applicants).
     if (SITES && SITES.groups.length) {
       const total = SITES.groups.reduce((n, g) => n + g.items.length, 0);
-      const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `Scholarship search sites beyond Minerva (${total})`),
-        el('p', 'caption', 'Run by other organizations; neither Minerva nor ATLAS checks their listings. Many awards are only for US citizens or one country, so check that an award accepts international students at a university like Minerva. Never pay to apply.'));
+      const card = foldCard(`Scholarship search sites beyond Minerva (${total})`);
+      card.append(el('p', 'caption', 'Run by other organizations; neither Minerva nor ATLAS checks their listings. Many awards are only for US citizens or one country, so check that an award accepts international students at a university like Minerva. Never pay to apply.'));
       SITES.groups.forEach((g) => {
-        const group = el('details', 'sch-group');
-        group.append(el('summary', 'body-strong', `${g.label} (${g.items.length})`));
         const ul = el('ul', 'sch-list');
         g.items.forEach((it) => {
-          const li = el('li', 'body');
-          const a = el('a', 'body-strong', it.name); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
-          li.append(a);
+          const li = nest('li', 'body', extLink(it.name, it.url, 'body-strong'));
           if (it.says) li.append(el('span', 'caption sch-meta', `“${it.says}”`));
           ul.append(li);
         });
-        group.append(ul);
-        card.append(group);
+        card.append(nest('details', 'sch-group', el('summary', 'body-strong', `${g.label} (${g.items.length})`), ul));
       });
       card.append(el('p', 'caption pw-source', `Each line in quotes is the site's own description. Sites opened ${readDate(SITES.readOn)}.`));
       root.append(card);
@@ -1025,59 +837,35 @@ const Tools = (() => {
   }
 
   function renderApplying(root) {
-    if (!ADM) { root.append(el('p', 'body data-pending', 'The calendar is loading or could not be loaded. Reload to try again.')); renderScholarships(root); return; }
+    if (!ADM) { root.append(pending()); renderScholarships(root); return; }
     const events = admissionEvents(ADM);
     const keys = new Set(events.flatMap((e) => e.keys));
     const listed = events.filter((e) => !e.disputes);
     const today = iso(new Date());
     if (listed.every((e) => (e.end || e.start) < today)) {
       const [before, after] = WORDING.cycleEnded.split(ADMISSIONS_PAGE);
-      const over = el('p', 'body pw-source', before);
-      over.append(extLink(ADMISSIONS_PAGE, ADM.sources.admissions.url), after);
-      root.append(over);
+      root.append(nest('p', 'body pw-source', before, extLink(ADMISSIONS_PAGE, ADM.sources.admissions.url), after));
     } else root.append(downloadIcs(events, 'atlas-minerva-admissions-dates.ics'));
-    const note = el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `);
-    ADM.roundsNote.sources.forEach((k, i) => { if (i) note.append(', '); note.append(extLink(SHORT[k], ADM.sources[k].url)); });
-    root.append(note, calList(listed, ADM.sources));
+    root.append(joinTo(el('p', 'caption pw-source', `“${ADM.roundsNote.quote}” `), ADM.roundsNote.sources.map((k) => extLink(SHORT[k], ADM.sources[k].url)), ', '), calList(listed, ADM.sources));
     const undated = ADM.afterDecision.filter((a) => !a.start);
     if (undated.length) {
-      const card = el('details', 'card sch-card');
-      card.append(el('summary', 'section-header', `No fixed date (${undated.length})`));
+      const card = foldCard(`No fixed date (${undated.length})`);
       undated.forEach((a) => card.append(calRow({ title: a.what, keys: a.sources, quote: a.quote, read: ADM.readOn }, false, 'No fixed date', ADM.sources)));
       root.append(card);
     }
-    const cf = el('details', 'card sch-card');
-    cf.append(el('summary', 'section-header', `Where Minerva's own pages disagree (${ADM.conflicts.length})`));
-    const ul = el('ul', 'conflict-list');
-    ADM.conflicts.forEach((c) => {
-      const li = el('li', 'body');
-      li.append(el('span', 'body-strong', c.what));
-      const sub = el('ul', 'conflict-sides');
-      c.sides.forEach((side) => {
-        const item = el('li', 'body', `“${side.quote}” `);
-        side.sources.forEach((k, i) => {
-          keys.add(k);
-          if (i) item.append(', ');
-          item.append(srcLink(k, ADM.sources));
-        });
-        sub.append(item);
-      });
-      li.append(sub);
-      ul.append(li);
-    });
-    cf.append(ul);
+    const cf = foldCard(`Where Minerva's own pages disagree (${ADM.conflicts.length})`);
+    cf.append(conflictList(ADM.conflicts, (c) => c.sides.map((side) => {
+      side.sources.forEach((k) => keys.add(k));
+      return joinTo(el('li', 'body', `“${side.quote}” `), side.sources.map((k) => srcLink(k, ADM.sources)), ', ');
+    })));
     root.append(cf);
     renderScholarships(root);
-    const src = el('p', 'caption pw-source');
-    [...keys].forEach((k, i) => { if (i) src.append(' · '); src.append(extLink(ADM.sources[k].label, ADM.sources[k].url)); });
+    const src = joinTo(el('p', 'caption pw-source'), [...keys].map((k) => extLink(ADM.sources[k].label, ADM.sources[k].url)), ' · ');
     src.append(` · read ${readDate(ADM.readOn)}`);
     root.append(src);
   }
 
-  let SCH = null;
-  let SITES = null;
-  let ADM = null;
-  let STAY = null;
+  let SCH = null, SITES = null, ADM = null, STAY = null;
   function setAdmissions(d) { ADM = d; }
   function setStayOnTrack(d) { STAY = d; }
   function setScholarshipSites(d) { SITES = d; }

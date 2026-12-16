@@ -31,18 +31,53 @@ const Guides = (() => {
   const link = (text, url) => Tools.extLink(text, url);
   const readDate = (iso) => Tools.readDate(iso);
   const stored = (key) => Tools.stored(KEYS[key]);
-  function load(key, fallback) {
-    return Object.assign(fallback, stored(key) || {});
-  }
+  const load = (key, fallback) => Object.assign(fallback, stored(key) || {});
   const store = (key, value) => Tools.writeStored(KEYS[key], value);
+  const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  function field(label, input, cls = 'tool-field') {
+    const f = el('label', cls);
+    f.append(el('span', 'caption-label', label), input);
+    return f;
+  }
   function textarea(label, value, rows, onInput) {
-    const f = el('label', 'tool-field reflect-field');
-    f.append(el('span', 'caption-label', label));
     const ta = el('textarea', 'field-input');
     ta.rows = rows; ta.value = value || '';
     ta.addEventListener('input', () => onInput(ta.value));
-    f.append(ta);
-    return f;
+    return field(label, ta, 'tool-field reflect-field');
+  }
+  // A number input that puts a typed value outside 0..max back in range.
+  function numberInput(cls, value, max, step, fix, onChange) {
+    const i = el('input', cls);
+    i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(value);
+    i.addEventListener('input', () => { const v = fix(i.value); if (i.value !== '' && Number(i.value) !== v) i.value = String(v); onChange(v); });
+    return i;
+  }
+  function button(cls, text, onClick) {
+    const b = el('button', cls, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function remover(name, onClick) {
+    const b = button('saved-delete', '×', onClick);
+    b.setAttribute('aria-label', `Remove ${name}`);
+    return b;
+  }
+  function card(title, ...parts) {
+    const c = el('div', 'card');
+    c.append(el('h2', 'section-header', title), ...parts);
+    return c;
+  }
+  // A list of body items; parts(entry) gives what each item holds.
+  function list(cls, entries, parts) {
+    const ul = el('ul', cls);
+    entries.forEach((x) => { const li = el('li', 'body'); li.append(...parts(x)); ul.append(li); });
+    return ul;
+  }
+  function source(...parts) {
+    const p = el('p', 'caption pw-source');
+    p.append(el('span', 'caption-label', 'Source: '), ...parts);
+    return p;
   }
   const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -60,44 +95,25 @@ const Guides = (() => {
       li.append(el('p', 'caption city-year', `Year ${c.year} · ${c.stage}`), el('h2', 'section-header', named ? named[1] : c.city));
       if (named) li.append(el('p', 'caption', named[2].charAt(0).toUpperCase() + named[2].slice(1)));
       li.append(el('p', 'body', c.summary));
-      if (c.examples.length) {
-        const ul = el('ul', 'pw-facts');
-        c.examples.forEach((t) => ul.append(el('li', 'body', t)));
-        li.append(ul);
-      }
+      if (c.examples.length) li.append(list('pw-facts', c.examples, (t) => [t]));
       if (c.partners.length) {
         const p = el('p', 'body');
         p.append(el('span', 'caption-label', 'Partners Minerva names: '), c.partners.join(', '));
         li.append(p);
       }
-      const src = el('p', 'caption pw-source');
-      src.append(el('span', 'caption-label', 'Source: '), link(c.source.label, c.source.url));
-      li.append(src);
-      li.append(textarea(`My notes on ${c.city}`, journal[c.city], 3, (v) => { journal[c.city] = v; store('journal', journal); }));
+      li.append(source(link(c.source.label, c.source.url)),
+        textarea(`My notes on ${c.city}`, journal[c.city], 3, (v) => { journal[c.city] = v; store('journal', journal); }));
       line.append(li);
     });
     root.append(el('p', 'caption', R.note), line);
 
     if ((R.conflicts || []).length) {
-      const cf = el('div', 'card');
-      cf.append(el('h2', 'section-header', 'Where Minerva\'s own pages disagree'));
-      const ul = el('ul', 'conflict-list');
-      R.conflicts.forEach((c) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${c.what}: `), `${c.detail} `); if (c.source) li.append('(', link(c.source.label, c.source.url), ')'); ul.append(li); });
-      cf.append(ul);
-      root.append(cf);
+      root.append(card('Where Minerva\'s own pages disagree', list('conflict-list', R.conflicts, (c) => [el('span', 'body-strong', `${c.what}: `), `${c.detail} `,
+        ...(c.source ? ['(', link(c.source.label, c.source.url), ')'] : [])])));
     }
     if ((R.pastCities || []).length) {
-      const pc = el('div', 'card');
-      pc.append(el('h2', 'section-header', 'Other cities Minerva has named'));
-      const ul = el('ul', 'conflict-list');
-      R.pastCities.forEach((c) => {
-        const li = el('li', 'body');
-        li.append(el('span', 'body-strong', `${c.city}: `), `${c.when} `);
-        if (c.source && c.source.url) li.append('(', link(c.source.label || 'source', c.source.url), ')');
-        ul.append(li);
-      });
-      pc.append(ul);
-      root.append(pc);
+      root.append(card('Other cities Minerva has named', list('conflict-list', R.pastCities, (c) => [el('span', 'body-strong', `${c.city}: `), `${c.when} `,
+        ...(c.source && c.source.url ? ['(', link(c.source.label || 'source', c.source.url), ')'] : [])])));
     }
   }
 
@@ -108,18 +124,12 @@ const Guides = (() => {
     const F = DATA.faq;
     if (!F) { root.append(el('p', 'body data-pending', 'The questions are loading or could not be loaded. Reload to try again.')); return; }
     const head = el('div', 'tool-controls');
-    const f = el('label', 'tool-field');
-    f.append(el('span', 'caption-label', 'Search Minerva\'s answers'));
     const input = el('input', 'field-input');
     input.type = 'search'; input.placeholder = 'e.g. visa, financial aid, internship';
-    f.append(input);
-    head.append(f);
+    head.append(field('Search Minerva\'s answers', input));
     const count = el('p', 'caption');
     const body = el('div');
-    root.append(head, count, body);
-    const src = el('p', 'caption pw-source');
-    src.append(el('span', 'caption-label', 'Source: '), link(F.source.label, F.source.url), ` · read ${readDate(F.readOn)}`);
-    root.append(src);
+    root.append(head, count, body, source(link(F.source.label, F.source.url), ` · read ${readDate(F.readOn)}`));
     if (DATA.glossary) root.append(termsCard(DATA.glossary));
     if (DATA.admissions) root.append(askCard(DATA.admissions));
 
@@ -164,45 +174,39 @@ const Guides = (() => {
     const s = load('schools', { schools: [], criteria: [], cells: {} });
     const save = () => store('schools', s);
     const redraw = () => renderSchools(root);
-
-    const del = (name, onClick) => { const b = el('button', 'saved-delete', '×'); b.type = 'button'; b.setAttribute('aria-label', `Remove ${name}`); b.addEventListener('click', onClick); return b; };
+    const del = (it, key) => remover(it.name, () => { s[key] = s[key].filter((x) => x.id !== it.id); save(); redraw(); });
     // What has been added shows at once, under its own box, before the grid
     // exists; otherwise a first school seemed to vanish (owner, 2026-12-10).
-    function adder(label, placeholder, list, max, remove) {
+    function adder(label, placeholder, key, max) {
+      const items = s[key];
       const box = el('div', 'schools-adder');
       const row = el('div', 'tool-controls');
-      const field = el('label', 'tool-field');
-      field.append(el('span', 'caption-label', label));
       const input = el('input', 'field-input');
       input.placeholder = placeholder;
       input.setAttribute('aria-label', label);
-      field.append(input);
-      const btn = el('button', 'btn btn-ghost', label); btn.type = 'button';
       const note = el('p', 'caption'); note.setAttribute('role', 'status');
       const add = () => {
         const v = input.value.trim().slice(0, 60);
-        if (!v || list.length >= max) return;
-        if (list.some((x) => x.name.toLowerCase() === v.toLowerCase())) { note.textContent = 'Already listed.'; return; }
-        list.push({ id: uid(), name: v }); save(); redraw(); root.querySelector(`input[aria-label="${label}"]`)?.focus();
+        if (!v || items.length >= max) return;
+        if (items.some((x) => x.name.toLowerCase() === v.toLowerCase())) { note.textContent = 'Already listed.'; return; }
+        items.push({ id: uid(), name: v }); save(); redraw(); root.querySelector(`input[aria-label="${label}"]`)?.focus();
       };
-      btn.addEventListener('click', add);
+      const btn = button('btn btn-ghost', label, add);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-      if (list.length >= max) { input.disabled = true; btn.disabled = true; }
-      row.append(field, btn);
+      if (items.length >= max) { input.disabled = true; btn.disabled = true; }
+      row.append(field(label, input), btn);
       box.append(row, note);
-      if (list.length) {
+      if (items.length) {
         const chips = el('ul', 'schools-chips');
-        list.forEach((it) => { const li = el('li', 'schools-chip body'); li.append(it.name, del(it.name, () => remove(it.id))); chips.append(li); });
+        items.forEach((it) => { const li = el('li', 'schools-chip body'); li.append(it.name, del(it, key)); chips.append(li); });
         box.append(chips);
       }
       return box;
     }
-    const removeSchool = (id) => { s.schools = s.schools.filter((x) => x.id !== id); save(); redraw(); };
-    const removeCriterion = (id) => { s.criteria = s.criteria.filter((x) => x.id !== id); save(); redraw(); };
-    const card = el('div', 'card');
-    card.append(adder('Add a school', 'Every school you are weighing, Minerva included', s.schools, MAX_SCHOOLS, removeSchool),
-      adder('Add a criterion', 'What matters to you: cost, class size, a city, a program', s.criteria, MAX_CRITERIA, removeCriterion));
-    root.append(card);
+    const adders = el('div', 'card');
+    adders.append(adder('Add a school', 'Every school you are weighing, Minerva included', 'schools', MAX_SCHOOLS),
+      adder('Add a criterion', 'What matters to you: cost, class size, a city, a program', 'criteria', MAX_CRITERIA));
+    root.append(adders);
     if (!s.schools.length || !s.criteria.length) {
       const need = !s.schools.length && !s.criteria.length ? 'Add at least one school and one criterion to start the grid.'
         : !s.criteria.length ? 'Now add a criterion, such as cost or class size, to start the grid.'
@@ -211,16 +215,12 @@ const Guides = (() => {
       return;
     }
     const table = el('table', 'reflect-table schools-table');
-    const hr = el('tr'); hr.append(el('th', null, 'Criterion'));
-    s.schools.forEach((sc) => {
-      const th = el('th'); th.append(`${sc.name} `, del(sc.name, () => removeSchool(sc.id)));
-      hr.append(th);
-    });
+    const head = (it, key) => { const th = el('th'); th.append(`${it.name} `, del(it, key)); return th; };
+    const hr = el('tr'); hr.append(el('th', null, 'Criterion'), ...s.schools.map((sc) => head(sc, 'schools')));
     table.append(hr);
     s.criteria.forEach((cr) => {
       const tr = el('tr');
-      const th = el('th'); th.append(`${cr.name} `, del(cr.name, () => removeCriterion(cr.id)));
-      tr.append(th);
+      tr.append(head(cr, 'criteria'));
       s.schools.forEach((sc) => {
         const td = el('td');
         const ta = el('textarea', 'field-input');
@@ -233,15 +233,13 @@ const Guides = (() => {
     });
     const wrap = el('div', 'reflect-table-wrap'); wrap.append(table);
     const acts = el('div', 'pw-actions');
-    const pr = el('button', 'btn btn-primary', 'Print the grid'); pr.type = 'button';
-    pr.addEventListener('click', () => {
+    acts.append(button('btn btn-primary', 'Print the grid', () => {
       document.body.classList.add('printing-grid');
       const done = () => { document.body.classList.remove('printing-grid'); window.removeEventListener('afterprint', done); };
       window.addEventListener('afterprint', done);
       window.print();
       setTimeout(() => { if (!window.matchMedia('print').matches) done(); }, 1500);
-    });
-    acts.append(pr);
+    }));
     root.append(wrap, acts);
   }
 
@@ -254,6 +252,7 @@ const Guides = (() => {
   const OUTSIDE = [8, 10];
   const EL_MAX_WEEKLY = 10;
   const WEEK_HOURS = 168;
+  const wholeHours = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0));
 
   function weekHours(w) {
     const own = (w.own || []).reduce((sum, o) => sum + (Number(o.hours) || 0), 0);
@@ -268,15 +267,7 @@ const Guides = (() => {
     const save = () => store('week', w);
     const redraw = () => renderWeek(root, handbookUrl);
     const controls = el('div', 'card');
-    const num = (label, value, max, onChange) => {
-      const f = el('label', 'tool-field');
-      f.append(el('span', 'caption-label', label));
-      const i = el('input', 'field-input');
-      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = '1'; i.value = String(value);
-      i.addEventListener('input', () => { const v = Math.min(max, Math.max(0, Math.round(Number(i.value)) || 0)); if (i.value !== '' && Number(i.value) !== v) i.value = String(v); onChange(v); save(); draw(); });
-      f.append(i);
-      return f;
-    };
+    const num = (label, value, max, onChange) => field(label, numberInput('field-input', value, max, 1, (x) => wholeHours(x, max), (v) => { onChange(v); save(); draw(); }));
     const row = el('div', 'tool-controls');
     row.append(num('Courses this semester', w.courses, 6, (v) => { w.courses = v; }),
       num(`EL199 hours a week (at most ${EL_MAX_WEEKLY})`, w.el, EL_MAX_WEEKLY, (v) => { w.el = v; }));
@@ -285,23 +276,14 @@ const Guides = (() => {
     controls.append(el('h2', 'section-header', 'My other commitments'));
     w.own.forEach((o, i) => {
       const r = el('div', 'tool-controls week-own');
-      const nameField = el('label', 'tool-field');
       const name = el('input', 'field-input'); name.value = o.name; name.placeholder = 'e.g. sleep, a job, a club'; name.setAttribute('aria-label', 'Commitment');
-      nameField.append(el('span', 'caption-label', 'Commitment'), name);
       name.addEventListener('input', () => { o.name = name.value.slice(0, 60); save(); });
-      const hrs = el('input', 'field-input week-hours'); hrs.type = 'number'; hrs.min = '0'; hrs.max = '100'; hrs.step = '1'; hrs.value = String(o.hours);
+      const hrs = numberInput('field-input week-hours', o.hours, 100, 1, (x) => wholeHours(x, 100), (v) => { o.hours = v; save(); draw(); });
       hrs.setAttribute('aria-label', `Hours a week for ${o.name || 'this commitment'}`);
-      hrs.addEventListener('input', () => { o.hours = Math.min(100, Math.max(0, Math.round(Number(hrs.value)) || 0)); if (hrs.value !== '' && Number(hrs.value) !== o.hours) hrs.value = String(o.hours); save(); draw(); });
-      const del = el('button', 'saved-delete', '×'); del.type = 'button'; del.setAttribute('aria-label', `Remove ${o.name}`);
-      del.addEventListener('click', () => { w.own.splice(i, 1); save(); redraw(); });
-      r.append(nameField, hrs, el('span', 'caption', 'h/week'), del);
+      r.append(field('Commitment', name), hrs, el('span', 'caption', 'h/week'), remover(o.name, () => { w.own.splice(i, 1); save(); redraw(); }));
       controls.append(r);
     });
-    if (w.own.length < 8) {
-      const add = el('button', 'btn btn-ghost', 'Add a commitment'); add.type = 'button';
-      add.addEventListener('click', () => { w.own.push({ name: '', hours: 0 }); save(); redraw(); });
-      controls.append(add);
-    }
+    if (w.own.length < 8) controls.append(button('btn btn-ghost', 'Add a commitment', () => { w.own.push({ name: '', hours: 0 }); save(); redraw(); }));
     root.append(controls);
 
     const out = el('div', 'card');
@@ -310,12 +292,13 @@ const Guides = (() => {
     function draw() {
       out.textContent = '';
       const h = weekHours(w);
+      const work = (x) => x - h.seminars - h.el199 - h.own;
       out.append(el('h2', 'section-header', `At least ${h.low} to ${h.high} hours a week`),
         el('p', 'body', `${w.courses} × (${SEMINAR_HOURS} h of seminars + ${OUTSIDE[0]} to ${OUTSIDE[1]} h outside class) + ${h.el199} h EL199 + ${h.own} h of your own = ${h.low} to ${h.high} h. Left of ${WEEK_HOURS}: ${Math.max(0, WEEK_HOURS - h.high)} to ${Math.max(0, WEEK_HOURS - h.low)} h.`));
       const bar = el('div', 'week-bar');
       bar.setAttribute('role', 'img');
-      bar.setAttribute('aria-label', `Of ${WEEK_HOURS} hours: ${h.seminars} seminars, ${h.low - h.seminars - h.el199 - h.own} to ${h.high - h.seminars - h.el199 - h.own} coursework, ${h.el199} EL199, ${h.own} your own`);
-      [['week-seminar', h.seminars, 'Seminars'], ['week-work', h.low - h.seminars - h.el199 - h.own, 'Coursework (minimum)'], ['week-range', h.high - h.low, 'Up to'], ['week-el', h.el199, 'EL199'], ['week-mine', h.own, 'Yours']].forEach(([cls, v, label]) => {
+      bar.setAttribute('aria-label', `Of ${WEEK_HOURS} hours: ${h.seminars} seminars, ${work(h.low)} to ${work(h.high)} coursework, ${h.el199} EL199, ${h.own} your own`);
+      [['week-seminar', h.seminars, 'Seminars'], ['week-work', work(h.low), 'Coursework (minimum)'], ['week-range', h.high - h.low, 'Up to'], ['week-el', h.el199, 'EL199'], ['week-mine', h.own, 'Yours']].forEach(([cls, v, label]) => {
         if (v <= 0) return;
         const seg = el('span', `week-seg ${cls}`);
         seg.style.width = `${(v / Math.max(WEEK_HOURS, h.high)) * 100}%`;
@@ -328,9 +311,7 @@ const Guides = (() => {
       });
       out.append(bar, legend, el('p', 'caption', 'Not counted: one Location-Based Assignment per course, which the handbook gives no hours for. Some courses meet less and ask for more outside class.'));
       if (h.high > WEEK_HOURS) out.append(el('p', 'body week-over', `That is more than the ${WEEK_HOURS} hours in a week.`));
-      const src = el('p', 'caption pw-source');
-      src.append(el('span', 'caption-label', 'Source: '), link('Undergraduate Student Handbook 2026-27, 6.13 Course Credit and the EL199 rules', handbookUrl));
-      out.append(src);
+      out.append(source(link('Undergraduate Student Handbook 2026-27, 6.13 Course Credit and the EL199 rules', handbookUrl)));
     }
     draw();
   }
@@ -347,11 +328,12 @@ const Guides = (() => {
     const m = costs.perYear.map((i) => /includes \$([\d,]+) set up costs/.exec(i.note || '')).find(Boolean);
     return m ? Number(m[1].replace(/,/g, '')) : 0;
   }
+  const livingCost = (costs) => costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
   function costYears(costs, c) {
     const r = Math.max(0, Number(c.increase) || 0) / 100;
     const yours = Math.max(0, Number(c.travel) || 0) + Math.max(0, Number(c.other) || 0);
     const aid = Math.max(0, Number(c.aid) || 0);
-    const living = costs.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
+    const living = livingCost(costs);
     const setup = setupCost(costs);
     return [1, 2, 3, 4].map((k) => {
       const trip = (c.trips || {})[k] || {};
@@ -372,8 +354,9 @@ const Guides = (() => {
     return rate > 0 && /^[A-Z]{3}$/.test(code) ? { rate, code } : null;
   }
   const convert = (usd, cur) => Math.round(usd * cur.rate);
+  const COST_COLUMNS = ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'];
 
-  function aidTicks() { const t = stored('aidDocs'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; }
+  function aidTicks() { const t = stored('aidDocs'); return isObj(t) ? t : {}; }
   function setAidTick(id, on) {
     const t = Object.assign({}, aidTicks());
     if (on) t[id] = true; else delete t[id];
@@ -381,92 +364,44 @@ const Guides = (() => {
   }
 
   // "Financial aid, Blog Dec 2, 2026" links for the sources an item names.
-  function sourceLinks(keys, sources) {
+  function sourceLinks(x, A) {
     const p = el('span', 'caption sch-meta');
-    keys.forEach((k, i) => { if (i) p.append(', '); p.append(link((Tools.SHORT[k] || sources[k].label) + (sources[k].published ? `, ${readDate(sources[k].published)}` : ''), sources[k].url)); });
+    x.sources.forEach((k, i) => { const s = A.sources[k]; if (i) p.append(', '); p.append(link((Tools.SHORT[k] || s.label) + (s.published ? `, ${readDate(s.published)}` : ''), s.url)); });
     return p;
   }
-  const readLine = (A) => el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`);
+  // A folded card of Minerva's own words, read on A.readOn.
+  function quoteCard(title, A, ...lists) {
+    const d = el('details', 'card sch-card');
+    d.append(el('summary', 'section-header', title), ...lists, el('p', 'caption pw-source', `Read ${readDate(A.readOn)}`));
+    return d;
+  }
 
   function aidCard(A) {
-    const card = el('details', 'card sch-card');
-    card.append(el('summary', 'section-header', 'Before you apply: aid documents'));
     const ticks = aidTicks();
-    const ul = el('ul', 'sch-list');
-    A.aidDocuments.forEach((f) => {
-      const li = el('li', 'body');
+    const docs = list('sch-list', A.aidDocuments, (f) => {
       const row = el('label', 'tracker-row');
       const cb = el('input');
       cb.type = 'checkbox'; cb.checked = !!ticks[f.id];
       cb.addEventListener('change', () => setAidTick(f.id, cb.checked));
       row.append(cb, el('span', 'body', `“${f.quote}”`));
-      li.append(row, sourceLinks(f.sources, A.sources));
-      ul.append(li);
+      return [row, sourceLinks(f, A)];
     });
-    const facts = el('ul', 'sch-list');
-    A.aidFacts.forEach((f) => {
-      const li = el('li', 'body', `“${f.quote}”`);
-      li.append(sourceLinks(f.sources, A.sources));
-      facts.append(li);
-    });
-    card.append(ul, facts);
-    const tips = el('ul', 'sch-list');
-    A.applicationTips.forEach((t) => {
-      const li = el('li', 'body', `“${t.quote}”`);
-      li.append(el('span', 'caption sch-meta', t.tip), sourceLinks(t.sources, A.sources));
-      tips.append(li);
-    });
-    card.append(tips, readLine(A));
-    return card;
+    return quoteCard('Before you apply: aid documents', A, docs, list('sch-list', A.aidFacts, (f) => [`“${f.quote}”`, sourceLinks(f, A)]),
+      list('sch-list', A.applicationTips, (t) => [`“${t.quote}”`, el('span', 'caption sch-meta', t.tip), sourceLinks(t, A)]));
   }
 
   function conflictsCard(A) {
-    const card = el('details', 'card sch-card');
-    card.append(el('summary', 'section-header', 'Where Minerva\'s pages differ on cost'));
-    const ul = el('ul', 'conflict-list');
-    A.costConflicts.forEach((c) => {
-      const li = el('li', 'body');
-      li.append(el('span', 'body-strong', c.what));
-      const sub = el('ul', 'conflict-sides');
-      c.sides.forEach((side) => {
-        const s = el('li', 'body', `“${side.quote}”${side.total ? ` ${side.total}` : ''}`);
-        s.append(sourceLinks(side.sources, A.sources));
-        sub.append(s);
-      });
-      li.append(sub);
-      ul.append(li);
-    });
-    card.append(ul, readLine(A));
-    return card;
+    return quoteCard('Where Minerva\'s pages differ on cost', A, list('conflict-list', A.costConflicts, (c) => [el('span', 'body-strong', c.what),
+      list('conflict-sides', c.sides, (side) => [`“${side.quote}”${side.total ? ` ${side.total}` : ''}`, sourceLinks(side, A)])]));
   }
 
   // A term Minerva defines gets Minerva's words; any other term gets the official link only.
   function termsCard(G) {
-    const card = el('details', 'card sch-card');
-    card.append(el('summary', 'section-header', 'Terms'));
-    const ul = el('ul', 'sch-list');
-    G.terms.forEach((t) => {
-      const li = el('li', 'body');
-      li.append(el('span', 'body-strong', t.term));
-      if (t.quote) li.append(' ', `“${t.quote}”`);
-      li.append(sourceLinks(t.sources, G.sources));
-      ul.append(li);
-    });
-    card.append(ul, readLine(G));
-    return card;
+    return quoteCard('Terms', G, list('sch-list', G.terms, (t) => [el('span', 'body-strong', t.term), ...(t.quote ? [' ', `“${t.quote}”`] : []), sourceLinks(t, G)]));
   }
 
   function askCard(A) {
-    const card = el('details', 'card sch-card');
-    card.append(el('summary', 'section-header', 'Where to ask'));
-    const ul = el('ul', 'sch-list');
-    A.contacts.forEach((c) => {
-      const li = el('li', 'body');
-      li.append(link(c.email, `mailto:${c.email}`), ` “${c.quote}”`, sourceLinks(c.sources, A.sources));
-      ul.append(li);
-    });
-    card.append(ul, readLine(A));
-    return card;
+    return quoteCard('Where to ask', A, list('sch-list', A.contacts, (c) => [link(c.email, `mailto:${c.email}`), ` “${c.quote}”`, sourceLinks(c, A)]));
   }
 
   function renderCost(root) {
@@ -479,27 +414,13 @@ const Guides = (() => {
 
     const warn = el('p', 'body cost-warning', K.aidDeadline);
     warn.setAttribute('role', 'note');
-    root.append(warn);
+    root.append(warn, card(`Minerva's estimate for ${K.academicYear}: ${money(K.total)} a year`,
+      list('pw-facts', K.perYear, (i) => [`${i.label}: ${money(i.amount)}${i.note ? ` (${i.note})` : ''}`])));
 
-    const pub = el('div', 'card');
-    pub.append(el('h2', 'section-header', `Minerva's estimate for ${K.academicYear}: ${money(K.total)} a year`));
-    const ul = el('ul', 'pw-facts');
-    K.perYear.forEach((i) => ul.append(el('li', 'body', `${i.label}: ${money(i.amount)}${i.note ? ` (${i.note})` : ''}`)));
-    pub.append(ul);
-    root.append(pub);
-
-    const form = el('div', 'card');
-    form.append(el('h2', 'section-header', 'Your numbers'), el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
+    const form = card('Your numbers', el('p', 'caption', 'Saved in this browser only. Use your own aid letter; ATLAS knows nothing about your aid.'));
     const row = el('div', 'tool-controls cost-inputs');
-    const num = (label, key, max, step, holder = c) => {
-      const f = el('label', 'tool-field');
-      f.append(el('span', 'caption-label', label));
-      const i = el('input', 'field-input');
-      i.type = 'number'; i.min = '0'; i.max = String(max); i.step = String(step); i.value = String(holder[key] || 0);
-      i.addEventListener('input', () => { holder[key] = Math.min(max, Math.max(0, Number(i.value) || 0)); if (i.value !== '' && Number(i.value) !== holder[key]) i.value = String(holder[key]); store('cost', c); draw(); });
-      f.append(i);
-      return f;
-    };
+    const num = (label, key, max, step, holder = c) => field(label, numberInput('field-input', holder[key] || 0, max, step,
+      (x) => Math.min(max, Math.max(0, Number(x) || 0)), (v) => { holder[key] = v; store('cost', c); draw(); }));
     const fold = (title, ...fields) => {
       const d = el('details', 'cost-fold');
       const r = el('div', 'tool-controls cost-inputs');
@@ -511,19 +432,13 @@ const Guides = (() => {
     row.append(num('Aid you expect each year ($)', 'aid', 200000, 100), num('Yearly increase you assume (%)', 'increase', 20, 0.5),
       num(cities.length ? WORDING.otherTravel : 'Your flights and visas each year ($)', 'travel', 50000, 50), num('Anything else each year ($)', 'other', 50000, 50));
     form.append(row);
-    const rateField = el('label', 'tool-field');
-    rateField.append(el('span', 'caption-label', 'Rate: units per 1 USD'));
     const rate = el('input', 'field-input');
     rate.type = 'number'; rate.min = '0'; rate.step = 'any'; rate.value = c.rate ? String(c.rate) : '';
     rate.addEventListener('input', () => { c.rate = Math.max(0, Number(rate.value) || 0); store('cost', c); draw(); });
-    rateField.append(rate);
-    const codeField = el('label', 'tool-field');
-    codeField.append(el('span', 'caption-label', 'Currency code (3 letters)'));
     const code = el('input', 'field-input');
     code.type = 'text'; code.maxLength = 3; code.placeholder = 'e.g. EUR'; code.value = c.code || '';
     code.addEventListener('input', () => { c.code = code.value.toUpperCase().replace(/[^A-Z]/g, ''); code.value = c.code; store('cost', c); draw(); });
-    codeField.append(code);
-    form.append(fold('Show in my currency', rateField, codeField));
+    form.append(fold('Show in my currency', field('Rate: units per 1 USD', rate), field('Currency code (3 letters)', code)));
     const trips = c.trips = c.trips && typeof c.trips === 'object' ? c.trips : {};
     const tripFields = [];
     const visaLine = K.counted.find((i) => /visa/i.test(i.label));
@@ -541,10 +456,8 @@ const Guides = (() => {
       inc.append(`Minerva's older cost page says: "${K.increase.text}." `, link('Source', K.increase.source.url));
       form.append(inc);
     }
-    root.append(form);
-
     const out = el('div', 'card');
-    root.append(out);
+    root.append(form, out);
     function draw() {
       out.textContent = '';
       const ys = costYears(K, c);
@@ -556,36 +469,31 @@ const Guides = (() => {
       const table = el('table', 'reflect-table cost-table');
       table.append(el('caption', 'sr-only', heading));
       const hr = el('tr');
-      ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'].forEach((h) => hr.append(el('th', null, h)));
+      COST_COLUMNS.forEach((h) => hr.append(el('th', null, h)));
       table.append(hr);
+      const local = (n) => convert(n, cur).toLocaleString('en-US');
+      const both = (a, b) => [range(a, b), cur && `${cur.code} ${local(a)}${a === b ? '' : ` to ${local(b)}`}`];
+      const one = (n, pre = '') => both(n, n).map((t) => t && `${pre}${t}`);
       ys.forEach((y) => {
         const tr = el('tr');
-        const both = (a, b) => [range(a, b), cur && (a === b ? `${cur.code} ${convert(a, cur).toLocaleString('en-US')}` : `${cur.code} ${convert(a, cur).toLocaleString('en-US')} to ${convert(b, cur).toLocaleString('en-US')}`)];
-        const one = (n, pre = '') => both(n, n).map((t) => t && `${pre}${t}`);
         [[`Year ${y.year}`], one(y.minerva), both(y.extrasLow, y.extrasHigh), one(y.own), one(y.aid, 'minus '), both(y.netLow, y.netHigh)]
-          .forEach(([t, conv], i) => { const td = el('td', i === 5 ? 'body-strong' : null); if (conv) { const v = el('span', null, t); v.append(el('span', 'caption cost-conv', conv)); td.append(v); } else td.textContent = t; td.dataset.label = ['Year', 'Minerva', 'Listed extras', 'Yours', 'Aid', 'You pay'][i]; tr.append(td); });
+          .forEach(([t, conv], i) => { const td = el('td', i === 5 ? 'body-strong' : null); if (conv) { const v = el('span', null, t); v.append(el('span', 'caption cost-conv', conv)); td.append(v); } else td.textContent = t; td.dataset.label = COST_COLUMNS[i]; tr.append(td); });
         table.append(tr);
       });
       const wrap = el('div', 'reflect-table-wrap');
       wrap.append(table);
       const r = Number(c.increase) || 0;
-      const living = K.perYear.filter((i) => /Living/.test(i.label)).reduce((t, i) => t + i.amount, 0);
+      const living = livingCost(K);
       out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs in Year 1 and ${money(living - setupCost(K))} after + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
       if (cur) out.append(el('p', 'caption', `Your rate: 1 USD = ${cur.rate} ${cur.code}`));
     }
     draw();
 
-    const extra = el('div', 'card');
-    extra.append(el('h2', 'section-header', 'Extras Minerva lists'));
-    const counted = el('ul', 'conflict-list');
-    K.counted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), `${i.text} · counted in ${i.years.length === 4 ? 'every year' : 'Year 1'}`); counted.append(li); });
-    const notCounted = el('ul', 'conflict-list');
-    K.notCounted.forEach((i) => { const li = el('li', 'body'); li.append(el('span', 'body-strong', `${i.label}: `), i.text); notCounted.append(li); });
-    extra.append(counted, el('p', 'caption-label', 'Not counted: no fixed figure, applies only to some students, or is a deposit'), notCounted);
-    const src = el('p', 'caption pw-source');
-    src.append(el('span', 'caption-label', 'Source: '), link(K.source.label, K.source.url), ` · read ${readDate(K.readOn)}`);
-    extra.append(src);
-    root.append(extra);
+    root.append(card('Extras Minerva lists',
+      list('conflict-list', K.counted, (i) => [el('span', 'body-strong', `${i.label}: `), `${i.text} · counted in ${i.years.length === 4 ? 'every year' : 'Year 1'}`]),
+      el('p', 'caption-label', 'Not counted: no fixed figure, applies only to some students, or is a deposit'),
+      list('conflict-list', K.notCounted, (i) => [el('span', 'body-strong', `${i.label}: `), i.text]),
+      source(link(K.source.label, K.source.url), ` · read ${readDate(K.readOn)}`)));
     if (DATA.admissions) root.append(aidCard(DATA.admissions), conflictsCard(DATA.admissions));
   }
 
@@ -599,11 +507,7 @@ const Guides = (() => {
     const mine = all[college] = all[college] || { questions: '', answers: '' };
     const box = el('div', 'interview-kit');
     box.append(el('p', 'caption pw-about-group', 'Interview kit'));
-    if ((approved || []).length) {
-      const ul = el('ul', 'pw-facts');
-      approved.forEach((q) => ul.append(el('li', 'body', q)));
-      box.append(ul);
-    }
+    if ((approved || []).length) box.append(list('pw-facts', approved, (q) => [q]));
     box.append(textarea('My questions for a Minervan or alum', mine.questions, 3, (v) => { mine.questions = v; store('interview', all); }),
       textarea('What they told me', mine.answers, 3, (v) => { mine.answers = v; store('interview', all); }));
     return box;
@@ -611,17 +515,12 @@ const Guides = (() => {
 
   /* ---------------- Backup and restore of the visitor's notes ---------------- */
 
-  function backupData() {
-    const out = {};
-    Object.keys(KEYS).forEach((k) => { out[k] = stored(k); });
-    return out;
-  }
+  const backupData = () => Object.fromEntries(Object.keys(KEYS).map((k) => [k, stored(k)]));
 
   // Keep what is here; add what the file has that is not. True when this
   // browser's own cost or week figures were kept over the file's.
   function restoreData(extras) {
     if (!extras || typeof extras !== 'object') return false;
-    const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
     let kept = false;
     if (isObj(extras.journal)) {
       const mine = load('journal', {});
@@ -648,7 +547,7 @@ const Guides = (() => {
       const have = stored('cost');
       const n = (v) => Math.max(0, Number(v) || 0);
       const trips = {};
-      [1, 2, 3, 4].forEach((k) => { const t = isObj(extras.cost.trips) && isObj(extras.cost.trips[k]) ? extras.cost.trips[k] : null; if (t) trips[k] = { visa: n(t.visa), flight: n(t.flight) }; });
+      [1, 2, 3, 4].forEach((k) => { const t = isObj(extras.cost.trips) && extras.cost.trips[k]; if (isObj(t)) trips[k] = { visa: n(t.visa), flight: n(t.flight) }; });
       if (!have) store('cost', { aid: n(extras.cost.aid), increase: n(extras.cost.increase), travel: n(extras.cost.travel), other: n(extras.cost.other), rate: n(extras.cost.rate), code: String(extras.cost.code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3), trips });
       else kept = true;
     }
@@ -659,10 +558,9 @@ const Guides = (() => {
     }
     if (isObj(extras.week)) {
       const have = stored('week');
-      const hours = (v, max) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0));
       const own = (Array.isArray(extras.week.own) ? extras.week.own : []).filter((o) => isObj(o) && typeof o.name === 'string').slice(0, 8)
-        .map((o) => ({ name: o.name.slice(0, 60), hours: hours(o.hours, 100) }));
-      if (!have) store('week', { courses: hours(extras.week.courses, 6), el: hours(extras.week.el, EL_MAX_WEEKLY), own });
+        .map((o) => ({ name: o.name.slice(0, 60), hours: wholeHours(o.hours, 100) }));
+      if (!have) store('week', { courses: wholeHours(extras.week.courses, 6), el: wholeHours(extras.week.el, EL_MAX_WEEKLY), own });
       else kept = true;
     }
     return kept;

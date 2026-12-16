@@ -50,7 +50,7 @@ self.addEventListener('install', (event) => {
     // old page registering this worker right after a deploy may not share.
     const pageVersion = (assets[0] && new URL(assets[0], self.location.href).searchParams.get('v')) || VERSION;
     // On Save-Data the data list is skipped; each file is cached when a view uses it.
-    const saveData = self.navigator && self.navigator.connection && self.navigator.connection.saveData;
+    const saveData = self.navigator?.connection?.saveData;
     // addAll rejects duplicates (the preloaded pathways.json is in both).
     await cache.addAll([...new Set([...assets, ...(saveData ? [] : DATA.map((d) => `${d}?v=${pageVersion}`)), 'manifest.json', ...ICONS])]);
     await self.skipWaiting();

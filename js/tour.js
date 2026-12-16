@@ -115,8 +115,7 @@ const Tour = (() => {
 
   function open(withWelcome) {
     opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
-    startView = (document.querySelector('.view:not([hidden])') || {}).id || 'view-home';
-    startView = startView.replace('view-', '');
+    startView = ((document.querySelector('.view:not([hidden])') || {}).id || 'view-home').replace('view-', '');
     const spot = el('div', 'tour-spot');
     spot.setAttribute('aria-hidden', 'true');
     const card = el('div', 'tour-card');
@@ -197,19 +196,12 @@ const Tour = (() => {
     const narrow = window.matchMedia(NARROW).matches;
     ui.card.classList.add('is-moving');
     ui.spot.classList.add('is-hidden');
-    let step = null;
-    let message;
-    if (i === -1) message = cfg.data.welcome;
-    else if (i === steps.length) message = cfg.data.done;
-    else { step = steps[i]; message = step; }
+    const step = steps[i];
+    const message = i === -1 ? cfg.data.welcome : step || cfg.data.done;
 
-    if (step) {
-      await cfg.go(step.view);
-      cfg.menu(false);
-      if (narrow && step.sidebar) { cfg.menu(true); await sleep(reduced() ? 0 : 260); }
-    } else {
-      cfg.menu(false);
-    }
+    if (step) await cfg.go(step.view);
+    cfg.menu(false);
+    if (narrow && step && step.sidebar) { cfg.menu(true); await sleep(reduced() ? 0 : 260); }
     if (!ui) { busy = false; return; }
 
     ui.count.textContent = step ? `Step ${i + 1} of ${steps.length}` : '';
@@ -219,11 +211,9 @@ const Tour = (() => {
     ui.back.hidden = i <= 0;
     ui.skip.hidden = i === steps.length;
     ui.next.textContent = i === -1 ? 'Guide me' : i === steps.length ? 'Done' : 'Next';
-    if (i === -1) { ui.skip.textContent = 'Skip the tour'; }
     target = step ? findTarget(step, narrow) : null;
     place(target);
-    ui.card.classList.remove('is-moving');
-    ui.card.classList.remove('is-in'); void ui.card.offsetWidth; ui.card.classList.add('is-in');
+    ui.card.classList.remove('is-moving', 'is-in'); void ui.card.offsetWidth; ui.card.classList.add('is-in');
     ui.next.focus({ preventScroll: true });
     if (typeof Haptics !== 'undefined') Haptics.selection();
     busy = false;
@@ -233,8 +223,7 @@ const Tour = (() => {
   function findTarget(step, narrow) {
     const sel = narrow && step.phoneTarget ? step.phoneTarget : step.target;
     const node = sel ? document.querySelector(sel) : null;
-    if (node && node.getBoundingClientRect().width > 0) return node;
-    return null;
+    return node && node.getBoundingClientRect().width > 0 ? node : null;
   }
 
   function reposition() { if (ui && !busy) place(target); }

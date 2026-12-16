@@ -1,22 +1,16 @@
 /**
- * API Abstraction Layer
- *
- * ALL external API calls go through this module. Views and app.js never
- * call fetch() directly. This ensures:
- *  - Consistent error handling
- *  - Easy to add retry logic
- *
- * Usage: const data = await API.get('/endpoint', { param: 'value' });
+ * Every fetch goes through this module; views and app.js never call fetch()
+ * directly. Usage: const data = await API.get('/endpoint', { param: 'value' });
  */
 const API = (() => {
   'use strict';
 
-  async function get(endpoint, params = {}) {
+  async function get(endpoint, params = {}, init) {
     const url = new URL(endpoint, window.location.href);
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null) url.searchParams.set(k, v);
     });
-    const resp = await fetch(url);
+    const resp = await fetch(url, init);
     if (!resp.ok) throw new Error(`API ${resp.status}: ${resp.statusText}`);
     return resp.json();
   }
@@ -27,82 +21,33 @@ const API = (() => {
     ? new URL(/** @type {HTMLScriptElement} */ (document.currentScript).src).searchParams.get('v')
     : null;
 
-  // Static pathway data shipped with the site; no applicant data goes out.
-  // The parsed course catalog, for the prerequisite map and planners.
-  async function getCatalog() {
-    return get('data/catalog/catalog-2026.v411.json', { v: ASSET_VERSION });
-  }
-
-  // Minerva dates and handbook deadlines (data/catalog/calendar.json).
-  async function getCalendar() {
-    return get('data/catalog/calendar.json', { v: ASSET_VERSION });
-  }
-
-  // Minerva's four-year rotation, FAQ and listed scholarships, as read
-  // from minerva.edu (data/catalog/rotation.json, faq.json, scholarships.json).
-  async function getRotation() {
-    return get('data/catalog/rotation.json', { v: ASSET_VERSION });
-  }
-  async function getFaq() {
-    return get('data/catalog/faq.json', { v: ASSET_VERSION });
-  }
-  async function getScholarships() {
-    return get('data/catalog/scholarships.json', { v: ASSET_VERSION });
-  }
-  // Scholarship search sites run by others (data/catalog/scholarship-sites.json).
-  async function getScholarshipSites() {
-    return get('data/catalog/scholarship-sites.json', { v: ASSET_VERSION });
-  }
-  // Admissions rounds and the handbook's stay-on-track lines (data/catalog/admissions.json, stay-on-track.json).
-  async function getAdmissions() {
-    return get('data/catalog/admissions.json', { v: ASSET_VERSION });
-  }
-  async function getStayOnTrack() {
-    return get('data/catalog/stay-on-track.json', { v: ASSET_VERSION });
-  }
-  // Terms Minerva defines or the official sources for them (data/catalog/glossary.json).
-  async function getGlossary() {
-    return get('data/catalog/glossary.json', { v: ASSET_VERSION });
-  }
-  // Minerva's published cost of attendance (data/catalog/costs.json).
-  async function getCosts() {
-    return get('data/catalog/costs.json', { v: ASSET_VERSION });
-  }
-
-  async function getPathways() {
-    return get('data/pathways.json', { v: ASSET_VERSION });
-  }
+  // Static data shipped with the site; no applicant data goes out.
+  const data = (file) => () => get(file, { v: ASSET_VERSION });
 
   // GitHub Pages lets browsers reuse index.html for ten minutes, so a visit
   // right after a deploy can run the previous version. version.json is
   // fetched past every cache and compared with the version this page loaded.
-  async function getLatestVersion() {
-    const resp = await fetch(new URL(`version.json?t=${Date.now()}`, window.location.href), { cache: 'no-store' });
-    if (!resp.ok) throw new Error(`API ${resp.status}: ${resp.statusText}`);
-    return (await resp.json()).v;
-  }
+  const getLatestVersion = async () => (await get('version.json', { t: Date.now() }, { cache: 'no-store' })).v;
 
   return Object.freeze({
     get,
-    getPathways,
+    getPathways: data('data/pathways.json'),
     getLatestVersion,
-    getCatalog,
-    getCalendar,
-    getRotation,
-    getFaq,
-    getScholarships, getScholarshipSites,
-    getAdmissions, getStayOnTrack,
-    getCosts,
-    getGlossary,
+    getCatalog: data('data/catalog/catalog-2026.v411.json'),
+    getCalendar: data('data/catalog/calendar.json'),
+    getRotation: data('data/catalog/rotation.json'),
+    getFaq: data('data/catalog/faq.json'),
+    getScholarships: data('data/catalog/scholarships.json'),
+    getScholarshipSites: data('data/catalog/scholarship-sites.json'),
+    getAdmissions: data('data/catalog/admissions.json'),
+    getStayOnTrack: data('data/catalog/stay-on-track.json'),
+    getCosts: data('data/catalog/costs.json'),
+    getGlossary: data('data/catalog/glossary.json'),
     version: ASSET_VERSION,
   });
 })();
 
-/**
- * Cross-platform share — Web Share API with clipboard fallback.
- * Mirrors iOS `ShareLink` / Android `Intent.ACTION_SEND`. Single
- * helper so every "Share" affordance routes through the same code.
- */
+// Share: the Web Share API, or the link copied to the clipboard without it.
 async function shareTarget({ title, text, url }) {
   if (navigator.share) {
     try {

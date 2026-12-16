@@ -5,9 +5,6 @@
  * localStorage on this device and nowhere else. Every access is wrapped,
  * because storage can be blocked (private windows, cleared site data);
  * then the list is simply empty and saving reports that it failed.
- *
- * Entry: { id, role, path: [option ids], name, savedAt (ISO date), renamed?,
- *          rank? ('main' | 'alt'), ifThen? { obstacle, action, date } }
  */
 const SavedPaths = (() => {
   'use strict';
@@ -22,6 +19,7 @@ const SavedPaths = (() => {
   // GitHub Pages project there, so usage counts every key, not just ours.
   const LIMIT_CHARS = 5000000;
   const TYPICAL_PLAN_CHARS = 230;
+  const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
   /**
    * One saved plan, as stored under atlas_saved_paths and written to backups.
@@ -56,6 +54,13 @@ const SavedPaths = (() => {
     }
   }
 
+  // Change one plan and store the list; false when the plan is gone or change refuses.
+  function edit(id, change) {
+    const entries = list();
+    const entry = entries.find((e) => e.id === id);
+    return Boolean(entry) && change(entry, entries) !== false && write(entries);
+  }
+
   // Saving the same path again refreshes its date instead of duplicating it.
   /** @param {string[]} path @param {string} name */
   function save(path, name) {
@@ -67,7 +72,7 @@ const SavedPaths = (() => {
       existing.savedAt = now;
       if (!existing.renamed) existing.name = name;
     } else {
-      entries.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, role: path[0], path, name, savedAt: now });
+      entries.unshift({ id: newId(), role: path[0], path, name, savedAt: now });
     }
     entries.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
     return write(entries);
@@ -76,12 +81,7 @@ const SavedPaths = (() => {
   // A blank name keeps the old one; a name the person chose survives re-saves.
   function rename(id, name) {
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
-    const entries = list();
-    const entry = entries.find((e) => e.id === id);
-    if (!entry || !clean) return false;
-    entry.name = clean;
-    entry.renamed = true;
-    return write(entries);
+    return Boolean(clean) && edit(id, (entry) => { entry.name = clean; entry.renamed = true; });
   }
 
   function remove(id) {
@@ -91,13 +91,11 @@ const SavedPaths = (() => {
   // One main plan and up to two alternatives; a new main replaces the old one.
   function setRank(id, rank) {
     if (rank && !RANKS.includes(rank)) return false;
-    const entries = list();
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return false;
-    if (rank === 'alt' && entry.rank !== 'alt' && entries.filter((e) => e.rank === 'alt').length >= 2) return false;
-    if (rank === 'main') entries.forEach((e) => { if (e.rank === 'main') delete e.rank; });
-    if (rank) entry.rank = rank; else delete entry.rank;
-    return write(entries);
+    return edit(id, (entry, entries) => {
+      if (rank === 'alt' && entry.rank !== 'alt' && entries.filter((e) => e.rank === 'alt').length >= 2) return false;
+      if (rank === 'main') entries.forEach((e) => { if (e.rank === 'main') delete e.rank; });
+      if (rank) entry.rank = rank; else delete entry.rank;
+    });
   }
 
   // Main, then alternatives, then the rest, each in saved order.
@@ -111,12 +109,8 @@ const SavedPaths = (() => {
     return out.obstacle || out.action || out.date ? out : null;
   }
   function setIfThen(id, value) {
-    const entries = list();
-    const entry = entries.find((e) => e.id === id);
-    if (!entry) return false;
     const clean = cleanIfThen(value);
-    if (clean) entry.ifThen = clean; else delete entry.ifThen;
-    return write(entries);
+    return edit(id, (entry) => { if (clean) entry.ifThen = clean; else delete entry.ifThen; });
   }
 
   // The explorer's own #path= link: the choices and nothing else (owner, D7).
@@ -145,7 +139,6 @@ const SavedPaths = (() => {
   function importAll(entries) {
     if (!Array.isArray(entries)) return { added: 0, ok: false };
     const current = list();
-    const known = new Set(current.map((e) => e.path.join('.')));
     let added = 0;
     // A rank or if-then from the file fills only what this browser lacks.
     const merge = (entry, e) => {
@@ -158,10 +151,10 @@ const SavedPaths = (() => {
       const valid = e && Array.isArray(e.path) && e.path.length && e.path.every((x) => typeof x === 'string' && /^[\w-]+$/.test(x))
         && typeof e.name === 'string' && ['applicant', 'minervan'].includes(e.path[0]);
       if (!valid) return;
-      if (known.has(e.path.join('.'))) { const mine = current.find((x) => x.path.join('.') === e.path.join('.')); if (mine) merge(mine, e); return; }
-      known.add(e.path.join('.'));
+      const mine = current.find((x) => x.path.join('.') === e.path.join('.'));
+      if (mine) { merge(mine, e); return; }
       const entry = {
-        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, role: e.path[0], path: e.path,
+        id: newId(), role: e.path[0], path: e.path,
         name: e.name.slice(0, MAX_NAME), savedAt: typeof e.savedAt === 'string' ? e.savedAt : new Date().toISOString(), renamed: Boolean(e.renamed),
       };
       merge(entry, e);

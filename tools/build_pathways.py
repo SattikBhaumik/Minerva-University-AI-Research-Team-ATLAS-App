@@ -561,7 +561,7 @@ def appendix():
 
 if __name__ == '__main__':
     data = build()
-    (ROOT / 'data/pathways.json').write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+    (ROOT / 'data/pathways.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
     (ROOT / 'docs/research/atlas-catalog-2026.md').write_text(appendix())
     choices = [n for n in data['nodes'].values() if n['kind'] == 'choice']
     print(f"{len(data['nodes'])} nodes, {len(choices)} choices, max options {max(len(n['options']) for n in choices)}")
