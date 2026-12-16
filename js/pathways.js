@@ -96,30 +96,36 @@ const Pathways = (() => {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  // Links to Minerva's own pages open in a new tab.
+  function link(text, url, className) {
+    const a = el('a', className, text);
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+  function button(className, text, onClick) {
+    const b = el('button', className, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function factList(items) {
+    const ul = el('ul', 'pw-facts');
+    items.forEach((t) => ul.append(el('li', 'body', t)));
+    return ul;
+  }
 
   function sourceLine(source, asOf) {
     const p = el('p', 'caption pw-source');
-    p.append(el('span', 'pw-label', 'Source:'), ' ');
-    const a = el('a', null, source.label);
-    a.href = source.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    p.append(a, ` · as of ${source.asOf || asOf}`);
+    p.append(el('span', 'pw-label', 'Source:'), ' ', link(source.label, source.url), ` · as of ${source.asOf || asOf}`);
     return p;
   }
 
-  // "Learn more" links to Minerva's own pages; they open in a new tab.
   function linksLine(links) {
     const p = el('p', 'caption pw-links');
     p.append(el('span', 'pw-label', 'Learn more:'), ' ');
-    links.forEach((l, i) => {
-      if (i) p.append(' · ');
-      const a = el('a', null, l.label);
-      a.href = l.url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      p.append(a);
-    });
+    links.forEach((l, i) => { if (i) p.append(' · '); p.append(link(l.label, l.url)); });
     return p;
   }
 
@@ -163,9 +169,8 @@ const Pathways = (() => {
 
     function cutBelow(index, fade) {
       settlePending();
-      const gone = layers.slice(index + 1).map((l) => l.section);
-      layers = layers.slice(0, index + 1);
-      path = path.slice(0, index);
+      const gone = layers.splice(index + 1).map((l) => l.section);
+      path.splice(index);
       if (!fade || reduceMotion()) { gone.forEach((s) => s.remove()); return []; }
       gone.forEach((s) => { s.classList.remove('pw-enter'); s.classList.add('pw-leave'); s.inert = true; });
       return gone;
@@ -194,9 +199,8 @@ const Pathways = (() => {
 
       const row = el('div', 'pw-row');
       const card = el('div', 'pw-card');
-      card.append(el('p', 'caption pw-stage', node.stage));
       const heading = el('h2', 'section-header pw-prompt', node.prompt);
-      card.append(heading);
+      card.append(el('p', 'caption pw-stage', node.stage), heading);
       const about = aboutBox();
       const main = el('div', 'pw-main');
       main.append(card);
@@ -205,8 +209,6 @@ const Pathways = (() => {
       stack.append(section);
       layers.push({ nodeId, section, about, row, card });
 
-      if (node.kind === 'choice' && node.note) card.append(el('p', 'caption pw-choice-note', node.note));
-      if (node.kind === 'choice' && node.guess) card.append(guessWidget(node.guess));
       if (node.kind === 'choice') buildChoice(card, node, index, heading);
       else if (node.kind === 'step') buildStep(card, node, index);
       else buildEnd(card, node);
@@ -240,11 +242,9 @@ const Pathways = (() => {
       range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = '50'; range.id = id;
       const out = el('output', 'body-strong pw-guess-value', '50%');
       range.addEventListener('input', () => { out.textContent = `${range.value}%`; });
-      const btn = el('button', 'btn btn-ghost', 'Reveal');
-      btn.type = 'button';
       const result = el('p', 'body pw-guess-result');
       result.hidden = true;
-      btn.addEventListener('click', () => {
+      const btn = button('btn btn-ghost', 'Reveal', () => {
         const off = Math.round(Math.abs(Number(range.value) - g.answer) * 10) / 10;
         result.textContent = `You guessed ${range.value}%. Minerva reports ${g.reveal} (${g.sample}). ${off === 0 ? 'Exactly right.' : `You were ${off} points ${Number(range.value) > g.answer ? 'above' : 'below'}.`}`;
         result.hidden = false;
@@ -256,6 +256,8 @@ const Pathways = (() => {
     }
 
     function buildChoice(card, node, index, heading) {
+      if (node.note) card.append(el('p', 'caption pw-choice-note', node.note));
+      if (node.guess) card.append(guessWidget(node.guess));
       const base = `pw-${uid++}`;
       heading.id = `${base}-h`;
       const tabs = el('div', 'pw-tabs');
@@ -267,13 +269,11 @@ const Pathways = (() => {
       panel.hidden = true;
 
       const buttons = node.options.map((opt) => {
-        const b = el('button', 'pw-tab', opt.label);
-        b.type = 'button';
+        const b = button('pw-tab', opt.label, () => select(opt, b, true));
         b.id = `${base}-${opt.id}`;
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', 'false');
         b.setAttribute('aria-controls', panel.id);
-        b.addEventListener('click', () => select(opt, b, true));
         tabs.append(b);
         return b;
       });
@@ -283,20 +283,20 @@ const Pathways = (() => {
       const indicator = el('span', 'pw-indicator');
       indicator.setAttribute('aria-hidden', 'true');
       tabs.append(indicator);
-      const placeIndicator = (button, animate) => {
-        if (!button || !button.offsetWidth) return;
+      const picked = () => buttons.find((b) => b.classList.contains('is-selected'));
+      const placeIndicator = (b, animate) => {
+        if (!b || !b.offsetWidth) return;
         const inset = 12;
-        const x = button.offsetLeft + inset;
-        const y = button.offsetTop + button.offsetHeight - 8;
-        const w = Math.max(8, button.offsetWidth - inset * 2);
-        if (!animate || !indicator.classList.contains('is-on')) indicator.classList.add('is-placing');
+        const x = b.offsetLeft + inset;
+        const y = b.offsetTop + b.offsetHeight - 8;
+        const w = Math.max(8, b.offsetWidth - inset * 2);
+        const placing = !animate || !indicator.classList.contains('is-on');
+        if (placing) indicator.classList.add('is-placing');
         indicator.style.transform = `translate(${x}px, ${y}px) scaleX(${w / 100})`;
         indicator.classList.add('is-on');
-        if (indicator.classList.contains('is-placing')) { void indicator.offsetWidth; indicator.classList.remove('is-placing'); }
+        if (placing) { void indicator.offsetWidth; indicator.classList.remove('is-placing'); }
       };
-      if (window.ResizeObserver) {
-        new ResizeObserver(() => placeIndicator(buttons.find((b) => b.classList.contains('is-selected')), false)).observe(tabs);
-      }
+      if (window.ResizeObserver) new ResizeObserver(() => placeIndicator(picked(), false)).observe(tabs);
 
       // Arrow keys move focus along the row; Enter or Space picks.
       tabs.addEventListener('keydown', (e) => {
@@ -308,24 +308,24 @@ const Pathways = (() => {
         buttons[(i + step + buttons.length) % buttons.length].focus();
       });
 
-      function select(opt, button, animate) {
-        const prev = buttons.find((b) => b.classList.contains('is-selected'));
+      function select(opt, tab, animate) {
+        const prev = picked();
         buttons.forEach((b) => {
-          const on = b === button;
+          const on = b === tab;
           b.setAttribute('aria-selected', String(on));
           b.classList.toggle('is-selected', on);
         });
         // A replay picks every row in one task; reading layout here would force
         // a layout per row, so unanimated picks place the underline next frame.
-        if (animate) placeIndicator(button, Boolean(prev) && !reduceMotion());
-        else requestAnimationFrame(() => placeIndicator(buttons.find((b) => b.classList.contains('is-selected')), false));
-        if (animate && prev !== button) {
+        if (animate) placeIndicator(tab, Boolean(prev) && !reduceMotion());
+        else requestAnimationFrame(() => placeIndicator(picked(), false));
+        if (animate && prev !== tab) {
           if (typeof Haptics !== 'undefined') Haptics.selection();
-          if (!reduceMotion() && button.animate) {
-            button.animate([{ scale: '0.97' }, { scale: '1.015', offset: 0.5 }, { scale: '1' }], { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+          if (!reduceMotion() && tab.animate) {
+            tab.animate([{ scale: '0.97' }, { scale: '1.015', offset: 0.5 }, { scale: '1' }], { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
           }
         }
-        panel.setAttribute('aria-labelledby', button.id);
+        panel.setAttribute('aria-labelledby', tab.id);
         fillPanel(panel, opt);
         layers[index].about.show(opt.courses, animate);
         panel.hidden = false;
@@ -347,21 +347,13 @@ const Pathways = (() => {
     function fillPanel(panel, opt) {
       panel.textContent = '';
       panel.append(el('p', 'body', opt.whatYouDo));
-      if (opt.facts && opt.facts.length) {
-        const ul = el('ul', 'pw-facts');
-        opt.facts.forEach((f) => ul.append(el('li', 'body', f)));
-        panel.append(ul);
-      }
+      if (opt.facts && opt.facts.length) panel.append(factList(opt.facts));
       const keeps = el('p', 'body pw-keeps');
       keeps.append(el('span', 'body-strong', 'Leads to: '), opt.keepsOpen);
       panel.append(keeps);
       if (opt.links && opt.links.length) panel.append(linksLine(opt.links));
       panel.append(sourceLine(opt.source, data.asOf));
-      if (opt.masters) {
-        const ul = el('ul', 'pw-facts');
-        opt.masters.facts.forEach((f) => ul.append(el('li', 'body', f)));
-        panel.append(ul, linksLine(opt.masters.links));
-      }
+      if (opt.masters) panel.append(factList(opt.masters.facts), linksLine(opt.masters.links));
     }
 
     function aboutBox() {
@@ -369,9 +361,8 @@ const Pathways = (() => {
       box.open = wide.matches;
       box.hidden = true;
       const summary = el('summary', 'body-strong', 'About these courses');
-      box.append(summary);
       const list = el('ul', 'pw-about-list');
-      box.append(list);
+      box.append(summary, list);
       const known = (codes) => (codes || []).filter((c) => data.courseInfo && data.courseInfo[c]);
       const firstSentence = (t) => (t.match(/^.+?(?<!\b[A-Z])[.!?](?=\s|$)/) || [t])[0].trim();
       function item(code, brief) {
@@ -379,13 +370,7 @@ const Pathways = (() => {
         const li = el('li', 'pw-about-item');
         li.append(el('p', 'body-strong', `${code} ${c.title}`),
           el('p', 'body pw-about-desc', brief ? firstSentence(c.description) : c.description));
-        if (c.url) {
-          const a = el('a', 'caption pw-about-link', `Full description in the catalog, p. ${c.page}`);
-          a.href = c.url;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          li.append(a);
-        }
+        if (c.url) li.append(link(`Full description in the catalog, p. ${c.page}`, c.url, 'caption pw-about-link'));
         return li;
       }
       function reveal(animate, any) {
@@ -415,49 +400,28 @@ const Pathways = (() => {
       }
       function preview(options, animate) {
         list.textContent = '';
-        let any = false;
         const withCourses = options.filter((o) => known(o.courses).length);
         const common = withCourses.length > 1
           ? known(withCourses[0].courses).filter((c) => withCourses.every((o) => o.courses.includes(c)))
           : [];
-        if (common.length) {
-          any = true;
-          list.append(group(withCourses.length === 2 ? 'Common to both paths' : 'Common to all paths', common));
-        }
+        if (common.length) list.append(group(withCourses.length === 2 ? 'Common to both paths' : 'Common to all paths', common));
         withCourses.forEach((opt) => {
           const own = known(opt.courses).filter((c) => !common.includes(c));
-          if (!own.length) return;
-          any = true;
-          list.append(group(common.length ? `Only in ${opt.label}` : opt.label, own));
+          if (own.length) list.append(group(common.length ? `Only in ${opt.label}` : opt.label, own));
         });
-        reveal(animate, any);
+        reveal(animate, list.children.length > 0);
       }
       // Text groups instead of courses (Year 4: capstones), each with its source.
       function aside(info) {
         summary.textContent = info.title;
         list.textContent = '';
+        const add = (className, child) => { const li = el('li', className); li.append(child); list.append(li); };
         info.groups.forEach((g) => {
           list.append(el('li', 'caption pw-about-group', g.label));
-          g.items.forEach((t) => {
-            const li = el('li', 'body pw-about-text');
-            if (t && t.url) {
-              const a = el('a', null, t.text);
-              a.href = t.url; a.target = '_blank'; a.rel = 'noopener';
-              li.append(a);
-            } else li.append(t);
-            list.append(li);
-          });
-          if (g.source) {
-            const li = el('li', 'pw-about-source');
-            li.append(sourceLine(g.source, data.asOf));
-            list.append(li);
-          }
+          g.items.forEach((t) => add('body pw-about-text', t && t.url ? link(t.text, t.url) : t));
+          if (g.source) add('pw-about-source', sourceLine(g.source, data.asOf));
         });
-        if (info.interview && typeof Guides !== 'undefined') {
-          const li = el('li');
-          li.append(Guides.interviewKit(info.interview, info.interviewQuestions));
-          list.append(li);
-        }
+        if (info.interview && typeof Guides !== 'undefined') add(null, Guides.interviewKit(info.interview, info.interviewQuestions));
         reveal(false, info.groups.length > 0);
       }
       return { box, show, preview, aside };
@@ -465,16 +429,12 @@ const Pathways = (() => {
 
     function buildStep(card, node, index) {
       if (node.aside) layers[index].about.aside(node.aside);
-      const ul = el('ul', 'pw-facts');
-      node.items.forEach((t) => ul.append(el('li', 'body', t)));
-      card.append(ul);
+      card.append(factList(node.items));
       if (node.note) card.append(el('p', 'body pw-note', node.note));
       if (node.links && node.links.length) card.append(linksLine(node.links));
       card.append(sourceLine(node.source, data.asOf));
-      const btn = el('button', 'btn btn-primary pw-continue', node.continueLabel || 'Continue');
-      btn.type = 'button';
+      const btn = button('btn btn-primary pw-continue', node.continueLabel || 'Continue', () => go(true));
       const go = (animate) => { btn.hidden = true; choose(index, CONTINUE, animate); };
-      btn.addEventListener('click', () => go(true));
       card.append(btn);
       layers[index].select = (value) => { if (value !== CONTINUE) return false; go(false); return true; };
     }
@@ -482,7 +442,6 @@ const Pathways = (() => {
     function buildEnd(card, node) {
       const ol = el('ol', 'pw-summary');
       layers.slice(0, -1).forEach((l, i) => {
-        if (path[i] === 'more') return;
         const n = nodes[l.nodeId];
         const opt = n.kind === 'choice' ? n.options.find((o) => o.id === path[i]) : n;
         const label = n.kind === 'choice' ? opt.label : n.prompt;
@@ -494,9 +453,7 @@ const Pathways = (() => {
       card.append(ol, el('p', 'body-strong pw-note', node.note));
 
       const actions = el('div', 'pw-actions');
-      const share = el('button', 'btn btn-primary', 'Copy link to this path');
-      share.type = 'button';
-      share.addEventListener('click', async () => {
+      const share = button('btn btn-primary', 'Copy link to this path', async () => {
         try {
           await shareTarget({ title: 'ATLAS pathway', text: 'A possible Minerva path', url: window.location.href });
           if (!navigator.share) share.textContent = 'Link copied';
@@ -504,22 +461,14 @@ const Pathways = (() => {
           share.textContent = 'Could not copy. Use the address bar.';
         }
       });
-      const save = el('button', 'btn btn-primary', 'Save this plan');
-      save.type = 'button';
-      save.addEventListener('click', () => {
+      const save = button('btn btn-primary', 'Save this plan', () => {
         const detail = { path: path.slice(), name: planName(), ok: false };
         window.dispatchEvent(new CustomEvent('pathways:save', { detail }));
         if (typeof Haptics !== 'undefined') Haptics.play(detail.ok ? 'success' : 'warning');
         save.textContent = detail.ok ? 'Saved' : 'Could not save in this browser';
         save.disabled = detail.ok;
       });
-      const restart = el('button', 'btn btn-ghost', 'Start over');
-      restart.type = 'button';
-      restart.addEventListener('click', () => startWith([], true));
-      const print = el('button', 'btn btn-ghost', 'Print this plan');
-      print.type = 'button';
-      print.addEventListener('click', () => window.print());
-      actions.append(save, share, print, restart);
+      actions.append(save, share, button('btn btn-ghost', 'Print this plan', () => window.print()), button('btn btn-ghost', 'Start over', () => startWith([], true)));
       card.append(actions, el('p', 'caption', 'Saved plans stay in this browser only.'));
     }
 
@@ -530,12 +479,10 @@ const Pathways = (() => {
       const seconds = [];
       layers.forEach((l, i) => {
         const n = nodes[l.nodeId];
+        const opt = n.kind === 'choice' && n.options.find((o) => o.id === path[i]);
         if (n.stage === 'Your college') parts.push(n.prompt);
-        if (l.nodeId.startsWith('y3-') && path[i] && path[i] !== 'more') {
-          parts.push(n.options.find((o) => o.id === path[i]).label);
-        }
-        const second = n.kind === 'choice' && (n.options.find((o) => o.id === path[i]) || {}).secondMajor;
-        if (second) seconds.push(`${nodes[`college-${second}`].prompt} (second major)`);
+        if (opt && l.nodeId.startsWith('y3-')) parts.push(opt.label);
+        if (opt && opt.secondMajor) seconds.push(`${nodes[`college-${opt.secondMajor}`].prompt} (second major)`);
       });
       parts.push(...seconds);
       return parts.join(' · ') || 'Untitled plan';

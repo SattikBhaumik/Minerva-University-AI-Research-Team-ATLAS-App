@@ -17,9 +17,6 @@
   <meta name="theme-color" content="#17120E" media="(prefers-color-scheme: dark)">
   <!-- END design-tokens -->
 
-  <!-- Open Graph — read by Discord / iMessage / Slack / Bluesky / Mastodon
-       / Threads (and every other major link-preview consumer). Mirror in
-       per-view <title> updates from js/app.js. -->
   <meta property="og:title" content="ATLAS: plan your Minerva years (unofficial)">
   <meta property="og:description" content="For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.">
   <meta property="og:type" content="website">
@@ -35,11 +32,6 @@
   <link rel="canonical" href="https://sattikbhaumik.github.io/Minerva-University-AI-Research-Team-ATLAS-App/">
   <link rel="sitemap" type="application/xml" href="sitemap.xml">
 
-  <!-- Smart App Banner — uncomment after App Store / Play Store ship.
-       iOS uses meta tag; Android uses Digital Asset Links + Chrome
-       install prompt (handled via /.well-known/assetlinks.json). -->
-  <!-- <meta name="apple-itunes-app" content="app-id=YOUR_APP_ID"> -->
-
   <link rel="icon" href="icons/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -52,16 +44,15 @@
        data/pathways.json), and set the same value in version.json, or
        browsers can pair a new index.html with an old app.js for up to 10
        minutes. app.js reloads once when version.json is newer than this page. -->
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-16.2">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-16.3">
   <!-- Start the explorer's data now, in parallel with the scripts, instead
        of after app.js runs. Same URL and mode as API.getPathways(). -->
-  <link rel="preload" href="data/pathways.json?v=2026-12-16.2" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="data/pathways.json?v=2026-12-16.3" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 
   <noscript><p style="padding:16px;font-family:system-ui,sans-serif">ATLAS needs JavaScript. For Minerva applicants and new Minervans: pathways, courses and outcomes from Minerva's own catalog and website.</p></noscript>
 
-  <!-- Skip link for keyboard navigation (WCAG AA) -->
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <!-- No sign-in: ATLAS never collects applicant data. -->
@@ -174,7 +165,6 @@
       </div>
     </div>
 
-    <!-- VIEWS — one section per view, toggled by showView() -->
     <main id="main-content">
       <p class="caption offline-note offline-banner" id="offline-note-main" role="status" hidden>Offline: showing the copy saved on this device.</p>
       <section id="view-home" class="view" aria-label="Pathways">
@@ -343,22 +333,22 @@
 
   </div>
 
-  <script src="js/compat.js?v=2026-12-16.2"></script>
-  <script src="js/api.js?v=2026-12-16.2"></script>
-  <script src="js/saved.js?v=2026-12-16.2"></script>
-  <script src="js/haptics.js?v=2026-12-16.2"></script>
-  <script src="js/pathways.js?v=2026-12-16.2"></script>
-  <script src="js/catalog.js?v=2026-12-16.2"></script>
-  <script src="js/tools.js?v=2026-12-16.2"></script>
-  <script src="js/guides.js?v=2026-12-16.2"></script>
-  <script src="js/tour.js?v=2026-12-16.2"></script>
-  <script src="js/app.js?v=2026-12-16.2"></script>
+  <script src="js/compat.js?v=2026-12-16.3"></script>
+  <script src="js/api.js?v=2026-12-16.3"></script>
+  <script src="js/saved.js?v=2026-12-16.3"></script>
+  <script src="js/haptics.js?v=2026-12-16.3"></script>
+  <script src="js/pathways.js?v=2026-12-16.3"></script>
+  <script src="js/catalog.js?v=2026-12-16.3"></script>
+  <script src="js/tools.js?v=2026-12-16.3"></script>
+  <script src="js/guides.js?v=2026-12-16.3"></script>
+  <script src="js/tour.js?v=2026-12-16.3"></script>
+  <script src="js/app.js?v=2026-12-16.3"></script>
   <!-- Additive smart-TV layer + Cast sender, written into the page only on a
        TV user agent or ?tv=1: the same test as PLATFORM in tv.js (keep the two
        identical; tools/test_tv_ua.mjs checks it). See docs/TV-PLATFORMS.md. -->
   <script>
     if (/Tizen|Web0S|webOS|VIDAA/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('tv') === '1') {
-      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-16.2"><script src="tv.js?v=2026-12-16.2"><\/script><script src="js/cast-sender.js?v=2026-12-16.2"><\/script>');
+      document.write('<link rel="stylesheet" href="tv.css?v=2026-12-16.3"><script src="tv.js?v=2026-12-16.3"><\/script><script src="js/cast-sender.js?v=2026-12-16.3"><\/script>');
     }
   </script>
 </body>

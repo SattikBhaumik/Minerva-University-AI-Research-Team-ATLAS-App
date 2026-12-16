@@ -255,7 +255,7 @@ test('four-year cost: per-city visa and flights plus Other travel sum once into 
 });
 
 // One copy of each helper: Guides borrows Tools' date, source names, link and storage.
-const ownHelpers = (src) => ['function readDate', 'const SHORT =', 'const unsaved', 'function link(', 'function stored('].filter((h) => src.includes(h));
+const ownHelpers = (src) => ['function readDate', 'const SHORT =', 'const unsaved', 'function link(', 'function stored(', 'function el(', 'function button(', 'const isObj', 'function field(', 'function card(', 'function remover(', 'function textarea('].filter((h) => src.includes(h));
 test('helpers: guides.js defines none of the helpers tools.js already has', () => {
   eq(ownHelpers(fs.readFileSync(path.join(__dirname, 'guides.js'), 'utf-8')), []);
   if (!ownHelpers(fs.readFileSync(path.join(__dirname, 'tools.js'), 'utf-8')).length) throw new Error('control: the check finds them in tools.js');

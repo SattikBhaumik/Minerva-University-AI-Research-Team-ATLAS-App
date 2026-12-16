@@ -1693,3 +1693,37 @@ saying "student project" and "unofficial" or names Minerva. The visible
 footer still says "Made by the Minerva University AI Research Team"; that
 is the owner's call, unchanged here. The `offers` block (price 0) also
 stays until the owner decides.
+
+---
+
+## 068: Shorter code, proven identical by a golden master
+*Date: 2026-12-16*
+
+Owner, 2026-12-16: "check all of the code that renders ATLAS site and
+make it more efficient, faster and shorter while still doing the things
+the site is doing right now". Site code went from 5,158 to 4,481 lines
+and every file the site loads from 127.9 to 108.8 KB gzipped, with no
+change in behavior.
+
+**Why**: a refactor of this size is only safe when "the same behavior"
+is measured, not assumed. Coverage showed little dead code, so most of
+the gain came from compact data, duplicated helpers and template
+leftovers; the one change visitors feel is the pathway explorer ready
+about a third sooner on a slow phone (1.58 s to 1.05 s at 4x CPU and
+slow 4G), because `data/pathways.json` fell from 48.7 to 32.8 KB.
+
+**How to apply**:
+- Before a refactor, record main with `tools/golden/golden.cjs`, record
+  the change, and run `tools/golden/compare.py`; ship only at 0
+  differences. Two runs of the same code must match first, and a
+  planted change must be caught (both were checked on 2026-12-16).
+- `data/pathways.json` is written compactly, one node or course per line
+  (`tools/build_pathways.py`), so diffs stay readable. Hand-edited files
+  in `data/catalog/` stay indented.
+- Shared DOM helpers (`el`, `nest`, `button`, `labeled`, `card`,
+  `remover`, `textarea`, `foldCard`, `isObj`, `shortDate`) live once in
+  `js/tools.js`; `guides.js`, `tour.js` and `app.js` borrow them.
+  `pathways.js` keeps its own because it loads first. The `ownHelpers`
+  guard in `js/guides.test.js` fails on a second copy.
+- `app.js` builds its view map from the page's `section.view` elements,
+  so a new screen needs only its section and sidebar button.

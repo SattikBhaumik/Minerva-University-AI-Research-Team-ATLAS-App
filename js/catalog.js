@@ -74,9 +74,10 @@ const Catalog = (() => {
       }
       const either = text.match(/requires completion of either ([A-Z0-9]+) or ([A-Z0-9]+)/);
       if (either) reqs.push({ n: 1, codes: [either[1], either[2]], label: `${either[1]} or ${either[2]}` });
-      const covered = new Set(reqs.flatMap((r) => r.codes).filter((c) => core(col).includes(c)));
-      const coreRule = reqs.find((r) => r.codes.every((c) => core(col).includes(c)));
-      core(col).filter((c) => !covered.has(c)).forEach((c) => reqs.push({ n: 1, codes: [c], label: c }));
+      const cc = core(col);
+      const covered = new Set(reqs.flatMap((r) => r.codes).filter((c) => cc.includes(c)));
+      const coreRule = reqs.find((r) => r.codes.every((c) => cc.includes(c)));
+      cc.filter((c) => !covered.has(c)).forEach((c) => reqs.push({ n: 1, codes: [c], label: c }));
       return { reqs, coreRuleCodes: coreRule ? coreRule.codes : [] };
     }
 
@@ -109,7 +110,7 @@ const Catalog = (() => {
       });
       const conc = concentrationCourses(col).filter((c) => have.has(c)).length;
       rows.push({ label: '3 concentration courses', done: Math.min(conc, 3), need: 3, ok: conc >= 3 });
-      const outside = [...have].filter((c) => prefixOf(c) !== col && Object.keys(COLLEGES).includes(prefixOf(c))
+      const outside = [...have].filter((c) => prefixOf(c) !== col && COLLEGES[prefixOf(c)]
         && ['Major Core', 'Concentration'].includes((course[c] || {}).type)).reduce((s, c) => s + credits(c), 0);
       rows.push({ label: '20 credits from other colleges (core or concentration courses)', done: Math.min(outside, 20), need: 20, ok: outside >= 20 });
       return rows;
@@ -122,14 +123,11 @@ const Catalog = (() => {
       return raw.minors.map((m) => {
         const col = Object.keys(COLLEGES).find((k) => COLLEGES[k].college === m.college);
         const codes = m.courses.map((x) => x.code);
-        const flexible = !col;
-        const extra = /one Business Concentration course/.test(m.rules.join(' '));
-        const doneCodes = codes.filter((c) => have.has(c));
         const missing = codes.filter((c) => !have.has(c));
-        if (extra && !concentrationCourses('B').some((c) => have.has(c))) missing.push('one Business concentration course');
+        if (/one Business Concentration course/.test(m.rules.join(' ')) && !concentrationCourses('B').some((c) => have.has(c))) missing.push('one Business concentration course');
         return {
           name: m.name.replace(/^[^-]+ - /, ''), college: col ? COLLEGES[col].name : 'Interdisciplinary',
-          codes, done: doneCodes, missing, flexible,
+          codes, done: codes.filter((c) => have.has(c)), missing, flexible: !col,
           blocked: Boolean(col && majors.includes(col)),
         };
       });

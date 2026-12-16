@@ -1,20 +1,4 @@
-/**
- * App — Main Application Logic
- *
- * Architecture: single IIFE wrapping the entire app.
- * Views are <section> elements toggled by showView().
- * Feature modules are nested IIFEs for encapsulation.
- *
- * Conventions:
- *  - $('id') is shorthand for document.getElementById
- *  - All API calls go through API (js/api.js)
- *  - State is plain JS objects/variables (no framework)
- *  - DOM updates use textContent (safe) or innerHTML (only with escHtml)
- *
- * See AGENTS.md for full conventions and DECISIONS.md for architecture choices.
- */
-
-// Dark mode — flash-free init (runs before DOM renders)
+// Theme and motion, applied before the page renders, so nothing flashes.
 // Storage can throw (cookies blocked); a throw here would stop all of app.js.
 (function() {
   let saved = null;
@@ -29,47 +13,19 @@
 (function () {
   'use strict';
 
-  /* ---- Helpers ---- */
   const $ = (id) => document.getElementById(id);
-
-  function escHtml(str) {
-    const d = document.createElement('div');
-    d.textContent = str;
-    return d.innerHTML;
-  }
-
-  function showLoading() { /* TODO: show global loading indicator */ }
-  function hideLoading() { /* TODO: hide global loading indicator */ }
-
-  /* ---- DOM Refs ---- */
-  const viewHome = $('view-home');
+  // Every screen by name: each <section id="view-NAME" class="view"> in index.html.
+  const views = Object.fromEntries([.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('section.view'))].map((s) => [s.id.replace('view-', ''), s]));
   const roleBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-role]'));
   let pathways = null;
-
-  /* ---- State ---- */
   let currentView = 'home';
+  const hapticSelection = () => { if (typeof Haptics !== 'undefined') Haptics.selection(); };
+  const { el, shortDate } = Tools;
+  const iconButton = (cls, label, svg) => { const b = el('button', cls); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = svg; return b; };
 
-  /* ================================================================
-     VIEW SYSTEM
-  ================================================================ */
-
-  /**
-   * Switch the active view. Hides all views, shows the target.
-   * Updates sidebar nav active state and browser history.
-   *
-   * Wrapped in document.startViewTransition() when supported — gives
-   * us cross-view morphs at zero JS cost (analog to iOS
-   * .matchedTransitionSource + .zoom and Android sharedBounds). Falls
-   * back to instant swap when unsupported (Safari ≤ 18 / Firefox).
-   * The API auto-disables itself under prefers-reduced-motion.
-   *
-   * IntersectionObserver instances inside views MUST pass
-   * `root: document.getElementById('main-content')` since <main> is
-   * the scroll container (body is overflow:hidden flex-column).
-   * Disconnect observers when leaving the view to prevent memory leaks.
-   */
-  // With a source element (the sidebar label that was tapped), that label
-  // morphs into the new view's heading (research report M6).
+  // Swap views, inside a view transition where the browser has one. With a
+  // source element (the sidebar label that was tapped), that label morphs
+  // into the new view's heading (research report M6).
   function showView(name, fromHistory = false, focusHeading = false, source = null) {
     if (document.startViewTransition) {
       const NAME = 'atlas-heading';
@@ -101,42 +57,17 @@
 
   function applyViewSwap(name, fromHistory, focusHeading = false) {
     if (!fromHistory) rememberToolQuery(currentView);
-
-    // Define your views and nav buttons here:
-    const views = {
-      home: viewHome,
-      map: $('view-map'),
-      tracker: $('view-tracker'),
-      compare: $('view-compare'),
-      minors: $('view-minors'),
-      reflect: $('view-reflect'),
-      calendar: $('view-calendar'),
-      cities: $('view-cities'),
-      faq: $('view-faq'),
-      schools: $('view-schools'),
-      week: $('view-week'),
-      cost: $('view-cost'),
-    };
-    const navBtns = {};
-    document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ b) => { navBtns[b.dataset.view] = b; });
     if (!views[name]) {
       name = 'home';
       if (fromHistory) history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
     }
     currentView = name;
 
-    Object.entries(views).forEach(([n, el]) => {
-      if (el) { el.hidden = n !== name; }
+    Object.entries(views).forEach(([n, view]) => { view.hidden = n !== name; });
+    document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ b) => {
+      b.classList.toggle('active', b.dataset.view === name);
+      b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false');
     });
-
-    Object.entries(navBtns).forEach(([n, btn]) => {
-      if (btn) {
-        btn.classList.toggle('active', n === name);
-        btn.setAttribute('aria-current', n === name ? 'page' : 'false');
-      }
-    });
-
-    // Close mobile sidebar on navigation
     setMenu(false);
 
     if (!fromHistory) {
@@ -144,51 +75,42 @@
       const url = name === 'home' ? `${location.pathname}${location.hash}` : `?view=${name}${rest ? `&${rest}` : ''}${location.hash}`;
       history.pushState({ view: name }, '', url);
     }
-    const heading = views[name]?.querySelector('.view-heading')?.textContent;
+    const h = /** @type {HTMLElement | null} */ (views[name]?.querySelector('.view-heading'));
+    const heading = h?.textContent;
     document.title = name === 'home' || !heading ? 'ATLAS: plan your Minerva years (unofficial)' : `${heading} · ATLAS (unofficial)`;
     setPageMeta(name, heading);
     setReportLink(name === 'home' || !heading ? 'Pathway explorer' : heading);
     // Screen readers do not announce a swapped view: move focus to its
     // heading (sidebar tools, back and forward; never on first load).
     if (focusHeading) {
-      if (typeof Haptics !== 'undefined') Haptics.selection();
-      const h = views[name]?.querySelector('.view-heading');
+      hapticSelection();
       if (h) { h.tabIndex = -1; h.focus(); }
     }
-
     renderTool(name);
-
-    // Stop/cleanup for views that need it when leaving:
-    // if (name !== 'tv') window.tvStop?.();
   }
-
-  /* ================================================================
-     PATHWAYS
-  ================================================================ */
 
   // The tool views render on show, once the catalog has loaded.
   let pathwaysData = null;
   let toolsReady = false;
   let handbookUrl = '';
-  // Data only one view reads is fetched the first time that view opens,
-  // so a visit that never opens it never downloads it.
+  // Data only some views read is fetched the first time one of them opens (in
+  // this order), so a visit that never opens one never downloads it.
   const LAZY = {
-    rotation: { get: () => API.getRotation(), set: (d) => Guides.setData('rotation', d), view: ['cities', 'cost'] },
-    faq: { get: () => API.getFaq(), set: (d) => Guides.setData('faq', d), view: 'faq' },
-    scholarships: { get: () => API.getScholarships(), set: (d) => Tools.setScholarships(d), view: 'calendar' },
-    scholarshipSites: { get: () => API.getScholarshipSites(), set: (d) => Tools.setScholarshipSites(d), view: 'calendar' },
-    admissions: { get: () => API.getAdmissions(), set: (d) => Tools.setAdmissions(d), view: 'calendar' },
-    stayOnTrack: { get: () => API.getStayOnTrack(), set: (d) => Tools.setStayOnTrack(d), view: 'calendar' },
-    costs: { get: () => API.getCosts(), set: (d) => Guides.setData('costs', d), view: 'cost' },
-    guidesAdmissions: { get: () => API.getAdmissions(), set: (d) => Guides.setData('admissions', d), view: ['cost', 'faq'] },
-    glossary: { get: () => API.getGlossary(), set: (d) => Guides.setData('glossary', d), view: 'faq' },
+    costs: { get: API.getCosts, set: (d) => Guides.setData('costs', d), view: ['cost'] },
+    rotation: { get: API.getRotation, set: (d) => Guides.setData('rotation', d), view: ['cities', 'cost'] },
+    faq: { get: API.getFaq, set: (d) => Guides.setData('faq', d), view: ['faq'] },
+    scholarships: { get: API.getScholarships, set: (d) => Tools.setScholarships(d), view: ['calendar'] },
+    scholarshipSites: { get: API.getScholarshipSites, set: (d) => Tools.setScholarshipSites(d), view: ['calendar'] },
+    admissions: { get: API.getAdmissions, set: (d) => { Guides.setData('admissions', d); Tools.setAdmissions(d); }, view: ['cost', 'faq', 'calendar'] },
+    glossary: { get: API.getGlossary, set: (d) => Guides.setData('glossary', d), view: ['faq'] },
+    stayOnTrack: { get: API.getStayOnTrack, set: (d) => Tools.setStayOnTrack(d), view: ['calendar'] },
   };
   const lazyStarted = new Set();
   // Files still on their way. The open screen is drawn once, when its last
   // file lands, and its footer stays hidden until then, so nothing below the
   // content jumps as each file arrives.
   const inFlight = new Set();
-  const loadingFor = (view) => [...inFlight].some((k) => [].concat(LAZY[k].view).includes(view));
+  const loadingFor = (view) => [...inFlight].some((k) => LAZY[k].view.includes(view));
   const syncLoading = () => $('main-content')?.classList.toggle('data-loading', loadingFor(currentView));
   function loadOnce(key) {
     if (lazyStarted.has(key)) return;
@@ -201,7 +123,7 @@
       .finally(() => {
         inFlight.delete(key);
         syncLoading();
-        if ([].concat(l.view).includes(currentView) && !loadingFor(currentView)) renderTool(currentView);
+        if (l.view.includes(currentView) && !loadingFor(currentView)) renderTool(currentView);
       });
   }
   // The calendar is fetched once, when Deadlines or Weekly workload opens or a
@@ -213,7 +135,7 @@
     calendarStarted = true;
     API.getCalendar().then((cal) => {
       Tools.setCalendar(cal);
-      handbookUrl = (cal.sources && cal.sources.handbook && cal.sources.handbook.url) || '';
+      handbookUrl = cal.sources?.handbook?.url || '';
       if (currentView === 'calendar' || currentView === 'week') renderTool(currentView);
     }).catch((err) => { calendarStarted = false; console.log('calendar load failed', err); });
   }
@@ -232,7 +154,7 @@
     loadCalendar();
   }
   function loadToolDataWhenIdle() {
-    if (navigator.connection && navigator.connection.saveData) return;
+    if (navigator.connection?.saveData) return;
     if (window.requestIdleCallback) window.requestIdleCallback(loadToolData, { timeout: 5000 });
     else setTimeout(loadToolData, 2000);
   }
@@ -242,19 +164,18 @@
     if (name === 'calendar' || name === 'week') loadCalendar();
     const root = $(`${name}-root`);
     if (!root) return;
-    const q = new URLSearchParams(window.location.search);
-    if (name === 'map') Tools.renderMap(root, q.get('course'));
+    if (name === 'map') Tools.renderMap(root, new URLSearchParams(window.location.search).get('course'));
     if (name === 'tracker') Tools.renderTracker(root);
     if (name === 'compare') Tools.renderCompare(root, SavedPaths);
     if (name === 'minors') Tools.renderMinors(root, SavedPaths);
     if (name === 'reflect') Tools.renderReflect(root, SavedPaths);
     if (name === 'calendar') Tools.renderCalendar(root, SavedPaths);
-    if (name === 'cities') { Guides.renderCities(root); loadOnce('rotation'); }
-    if (name === 'faq') { Guides.renderFaq(root); loadOnce('faq'); loadOnce('guidesAdmissions'); loadOnce('glossary'); }
-    if (name === 'calendar') { loadOnce('scholarships'); loadOnce('scholarshipSites'); loadOnce('admissions'); loadOnce('stayOnTrack'); }
+    if (name === 'cities') Guides.renderCities(root);
+    if (name === 'faq') Guides.renderFaq(root);
     if (name === 'schools') Guides.renderSchools(root);
     if (name === 'week') Guides.renderWeek(root, handbookUrl);
-    if (name === 'cost') { Guides.renderCost(root); loadOnce('costs'); loadOnce('rotation'); loadOnce('guidesAdmissions'); }
+    if (name === 'cost') Guides.renderCost(root);
+    Object.keys(LAZY).forEach((k) => { if (LAZY[k].view.includes(name)) loadOnce(k); });
   }
 
   async function loadPathways() {
@@ -278,18 +199,11 @@
       if (CATALOG_VIEWS.includes(currentView)) loadToolData(); else loadToolDataWhenIdle();
     } catch (err) {
       console.log('pathways load failed', err);
-      root.textContent = '';
-      const banner = document.createElement('div');
-      banner.className = 'error-banner';
+      const banner = el('div', 'error-banner', 'Could not load the pathways. Reload the page to try again.');
       banner.setAttribute('role', 'alert');
-      banner.textContent = 'Could not load the pathways. Reload the page to try again.';
-      root.append(banner);
+      root.replaceChildren(banner);
     }
   }
-
-  /* ================================================================
-     INITIALIZATION
-  ================================================================ */
 
   // Reload once if a newer version is deployed than the one this page runs.
   async function checkForNewVersion() {
@@ -305,10 +219,6 @@
     }
   }
 
-  /* ================================================================
-     SAVED PATHS (this browser only; see js/saved.js)
-  ================================================================ */
-
   const sidebar = $('channels-sidebar');
   const menuBtns = document.querySelectorAll('.menu-btn');
 
@@ -318,17 +228,15 @@
   const smallScreen = window.matchMedia('(max-width: 767px)');
   function setMenu(open) {
     const wasOpen = sidebar?.classList.contains('open');
+    const modal = open && smallScreen.matches;
     sidebar?.classList.toggle('open', open);
-    if (open && smallScreen.matches) { sidebar?.setAttribute('role', 'dialog'); sidebar?.setAttribute('aria-modal', 'true'); }
+    if (modal) { sidebar?.setAttribute('role', 'dialog'); sidebar?.setAttribute('aria-modal', 'true'); }
     else { sidebar?.setAttribute('role', 'region'); sidebar?.removeAttribute('aria-modal'); }
     document.body.classList.toggle('menu-open', open);
     menuBtns.forEach((b) => b.setAttribute('aria-expanded', String(open)));
-    const main = $('main-content');
-    if (main) main.inert = open && smallScreen.matches;
-    const skip = /** @type {HTMLElement | null} */ (document.querySelector('.skip-link'));
-    if (skip) skip.inert = open && smallScreen.matches;
+    [$('main-content'), /** @type {HTMLElement | null} */ (document.querySelector('.skip-link'))].forEach((n) => { if (n) n.inert = modal; });
     // The button that was pressed is now behind the panel: focus moves in.
-    if (open && !wasOpen && smallScreen.matches) $('sidebar-close')?.focus({ preventScroll: true });
+    if (modal && !wasOpen) $('sidebar-close')?.focus({ preventScroll: true });
   }
   function closeMenuToButton() {
     setMenu(false);
@@ -356,7 +264,7 @@
     return `Loaded from the file: ${added} ${added === 1 ? 'plan' : 'plans'}, notes and ticks.${kept ? ' Your own cost and week figures were kept.' : ''}`;
   }
   function restoreFromFile(parsed) {
-    const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    const { isObj } = Tools;
     const file = isObj(parsed) ? parsed : {};
     const plans = Array.isArray(parsed) ? parsed : file.plans;
     if (!Array.isArray(plans) && !['reflect', 'tracker', 'shortlist', 'extras'].some((k) => isObj(file[k]))) return null;
@@ -390,17 +298,13 @@
   const backupKeys = () => [SavedPaths.KEY, Tools.REFLECT_KEY, Tools.TRACKER_KEY, Tools.SHORTLIST_KEY, ...Object.values(Guides.KEYS)];
   function atlasSignature() {
     try {
-      const keys = backupKeys().filter((k) => localStorage.getItem(k) !== null);
-      keys.sort();
+      const keys = backupKeys().filter((k) => localStorage.getItem(k) !== null).sort();
       let h = 5381;
       const text = keys.map((k) => `${k}=${localStorage.getItem(k)}`).join('\n');
       for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
       const empty = keys.every((k) => ['', '[]', '{}', 'null'].includes(localStorage.getItem(k)));
       return { empty, sig: `${text.length}-${h}` };
     } catch (e) { return null; }
-  }
-  function readBackupMark() {
-    try { return JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { return null; }
   }
   function markBackedUp() {
     const s = atlasSignature();
@@ -416,8 +320,9 @@
     note.textContent = '';
     note.classList.remove('is-stale');
     if (!s || s.empty) return;
-    const mark = readBackupMark();
-    const when = mark && new Date(mark.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    let mark = null;
+    try { mark = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { /* unreadable: no mark */ }
+    const when = mark && shortDate(mark.at);
     if (mark && mark.sig === s.sig) { note.textContent = `Saved to a file ${when}.`; return; }
     note.classList.add('is-stale');
     note.textContent = mark ? `Changes since you last saved to a file (${when}).` : 'Not saved to a file yet.';
@@ -458,6 +363,8 @@
     navigator.serviceWorker.register(`sw.js?v=${API.version}`).catch((err) => console.log('offline copy unavailable', err));
   }
 
+  // A passing message, then the usual line again.
+  const sayInStorageNote = (text) => { $('storage-note').textContent = text; setTimeout(renderStorage, 4000); };
   let lastSaveFailed = false;
   function renderStorage() {
     renderBackupNote();
@@ -475,6 +382,13 @@
       : `${saved} · storage full: delete a plan to save another`;
   }
 
+  // The explorer opened at a path: a saved plan, or a role from the sidebar.
+  function startPath(path) {
+    if (currentView !== 'home') showView('home');
+    pathways?.startWith(path, true);
+    setMenu(false);
+  }
+
   function renderSaved() {
     renderStorage();
     const entries = SavedPaths.list();
@@ -483,43 +397,29 @@
       document.querySelector(`[data-saved-count="${role}"]`).textContent = String(mine.length);
       const list = document.querySelector(`[data-saved-list="${role}"]`);
       list.textContent = '';
-      if (!mine.length) {
-        const empty = document.createElement('li');
-        empty.className = 'caption saved-empty';
-        empty.textContent = 'None saved yet';
-        list.append(empty);
-      }
+      if (!mine.length) list.append(el('li', 'caption saved-empty', 'None saved yet'));
       mine.forEach((entry) => {
-        const li = document.createElement('li');
-        li.className = 'saved-item';
-        const open = document.createElement('button');
+        const li = el('li', 'saved-item');
+        const open = el('button', 'saved-open');
         open.type = 'button';
-        open.className = 'saved-open';
-        const name = document.createElement('span');
-        name.className = 'saved-name';
-        name.textContent = entry.name;
-        const when = document.createElement('span');
-        when.className = 'caption';
-        when.textContent = `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${new Date(entry.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-        open.append(name, when);
-        open.addEventListener('click', () => {
-          if (currentView !== 'home') showView('home');
-          pathways?.startWith(entry.path, true);
-          setMenu(false);
-        });
-        const ren = document.createElement('button');
-        ren.type = 'button';
-        ren.className = 'saved-delete saved-rename';
-        ren.setAttribute('aria-label', `Rename saved plan ${entry.name}`);
-        ren.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-        ren.addEventListener('click', () => {
-          // Swap the name for a text box: Enter or leaving it saves, Esc cancels.
-          const input = document.createElement('input');
+        open.dataset.id = entry.id;
+        open.append(el('span', 'saved-name', entry.name), el('span', 'caption', `${{ main: 'Main · ', alt: 'Alternative · ' }[entry.rank] || ''}${shortDate(entry.savedAt)}`));
+        open.addEventListener('click', () => startPath(entry.path));
+        // Swap the row for a text box: a new name, or the link to copy by hand.
+        // The caller sets it up, then focuses and selects it.
+        const textBox = (value, label) => {
+          const input = el('input', 'field-input saved-input');
           input.type = 'text';
-          input.className = 'field-input saved-input';
-          input.value = entry.name;
+          input.value = value;
+          input.setAttribute('aria-label', label);
+          li.replaceChildren(input);
+          return input;
+        };
+        const ren = iconButton('saved-delete saved-rename', `Rename saved plan ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>');
+        // Enter or leaving the box saves the name, Esc cancels.
+        ren.addEventListener('click', () => {
+          const input = textBox(entry.name, 'New name for this plan');
           input.maxLength = SavedPaths.MAX_NAME;
-          input.setAttribute('aria-label', 'New name for this plan');
           let done = false;
           const finish = (keep) => {
             if (done) return;
@@ -534,16 +434,10 @@
             if (e.key === 'Escape') { e.preventDefault(); finish(false); }
           });
           input.addEventListener('blur', () => finish(true));
-          li.replaceChildren(input);
           input.focus();
           input.select();
         });
-        open.dataset.id = entry.id;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'saved-delete';
-        del.setAttribute('aria-label', `Delete saved plan ${entry.name}`);
-        del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        const del = iconButton('saved-delete', `Delete saved plan ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>');
         del.addEventListener('click', () => {
           if (!window.confirm(`Delete "${entry.name}"?`)) return;
           SavedPaths.remove(entry.id);
@@ -551,31 +445,21 @@
           renderSaved();
         });
         // The explorer's own #path= link: choices only, never notes, ranks or if-then words.
-        const copy = document.createElement('button');
-        copy.type = 'button';
-        copy.className = 'saved-delete';
-        copy.setAttribute('aria-label', `Copy link to ${entry.name}`);
-        copy.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+        const copy = iconButton('saved-delete', `Copy link to ${entry.name}`, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>');
         copy.addEventListener('click', () => {
           const link = SavedPaths.shareLink(entry, `${location.origin}${location.pathname}`);
-          const say = (text) => { $('storage-note').textContent = text; setTimeout(renderStorage, 4000); };
           // No clipboard: show the link selected, for the visitor to copy.
           const fallback = () => {
-            const input = document.createElement('input');
-            input.type = 'text';
+            const input = textBox(link, `Link to ${entry.name}`);
             input.readOnly = true;
-            input.className = 'field-input saved-input';
-            input.value = link;
-            input.setAttribute('aria-label', `Link to ${entry.name}`);
             input.addEventListener('blur', () => renderSaved());
             input.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); input.blur(); } });
-            li.replaceChildren(input);
             input.focus();
             input.select();
-            say('Copy the selected link.');
+            sayInStorageNote('Copy the selected link.');
           };
           if (!navigator.clipboard) { fallback(); return; }
-          navigator.clipboard.writeText(link).then(() => say('Link copied'), fallback);
+          navigator.clipboard.writeText(link).then(() => sayInStorageNote('Link copied'), fallback);
         });
         li.append(open, copy, ren, del);
         list.append(li);
@@ -585,12 +469,8 @@
 
   async function init() {
     renderSaved();
-    document.querySelectorAll('[data-saved-toggle]').forEach((/** @type {HTMLElement} */ toggle) => {
-      toggle.addEventListener('click', () => {
-        const role = toggle.dataset.savedToggle;
-        setSavedOpen(role, toggle.getAttribute('aria-expanded') !== 'true');
-      });
-    });
+    document.querySelectorAll('[data-saved-toggle]').forEach((/** @type {HTMLElement} */ toggle) => toggle.addEventListener('click',
+      () => setSavedOpen(toggle.dataset.savedToggle, toggle.getAttribute('aria-expanded') !== 'true')));
     // Backups: a file the visitor keeps, so clearing the browser loses nothing.
     $('tour-btn')?.addEventListener('click', () => { setMenu(false); if (typeof Tour !== 'undefined') Tour.start(); });
     $('backup-btn')?.addEventListener('click', () => {
@@ -616,8 +496,7 @@
       if (note && wasEmpty) markBackedUp();
       renderSaved();
       renderTool(currentView);
-      $('storage-note').textContent = note || 'That file is not an ATLAS file.';
-      setTimeout(renderStorage, 4000);
+      sayInStorageNote(note || 'That file is not an ATLAS file.');
     });
 
     window.addEventListener('atlas:saved', renderSaved);
@@ -662,7 +541,7 @@
         try {
           if (motionInput.checked) localStorage.setItem('atlas_motion', 'reduce'); else localStorage.removeItem('atlas_motion');
         } catch (err) { /* storage blocked: the switch lasts until reload */ }
-        if (typeof Haptics !== 'undefined') Haptics.selection();
+        hapticSelection();
       });
       deviceReduces.addEventListener('change', syncMotion);
       syncMotion();
@@ -679,8 +558,8 @@
         const forced = metas.find((m) => (m.getAttribute('media') || '').includes(value));
         metas.forEach((m) => { m.content = forced ? forced.dataset.content : m.dataset.content; });
       };
-      let current = 'system';
-      try { current = localStorage.getItem('app_theme') || 'system'; } catch (err) { current = 'system'; }
+      let current = null;
+      try { current = localStorage.getItem('app_theme'); } catch (err) { /* storage blocked */ }
       if (current !== 'light' && current !== 'dark') current = 'system';
       themeInputs.forEach((input) => {
         input.checked = input.value === current;
@@ -690,7 +569,7 @@
           try {
             if (input.value === 'system') localStorage.removeItem('app_theme'); else localStorage.setItem('app_theme', input.value);
           } catch (err) { /* storage blocked: the choice lasts until reload */ }
-          if (typeof Haptics !== 'undefined') Haptics.selection();
+          hapticSelection();
         });
       });
       applyTheme(current);
@@ -698,11 +577,7 @@
     // Typing in any tool changes what a backup would hold; recheck shortly after.
     let backupTimer = null;
     const recheck = () => { rememberToolQuery(currentView); clearTimeout(backupTimer); backupTimer = setTimeout(renderBackupNote, 800); };
-    document.addEventListener('input', recheck);
-    document.addEventListener('change', recheck);
-    document.addEventListener('click', recheck);
-    // Sidebar roles start a fresh path with that answer picked; the active
-    // role follows whatever the first answer in the path is.
+    ['input', 'change', 'click'].forEach((type) => document.addEventListener(type, recheck));
     document.querySelectorAll('.tool-nav').forEach((/** @type {HTMLElement} */ btn) => btn.addEventListener('click', () => {
       showView(btn.dataset.view, false, true, btn.querySelector('span'));
       setMenu(false);
@@ -724,11 +599,9 @@
       setMenu(false);
     };
     window.addEventListener('atlas:start', startHere);
-    roleBtns.forEach((btn) => btn.addEventListener('click', () => {
-      if (currentView !== 'home') showView('home');
-      pathways?.startWith([btn.dataset.role], true);
-      setMenu(false);
-    }));
+    // Sidebar roles start a fresh path with that answer picked; the active
+    // role follows whatever the first answer in the path is.
+    roleBtns.forEach((btn) => btn.addEventListener('click', () => startPath([btn.dataset.role])));
     window.addEventListener('pathways:change', (/** @type {CustomEvent<string[]>} */ e) => {
       roleBtns.forEach((btn) => {
         const on = btn.dataset.role === e.detail[0];
@@ -739,11 +612,10 @@
     loadPathways();
 
     // URL routing (deep links / bookmarks): ?view=<tab> opens a screen, and is
-    // a real, shareable URL (APP_START_TAB in tools/app_config.py).
-    const params = new URLSearchParams(window.location.search);
-    // First render swaps instantly: a view transition here cross-fades the
-    // page against itself while a #path= link scrolls to its last layer.
-    applyViewSwap(params.get('view') || 'home', true);
+    // a real, shareable URL (APP_START_TAB in tools/app_config.py). First
+    // render swaps instantly: a view transition here cross-fades the page
+    // against itself while a #path= link scrolls to its last layer.
+    applyViewSwap(new URLSearchParams(window.location.search).get('view') || 'home', true);
   }
 
   // Browser back/forward
@@ -753,8 +625,5 @@
     showView(view, true, true);
   });
 
-  /* ================================================================
-     BOOT
-  ================================================================ */
   init();
 })();

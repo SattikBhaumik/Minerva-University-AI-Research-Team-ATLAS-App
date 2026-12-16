@@ -3,6 +3,27 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-12 (later): the remaining defects.** Found: PRs #53 and #54
+merged, live on 2026-12-12.3; the report "ATLAS priorities after
+features shipped" listed defects A01 to A13 and upkeep gaps U01 to U03.
+Owner: fix all of them; decided O2 (day and month only on Applying rows)
+and approved five wordings (O3). Built by agent groups (Sonnet for CI,
+upkeep, the app shell and cost; Opus for Deadlines), then an
+independent Opus check (clock moved to 2027-01-20, 2027-07-20 and
+2028-09-01, network off, throttled) and an Opus repair round; a re-check
+confirmed. Coordinator re-checked the Year 4 picker in January 2027 and
+the end-of-cycle note in July 2027 in Chromium, ran every test, and
+bumped the version to 2026-12-12.4 (DECISIONS 065). Left open: template text
+remains in `cast/index.html` (TV receiver, unused by ATLAS); whether a
+GITHUB_TOKEN commit resets GitHub's 60-day clock can only be seen on
+GitHub.
+Then the owner chose one date format: "switch every date to the US style
+Dec 11, 2026". `readDate`, the notice range, source labels, data prose
+and every `toLocaleDateString` (now `'en-US'`) changed; tests updated
+first and seen to fail. Checked in Chromium under en-US, en-GB and de-DE:
+no day-first or ISO date on any screen (DECISIONS 066). Version
+2026-12-12.5.
+
 **2026-12-12: type checking without a build.** Found: PRs #50 to #52
 merged, live on 2026-12-12.2. Owner asked whether Rust would make ATLAS
 faster (answer: no, compute is a tiny share of load time), which
