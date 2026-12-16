@@ -32,6 +32,7 @@ jobs:
     env:
       PW_VERSION: '1.63.0'
       AXE_VERSION: '4.14.1'
+      PILLOW_VERSION: '13.0.0'
       SAME_BEHAVIOR: ${{ contains(github.event.pull_request.labels.*.name, 'same-behavior') }}
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
@@ -41,6 +42,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # tools/golden/compare.py compares screenshots with Pillow.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Pillow (pinned)
+        run: python3 -m pip install --quiet "pillow==$PILLOW_VERSION"
       - name: Install Chromium, Playwright and axe-core (pinned)
         run: |
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PW_VERSION" "axe-core@$AXE_VERSION"
@@ -86,6 +93,13 @@ jobs:
           rc=$?
           set -e
           last="$(tail -n 1 "$RUNNER_TEMP/golden-diff.txt")"
+          # compare.py exits 1 for differences, and so does a Python crash: only
+          # its own result line counts as a comparison that ran.
+          if ! printf '%s\n' "$last" | grep -Eq '^[0-9]+ files compared, [0-9]+ difference\(s\)$'; then
+            cat "$RUNNER_TEMP/golden-diff.txt"
+            echo "::error::The comparison did not run (exit $rc): $last"
+            exit 1
+          fi
           {
             echo "### Golden master: base against this change"
             echo
@@ -101,10 +115,6 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           echo "$last"
-          if [ "$rc" -gt 1 ]; then
-            echo "::error::The comparison itself failed (exit $rc); see the log."
-            exit "$rc"
-          fi
           if [ "$rc" -eq 1 ] && [ "$SAME_BEHAVIOR" = "true" ]; then
             echo "::error::This pull request has the same-behavior label, but the golden master changed: $last"
             exit 1

@@ -222,4 +222,7 @@ fails on a planted low-contrast copy (37 problems); the TV delta passes
 on identical trees and fails on a planted `inset`; the workflow's own
 shell steps ran end to end, and the golden step reported 208
 differences without the label, failed with it, and passed with it on
-identical runs. No site files changed, so no version bump.
+identical runs. The first GitHub run went green without comparing
+anything (Pillow missing; a crash exits 1 like "differences"): fixed by
+installing Pillow and failing unless compare.py prints its result line,
+checked on a planted crash. No site files changed, so no version bump.

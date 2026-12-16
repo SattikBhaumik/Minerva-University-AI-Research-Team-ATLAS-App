@@ -146,7 +146,7 @@ run `node tools/design_tokens.mjs`, then `node tools/test_design_tokens.mjs`
   gets proven (DECISIONS.md 068).
 
 To run the same checks locally (Node 22, Playwright and axe-core on
-`NODE_PATH`, the site served on a local port):
+`NODE_PATH`, Pillow for `compare.py`, the site served on a local port):
 
 ```
 python3 -m http.server 8781

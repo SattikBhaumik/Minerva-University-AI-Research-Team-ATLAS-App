@@ -1851,6 +1851,11 @@ request claims to change nothing.
   master for base and change with the differences in the run summary and
   an artifact.
 - Label a refactor `same-behavior`: any golden difference then fails it.
+- The comparison counts only when `compare.py` prints its own result line.
+  Its first run on GitHub showed why: Pillow was missing, Python crashed
+  with exit 1 (the same code as "differences found"), and the step went
+  green having compared nothing. The workflow now installs Pillow and
+  fails when the result line is absent.
 - A screen added to `index.html` is checked without editing the gate; a
   click-only state whose control is removed is noted, not failed.
 - `docs/MAINTAINING.md` is the handoff: the owner rules and what holds
