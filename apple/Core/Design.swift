@@ -11,8 +11,8 @@ import AppKit
 
 extension Color {
     // Brand: UI chrome only, never content meaning.
-    nonisolated static let brandPrimary = Color.tokenPair(light: 0x9C3D1E, dark: 0xF09A72)
-    nonisolated static let brandOnPrimary = Color.tokenPair(light: 0xFFFFFF, dark: 0x2A1006)
+    nonisolated static let brandPrimary = Color.tokenPair(light: 0x1F4A73, dark: 0x8DB6E2)
+    nonisolated static let brandOnPrimary = Color.tokenPair(light: 0xFFFFFF, dark: 0x0B1B2C)
     nonisolated static let brandBackground = Color.tokenPair(light: 0xFCFAF7, dark: 0x17120E)
     nonisolated static let brandSurface = Color.tokenPair(light: 0xF5EFE7, dark: 0x211A15)
     nonisolated static let brandSurfaceAlt = Color.tokenPair(light: 0xECE3D7, dark: 0x2C231C)

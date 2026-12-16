@@ -453,7 +453,7 @@ const Pathways = (() => {
       card.append(ol, el('p', 'body-strong pw-note', node.note));
 
       const actions = el('div', 'pw-actions');
-      const share = button('btn btn-primary', 'Copy link to this path', async () => {
+      const share = button('btn', 'Copy link to this path', async () => {
         try {
           await shareTarget({ title: 'ATLAS pathway', text: 'A possible Minerva path', url: window.location.href });
           if (!navigator.share) share.textContent = 'Link copied';
