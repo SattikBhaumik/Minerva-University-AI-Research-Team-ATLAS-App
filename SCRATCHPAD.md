@@ -22,9 +22,10 @@
   nothing anyone types leaves their browser.
 - **Active milestone**: M0 / first prototype (feature-complete web
   prototype; owner decisions below gate launch).
-- **Look**: Direction B, "Crafted editorial", palette "Terracotta field
-  notes" (owner, 2026-12-01; DECISIONS.md 054). Colors, the serif heading
-  stack and motion timings live in `design-tokens.json`.
+- **Look**: Direction B, "Crafted editorial" (owner, 2026-12-01;
+  DECISIONS.md 054), with an ink blue accent and a quiet sidebar since
+  2026-12-16 (DECISIONS.md 069). Colors, the serif heading stack and
+  motion timings live in `design-tokens.json`.
 - **What exists**: pathway explorer for all five colleges (Years 1 to 4
   and After Minerva, saved plans, print, backup); Explore: Cities,
   Minerva's answers (FAQ), prerequisite map with an "In words" twin;
@@ -185,24 +186,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-16: three smoothness fixes.** Found: PRs #57 (JSON-LD names a
-student project) and #58 (report "Fast authentic UI design techniques")
-merged. Owner said yes to the report's three ATLAS fixes. Measured with
-the researcher's scripts (4x CPU, slow 4G with gzip): the Deadlines
-footer jumped 0.21 (375 px) and 0.13 (1280 px) as files arrived; the
-"?" help button shifted headings 0.035 at 375 px; opening a saved plan
-took 88 to 112 ms median with about 60 ms of forced layout. Fixed: the
-open screen's footer stays hidden while its files load and the screen is
-drawn once when the last one lands (`js/app.js` loadOnce, `main.data-loading`);
-the two Deadlines loading lines carry `data-pending`; the heading keeps
-the "?" button's room until it arrives (`css/styles.css`); an unanimated
-tab pick places its underline in the next frame instead of reading
-layout per row (`js/pathways.js` select). After: 0 shift on Deadlines,
-FAQ and Cost at both widths, 0 help shift, saved-plan open 72 to 84 ms
-median with about 2 ms of layout reads in script (the rest is the one
-layout the final scroll needs). Underlines checked on all 8 replayed
-rows; axe 0 and no errors on 13 screens. Version 2026-12-16.2.
-
 **2026-12-16 (later): shorter, faster code, proven identical.** Found:
 PRs #57 to #59 merged, live on 2026-12-16.2. Owner asked to make the
 code that renders the site "more efficient, faster and shorter while
@@ -219,3 +202,22 @@ agent applied the simplify fixes. Final full run: 126 files, 0
 differences. Code 5,158 to 4,481 lines; all loaded files 127.9 to 108.8
 KB gzipped; explorer ready 1.58 s to 1.05 s at 4x CPU and slow 4G
 (DECISIONS 068). Version 2026-12-16.3.
+
+**2026-12-16 (latest): ink accent and a calmer sidebar.** Found: PR #60
+merged, live on 2026-12-16.3. Owner asked to see the UI report's
+lessons as screenshots first, with no code change. Mocked on the real
+screens: three looks, each moving one of cream, serif and clay (white
+paper, ink blue accent, Atkinson Hyperlegible Next headings; all 88 text
+pairs AA), and four patterns (calmer chrome, phone bottom sheet, jump
+menu, skeleton with an undo toast). Owner: "Build ink and chrome".
+Built: the ink blue accent through `design-tokens.json` for every
+platform; the sidebar on the page background with muted items and a
+quiet current-screen fill with a 3 px accent edge; small labels in
+their source case at weight 600; one filled button on the finished path
+(DECISIONS 069). Verified: every unit suite and repo check passes,
+token contrast holds, axe 0 on 44 page checks (11 screens, light and
+dark, 375 and 1280 px); golden master against main: 64 files, 4
+differences, all that one button's class; screenshots checked by eye.
+Native token files were regenerated but not built here. The bottom
+sheet, jump menu, skeleton and toast stay mocked, not chosen. Version
+2026-12-16.4.

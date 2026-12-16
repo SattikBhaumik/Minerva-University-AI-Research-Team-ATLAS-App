@@ -1,11 +1,11 @@
 {
-  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. ATLAS's own look (owner, 2026-12-01: research report Direction B, palette 2 \"Terracotta field notes\"): clay red on warm paper, system serif headings over a system sans body, short spring motion. See DECISIONS.md 054.",
+  "$about": "The one source of the app's look. Change a value here, run `node tools/design_tokens.mjs`, and every platform's token file is rewritten to match; `node tools/test_design_tokens.mjs` fails if any of them drifts. ATLAS's own look (owner, 2026-12-01: research report Direction B, \"Crafted editorial\"; accent changed to ink blue by the owner on 2026-12-16): ink blue on warm paper, system serif headings over a system sans body, short spring motion. See DECISIONS.md 054 and 069.",
   "color": {
     "brand": {
-      "primary":    { "light": "#9C3D1E", "dark": "#F09A72", "use": "the main action, the selected item, the accent" },
-      "onPrimary":  { "light": "#FFFFFF", "dark": "#2A1006", "use": "text and icons on primary" },
+      "primary":    { "light": "#1F4A73", "dark": "#8DB6E2", "use": "the main action, the selected item, the accent" },
+      "onPrimary":  { "light": "#FFFFFF", "dark": "#0B1B2C", "use": "text and icons on primary" },
       "background": { "light": "#FCFAF7", "dark": "#17120E", "use": "the page" },
-      "surface":    { "light": "#F5EFE7", "dark": "#211A15", "use": "cards, panels, the sidebar" },
+      "surface":    { "light": "#F5EFE7", "dark": "#211A15", "use": "cards and panels" },
       "surfaceAlt": { "light": "#ECE3D7", "dark": "#2C231C", "use": "hover, a quieter second surface" },
       "text":       { "light": "#21180F", "dark": "#F3ECE4", "use": "body text" },
       "textMuted":  { "light": "#65543F", "dark": "#B9AA9B", "use": "secondary text, captions" },

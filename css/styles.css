@@ -1,7 +1,7 @@
 /* BEGIN design-tokens. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. */
 :root {
   color-scheme: light;
-  --color-primary: #9C3D1E;
+  --color-primary: #1F4A73;
   --color-on-primary: #FFFFFF;
   --color-background: #FCFAF7;
   --color-surface: #F5EFE7;
@@ -51,8 +51,8 @@
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #F09A72;
-  --color-on-primary: #2A1006;
+  --color-primary: #8DB6E2;
+  --color-on-primary: #0B1B2C;
   --color-background: #17120E;
   --color-surface: #211A15;
   --color-surface-alt: #2C231C;
@@ -69,8 +69,8 @@ html[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-primary: #F09A72;
-    --color-on-primary: #2A1006;
+    --color-primary: #8DB6E2;
+    --color-on-primary: #0B1B2C;
     --color-background: #17120E;
     --color-surface: #211A15;
     --color-surface-alt: #2C231C;
@@ -213,7 +213,7 @@ html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-
 /* ---- Sidebar ---- */
 .channels-sidebar {
   position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-width); max-width: 86vw;
-  background: var(--color-surface); border-right: 1px solid var(--color-border);
+  background: var(--color-background); border-right: 1px solid var(--color-border);
   z-index: 100; overflow-y: auto;
   display: flex; flex-direction: column;
   transform: translateX(-100%); transition: transform 0.2s;
@@ -235,10 +235,13 @@ body:has(.tour-card) .sidebar-scrim { opacity: 0; }
 .sidebar-nav-item {
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 11px 16px; border: none; background: none; cursor: pointer;
-  border-radius: var(--radius-control); font-size: 0.95rem; font-weight: 600;
-  color: var(--color-text); text-align: left;
+  border-radius: var(--radius-control); font-size: 0.95rem; font-weight: 500;
+  color: var(--color-text-muted); text-align: left;
 }
-.sidebar-nav-item.active { background: var(--color-primary); color: var(--color-on-primary); }
+/* Navigation stays quieter than the content (DECISIONS.md 069): the
+   current screen is a quiet fill with an accent edge, not a solid block. */
+.sidebar-nav-item:hover { color: var(--color-text); }
+.sidebar-nav-item.active { background: var(--color-surface-alt); color: var(--color-text); font-weight: 600; box-shadow: inset 3px 0 0 var(--color-primary); }
 
 /* ---- App screen layout ----
  * #app-screen owns position context for the fixed sidebar; #main-content
@@ -270,7 +273,9 @@ main.data-loading > .site-footer { display: none; }
 .body { font-size: var(--type-body-size); font-weight: var(--type-body-weight); }
 .caption { font-size: var(--type-caption-size); font-weight: var(--type-caption-weight); color: var(--color-text-muted); }
 .tabular { font-size: var(--type-tabular-size); font-weight: var(--type-tabular-weight); font-variant-numeric: tabular-nums; }
-.pw-stage, .pw-about-group, .nav-heading, .map-lane-label, .cal-cat, .city-year, .tour-count { text-transform: uppercase; letter-spacing: 0.04em; }
+.pw-stage, .pw-about-group, .nav-heading, .map-lane-label, .cal-cat, .city-year, .tour-count { font-weight: 600; }
+.nav-heading { color: var(--color-text); }
+.cal-cat { text-transform: capitalize; }
 
 /* ---- Cards ---- */
 .card, .pw-card {
@@ -708,4 +713,4 @@ details[open]::details-content { block-size: auto; }
 .tour-title { margin: 2px 0 var(--space-2); }
 .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
 .tour-nav { display: flex; gap: var(--space-2); margin-left: auto; }
-@media (forced-colors: active) { .tour-spot { outline: 3px solid Highlight; } }
+@media (forced-colors: active) { .tour-spot { outline: 3px solid Highlight; } .sidebar-nav-item.active { outline: 2px solid Highlight; outline-offset: -2px; } }

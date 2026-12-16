@@ -18,8 +18,8 @@
             <!-- BEGIN design-tokens:resources. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <Color x:Key="BrandPrimary">#9C3D1E</Color>
-                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#9C3D1E"/>
+                    <Color x:Key="BrandPrimary">#1F4A73</Color>
+                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#1F4A73"/>
                     <Color x:Key="BrandOnPrimary">#FFFFFF</Color>
                     <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#FFFFFF"/>
                     <Color x:Key="BrandBackground">#FCFAF7</Color>
@@ -46,15 +46,15 @@
                     <SolidColorBrush x:Key="SemanticErrorBrush" Color="#B42318"/>
                     <Color x:Key="SemanticErrorSurface">#FDECEA</Color>
                     <SolidColorBrush x:Key="SemanticErrorSurfaceBrush" Color="#FDECEA"/>
-                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#8C371B"/>
-                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#7D3118"/>
-                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#669C3D1E"/>
+                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#1C4368"/>
+                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#193B5C"/>
+                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#661F4A73"/>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <Color x:Key="BrandPrimary">#F09A72</Color>
-                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#F09A72"/>
-                    <Color x:Key="BrandOnPrimary">#2A1006</Color>
-                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#2A1006"/>
+                    <Color x:Key="BrandPrimary">#8DB6E2</Color>
+                    <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#8DB6E2"/>
+                    <Color x:Key="BrandOnPrimary">#0B1B2C</Color>
+                    <SolidColorBrush x:Key="BrandOnPrimaryBrush" Color="#0B1B2C"/>
                     <Color x:Key="BrandBackground">#17120E</Color>
                     <SolidColorBrush x:Key="BrandBackgroundBrush" Color="#17120E"/>
                     <Color x:Key="BrandSurface">#211A15</Color>
@@ -79,9 +79,9 @@
                     <SolidColorBrush x:Key="SemanticErrorBrush" Color="#FF8A80"/>
                     <Color x:Key="SemanticErrorSurface">#3A1D1B</Color>
                     <SolidColorBrush x:Key="SemanticErrorSurfaceBrush" Color="#3A1D1B"/>
-                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#D88B67"/>
-                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#C07B5B"/>
-                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#66F09A72"/>
+                    <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="#7FA4CB"/>
+                    <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="#7192B5"/>
+                    <SolidColorBrush x:Key="BrandPrimaryDisabledBrush" Color="#668DB6E2"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <x:Double x:Key="Space1">4</x:Double>
@@ -99,7 +99,7 @@
     <Application.Styles>
         <!-- The brand accent (instead of the default purple) and the type ramp. -->
         <!-- BEGIN design-tokens:styles. Generated from design-tokens.json by tools/design_tokens.mjs. Do not edit by hand. -->
-        <sty:FluentAvaloniaTheme CustomAccentColor="#9C3D1E" />
+        <sty:FluentAvaloniaTheme CustomAccentColor="#1F4A73" />
 
         <!-- The six-level type ramp, adopted via Classes. Refuse a seventh level. -->
         <Style Selector="TextBlock.view-heading"> <!-- L1 pageTitle -->

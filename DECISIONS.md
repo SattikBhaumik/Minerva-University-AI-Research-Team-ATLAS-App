@@ -1727,3 +1727,44 @@ slow 4G), because `data/pathways.json` fell from 48.7 to 32.8 KB.
   guard in `js/guides.test.js` fails on a second copy.
 - `app.js` builds its view map from the page's `section.view` elements,
   so a new screen needs only its section and sidebar button.
+
+---
+
+## 069: Ink blue accent, and navigation quieter than content
+*Date: 2026-12-16*
+
+Owner, 2026-12-16, after mockups of three looks and four patterns:
+"Build ink and chrome". The accent moves from clay `#9C3D1E` /
+`#F09A72` to ink blue `#1F4A73` / `#8DB6E2` (text on it `#FFFFFF` /
+`#0B1B2C`). The paper, the serif headings and every other token stay as
+Decision 054 set them. The sidebar recedes, small labels lose their
+tracked capitals, and the finished path keeps one filled button.
+
+**Why**: `reports/Fast authentic UI design techniques.md` found ATLAS's
+cream paper, serif headings and clay accent sat almost exactly on the
+"cream, serif, terracotta" look that critics now read as machine-made
+(the surface is 1.4 ΔE2000 from the cited cream; the clay has the cited
+terracotta's hue and chroma). Moving one of the three is the cheapest
+break. Of the three mocked, only the accent was visible on a phone, and
+ink keeps the field-notebook reason. The chrome follows the same report:
+navigation quieter than content (Linear's 2026 refresh), tracked capitals
+above headings as template chrome, and boldness spent in one place, so a
+visitor's own answers are the loudest thing on the screen.
+
+**How to apply**:
+- The accent lives only in `design-tokens.json`; `node
+  tools/design_tokens.mjs` carries it to web, Apple, Android, Windows,
+  TV, Cast and webOS. Contrast (`tools/test_design_tokens.mjs`): ink on
+  paper 8.82:1, white on ink 9.19:1; dark 8.79:1 and 8.22:1.
+- Sidebar: page background, items in muted text at weight 500; the
+  current screen is a `--color-surface-alt` fill in full text color,
+  weight 600, with a 3 px inset accent edge (an outline in forced
+  colors). Hover raises the text to full color.
+- Small labels (`.pw-stage`, `.nav-heading`, `.pw-about-group`,
+  `.map-lane-label`, `.cal-cat`, `.city-year`, `.tour-count`) are weight
+  600 in their source case, never uppercase. `.cal-cat` capitalizes,
+  because its data keys are lowercase.
+- One filled button per card: on the finished path, "Save this plan"
+  stays `btn-primary` and "Copy link to this path" is a plain `btn`.
+- No words, layout or motion changed. The bottom sheet, jump menu,
+  skeleton and undo toast were mocked and not chosen.

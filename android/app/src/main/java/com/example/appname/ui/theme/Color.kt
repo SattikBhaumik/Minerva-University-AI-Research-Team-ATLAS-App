@@ -5,10 +5,10 @@ package com.example.appname.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // --- BRAND tokens (UI chrome only, never content meaning) ---
-val BrandPrimaryLight = Color(0xFF9C3D1E)
-val BrandPrimaryDark = Color(0xFFF09A72)
+val BrandPrimaryLight = Color(0xFF1F4A73)
+val BrandPrimaryDark = Color(0xFF8DB6E2)
 val BrandOnPrimaryLight = Color(0xFFFFFFFF)
-val BrandOnPrimaryDark = Color(0xFF2A1006)
+val BrandOnPrimaryDark = Color(0xFF0B1B2C)
 val BrandBackgroundLight = Color(0xFFFCFAF7)
 val BrandBackgroundDark = Color(0xFF17120E)
 val BrandSurfaceLight = Color(0xFFF5EFE7)
