@@ -530,6 +530,7 @@ def build():
         'tour': ED['tour'],
         'ifThen': ED['ifThen']['prompt'] if ED.get('ifThen', {}).get('status') == 'approved' else '',
         'wording': {k: v for k, v in ED['wording'].items() if k not in ('status', 'approvedOn')} if ED.get('wording', {}).get('status') == 'approved' else {},
+        'language': {k: v for k, v in ED['language'].items() if k not in ('status', 'approvedOn', 'note')} if ED.get('language', {}).get('status') == 'approved' else {},
         'notice': f"For applicants and new Minervans. Example plan. Courses, rules and outcomes come from Minerva's Course Catalog (2026.v411, published Nov 27, 2026) and website as read from {read_range()}; the questions are ATLAS's own. Courses and cities can change. Not admissions or academic advice; Minervans, check with your advisor.",
         'start': 'start',
         'nodes': nodes,

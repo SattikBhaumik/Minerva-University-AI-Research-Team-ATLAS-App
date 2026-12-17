@@ -1901,3 +1901,75 @@ could not be confirmed from a primary source in this session.
   60 days GitHub emails a warning, and scheduled workflows can be turned
   back on from the Actions tab.
 
+
+---
+
+## 073: Focus stays where people are, and typed results are announced
+*Date: 2026-12-17*
+
+Owner, 2026-12-17: "build the things pending from before", which included
+the screen-reader pass.
+
+**Why**: a screen reader follows keyboard focus. Every screen that
+redraws itself after a change (the tracker, the map, Deadlines, Compare,
+Minors, Reflect, Compare schools, Weekly workload) threw focus to the page
+body, so a person who ticked a course heard the page start again from the
+top, every time. axe cannot see this: it checks a page at rest. Results that
+change as people type (the FAQ match count, the workload hours, the
+four-year total) changed in silence (WCAG 4.1.3, status messages).
+
+**How to apply**:
+- A view that redraws itself goes through `Tools.keepFocus(root, render,
+  prefer)`: focus returns to the same control (same kind and label), else
+  `prefer`, else the control of its kind now in its place, else the one
+  just before where it was. Explicit focus after a redraw (Undo, Add)
+  still wins.
+- Results that change while someone types go to `#announcer` (one
+  `role="status"` line after `<main>`) through `say()` in `js/guides.js`,
+  700 ms after the last keystroke, in the words already on screen. Never
+  on first render, and never new copy.
+- `tools/browser_gate.cjs` drives a keyboard change on each redrawing
+  screen and fails if focus leaves `<main>`, if the step could not focus its
+  control, or if the key changed nothing; it plants a dropped focus first.
+- The gate reads Chromium's accessibility tree; it does not replace a real
+  VoiceOver or TalkBack run (`docs/MAINTAINING.md`, the 15-minute script).
+
+---
+
+## 074: Other languages come from the visitor's own browser, never from ATLAS
+*Date: 2026-12-17*
+
+Owner, 2026-12-17: "add language translation options (how many
+languages? check Minerva University demographics and put those languages
+corresponding to countries where students come from. But do note that
+Minerva University uses English as an official language and communication
+for their entire curriculum)". Asked to choose, the owner picked the
+visitor's own translator, ten languages by region, and approved the words
+as written.
+
+**Why**: Minerva publishes no translations, so any translated text is
+machine-made, and ATLAS writes no machine copy (standing rule; machine
+translation is in SCRATCHPAD's out-of-scope list). Every browser already
+translates pages: pointing to it works on every phone, iPhones included,
+while Chrome's on-device Translator API reaches only desktop Chrome and
+Edge today (Android from about Jan 19, 2027). Minerva publishes where
+students come from by region only (85% from outside the US; classes of
+2020 to 2024: Asia 36%, Europe 23%, North America 22%, Africa 13%, South
+America 6%), so the ten languages are a judgment by region, not a ranking:
+Spanish, Portuguese, French, Arabic, Chinese (Simplified and Traditional),
+Hindi, Vietnamese, Russian, Korean. Minerva's FAQ: "All classes at Minerva
+are conducted in English."
+
+**How to apply**:
+- The words live in `editorial.json` "language" and show only when it is
+  approved; `tools/build_pathways.py` passes them without status or note.
+- The panel is a closed `<details>` at the foot of every screen. Language
+  names keep `lang` and `translate="no"`; the English quote must match
+  `faq.json` word for word (`js/pathways.test.js`).
+- It names which browsers send the page text away (Chrome, Safari) and
+  which translate on the device (Firefox). ATLAS itself still sends
+  nothing.
+- Browser help links are checked monthly (`tools/check_links.py` reads
+  `editorial.json`). They could not be opened from the agent's session.
+- Machine translation by ATLAS stays out. Human translations of ATLAS's own
+  words can come later, if real requests arrive and a person translates.

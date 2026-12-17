@@ -89,6 +89,15 @@ const Guides = (() => {
     }
   }
 
+  // One polite status line (#announcer) for results that change as people
+  // type (WCAG 4.1.3). It repeats words already on screen, after a pause, so a
+  // screen reader says the new result once, not on every keystroke.
+  let sayTimer = 0;
+  function say(text) {
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => { const s = document.getElementById('announcer'); if (s) s.textContent = text; }, 700);
+  }
+
   /* ---------------- Questions: Minerva's FAQ, verbatim ---------------- */
 
   function renderFaq(root) {
@@ -132,7 +141,7 @@ const Guides = (() => {
       count.textContent = words.length ? `${shown} ${shown === 1 ? 'answer' : 'answers'} match.` : '';
       if (words.length && !shown) body.append(el('p', 'body', 'No answer on Minerva\'s FAQ page uses those words. Try one word, or ask Minerva admissions.'));
     }
-    input.addEventListener('input', draw);
+    input.addEventListener('input', () => { draw(); say(count.textContent); });
     draw();
   }
 
@@ -141,7 +150,8 @@ const Guides = (() => {
   const MAX_SCHOOLS = 5;
   const MAX_CRITERIA = 8;
 
-  function renderSchools(root) {
+  function renderSchools(root) { Tools.keepFocus(root, () => drawSchools(root)); }
+  function drawSchools(root) {
     root.textContent = '';
     const s = load('schools', { schools: [], criteria: [], cells: {} });
     const save = () => store('schools', s);
@@ -233,7 +243,8 @@ const Guides = (() => {
     return { low: n * (SEMINAR_HOURS + OUTSIDE[0]) + el199 + own, high: n * (SEMINAR_HOURS + OUTSIDE[1]) + el199 + own, seminars: n * SEMINAR_HOURS, el199, own };
   }
 
-  function renderWeek(root, handbookUrl) {
+  function renderWeek(root, handbookUrl) { Tools.keepFocus(root, () => drawWeek(root, handbookUrl)); }
+  function drawWeek(root, handbookUrl) {
     root.textContent = '';
     const w = load('week', { courses: 4, el: 0, own: [] });
     const save = () => store('week', w);
@@ -255,12 +266,13 @@ const Guides = (() => {
       r.append(field('Commitment', name), hrs, el('span', 'caption', 'h/week'), remover(o.name, () => { w.own.splice(i, 1); save(); redraw(); }));
       controls.append(r);
     });
-    if (w.own.length < 8) controls.append(button('btn btn-ghost', 'Add a commitment', () => { w.own.push({ name: '', hours: 0 }); save(); redraw(); }));
+    if (w.own.length < 8) controls.append(button('btn btn-ghost', 'Add a commitment', () => { w.own.push({ name: '', hours: 0 }); save(); redraw(); /** @type {HTMLElement | undefined} */ ([...root.querySelectorAll('input[aria-label="Commitment"]')].pop())?.focus(); }));
     root.append(controls);
 
     const out = el('div', 'card');
     root.append(out);
     // Typing updates only this card, so the field being typed in keeps focus.
+    let ready = false;
     function draw() {
       out.textContent = '';
       const h = weekHours(w);
@@ -284,8 +296,10 @@ const Guides = (() => {
       out.append(bar, legend, el('p', 'caption', 'Not counted: one Location-Based Assignment per course, which the handbook gives no hours for. Some courses meet less and ask for more outside class.'));
       if (h.high > WEEK_HOURS) out.append(el('p', 'body week-over', `That is more than the ${WEEK_HOURS} hours in a week.`));
       out.append(source(link('Undergraduate Student Handbook 2026-27, 6.13 Course Credit and the EL199 rules', handbookUrl)));
+      if (ready) say([...out.querySelectorAll('h2, .week-over')].map((n) => n.textContent).join(' '));
     }
     draw();
+    ready = true;
   }
 
   /* ---------------- Four-year cost ---------------- */
@@ -430,6 +444,7 @@ const Guides = (() => {
     }
     const out = el('div', 'card');
     root.append(form, out);
+    let ready = false;
     function draw() {
       out.textContent = '';
       const ys = costYears(K, c);
@@ -458,8 +473,10 @@ const Guides = (() => {
       const living = livingCost(K);
       out.append(wrap, el('p', 'caption', `Each year: ${money(K.total - living)} in fees × (1 + ${r}%)^(year − 1) + ${money(living)} living costs in Year 1 and ${money(living - setupCost(K))} after + listed extras + yours − aid. Minerva's figures are for ${K.academicYear}; ${r ? `the ${r}% increase is the one you entered` : 'with 0% entered, later years repeat them unchanged'}.`));
       if (cur) out.append(el('p', 'caption', `Your rate: 1 USD = ${cur.rate} ${cur.code}`));
+      if (ready) say(heading);
     }
     draw();
+    ready = true;
 
     root.append(card('Extras Minerva lists',
       list('conflict-list', K.counted, (i) => [el('span', 'body-strong', `${i.label}: `), `${i.text} · counted in ${i.years.length === 4 ? 'every year' : 'Year 1'}`]),

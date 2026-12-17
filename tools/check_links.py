@@ -3,7 +3,8 @@
 
 Usage:
   python3 tools/check_links.py [--catalog DIR] [--out PATH] [--delay SECONDS] [--budget SECONDS]
-Opens every url in scholarships.json, scholarship-sites.json and stories.json
+Opens every url in scholarships.json, scholarship-sites.json, stories.json and
+editorial.json (the browser help links)
 (one request per distinct url, a pause between requests) and writes the ones
 that do not answer 200, or that answer 200 from somewhere else after a
 redirect, to data/catalog/link-report.json with the date. A reporter: it
@@ -25,7 +26,7 @@ import urllib.parse
 from check_freshness import fetch
 
 CATALOG = pathlib.Path(__file__).resolve().parents[1] / "data" / "catalog"
-FILES = ("scholarships.json", "scholarship-sites.json", "stories.json")
+FILES = ("scholarships.json", "scholarship-sites.json", "stories.json", "editorial.json")
 
 
 def collect(catalog):

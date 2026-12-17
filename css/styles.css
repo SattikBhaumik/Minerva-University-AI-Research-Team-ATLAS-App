@@ -613,6 +613,11 @@ main.data-loading > .site-footer { display: none; }
 /* ---- Trust footer, offline and backup notes, cost, map in words ---- */
 .site-footer { max-width: 1040px; margin: var(--space-6) auto 0; padding: var(--space-4) var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
 .site-footer p + p { margin-top: var(--space-2); }
+.lang-help { margin-top: var(--space-2); }
+.lang-help > summary { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-primary); }
+.lang-help > summary svg { flex: none; }
+.lang-help > p, .lang-quote { margin-top: var(--space-2); }
+.lang-quote { margin-left: 0; padding-left: var(--space-3); border-left: 2px solid var(--color-border); }
 .offline-note { color: var(--color-text); font-weight: var(--type-body-strong-weight); }
 .offline-banner { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border); }
 .backup-note.is-stale { color: var(--color-warning); }

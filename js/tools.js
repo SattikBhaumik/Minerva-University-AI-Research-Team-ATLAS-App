@@ -33,6 +33,25 @@ const Tools = (() => {
     return o;
   }
   const labeled = (label, control, cls = 'tool-field') => nest('label', cls, el('span', 'caption-label', label), control);
+  // A re-render replaces every control. Put focus back on the one in use
+  // (same kind and label); if it is gone, on `prefer`, or the one of its kind
+  // now in its place, or the control just before where it was. Otherwise keyboard
+  // and screen-reader users are sent to the top of the page after every tick,
+  // pick or removal.
+  function keepFocus(root, render, prefer = null) {
+    const a = document.activeElement;
+    if (!(a instanceof HTMLElement) || a === root || !root.contains(a)) { render(); return; }
+    const controls = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll('input, select, textarea, button')]);
+    const name = (n) => { const l = n.labels && n.labels[0]; return l ? (l.querySelector('.caption-label') || l).textContent : n.getAttribute('aria-label') || n.textContent; };
+    const key = (n) => `${n.tagName}|${n.getAttribute('type') || ''}|${name(n)}`;
+    const kind = (n) => `${n.tagName}|${n.getAttribute('type') || ''}|${n.className}`;
+    const was = key(a), wasKind = kind(a), all = controls();
+    const at = all.filter((n) => kind(n) === wasKind).indexOf(a), pos = all.indexOf(a);
+    render();
+    const now = controls(), peers = now.filter((n) => kind(n) === wasKind);
+    const back = now.find((n) => key(n) === was) || (prefer && prefer()) || peers[Math.min(at, peers.length - 1)] || now[Math.max(0, Math.min(pos, now.length) - 1)];
+    /** @type {HTMLElement | null | undefined} */ (back)?.focus({ preventScroll: true });
+  }
   function select(label, options, onChange) {
     const s = el('select', 'field-input');
     s.append(...options);
@@ -92,7 +111,8 @@ const Tools = (() => {
 
   /* ---------------- Prerequisite map ---------------- */
 
-  function renderMap(root, code) {
+  function renderMap(root, code) { keepFocus(root, () => drawMap(root, code), () => root.querySelectorAll('select')[1]); }
+  function drawMap(root, code) {
     root.textContent = '';
     const start = C.course[code] && C.COLLEGES[C.prefixOf(code)] ? code : 'NS142';
     const col = C.prefixOf(start);
@@ -229,7 +249,8 @@ const Tools = (() => {
     writeStored(TRACKER_KEY, t);
   }
 
-  function renderTracker(root) {
+  function renderTracker(root) { keepFocus(root, () => drawTracker(root)); }
+  function drawTracker(root) {
     const t = loadTracker();
     root.textContent = '';
     const update = (fn) => { clearedTicks = null; fn(t); writeStored(TRACKER_KEY, t); renderTracker(root); };
@@ -356,7 +377,8 @@ const Tools = (() => {
       .map((l) => nest('li', 'body', el('span', 'caption', `${l.node.stage}: `), l.holder.label)));
   }
 
-  function renderCompare(root, saved) {
+  function renderCompare(root, saved) { keepFocus(root, () => drawCompare(root, saved)); }
+  function drawCompare(root, saved) {
     root.textContent = '';
     const plans = saved.list();
     if (plans.length < 2) {
@@ -397,7 +419,8 @@ const Tools = (() => {
 
   /* ---------------- Minors and double majors ---------------- */
 
-  function renderMinors(root, saved) {
+  function renderMinors(root, saved) { keepFocus(root, () => drawMinors(root, saved)); }
+  function drawMinors(root, saved) {
     root.textContent = '';
     const plans = saved.list();
     const q = new URLSearchParams(window.location.search);
@@ -452,7 +475,8 @@ const Tools = (() => {
     return out;
   }
 
-  function renderReflect(root, saved) {
+  function renderReflect(root, saved) { keepFocus(root, () => drawReflect(root, saved)); }
+  function drawReflect(root, saved) {
     root.textContent = '';
     const plans = saved.list();
     const r = Object.assign({ notes: {}, criteria: [], ratings: {} }, stored(REFLECT_KEY));
@@ -775,7 +799,8 @@ const Tools = (() => {
     }));
   }
 
-  function renderCalendar(root, saved) {
+  function renderCalendar(root, saved) { keepFocus(root, () => drawCalendar(root, saved)); }
+  function drawCalendar(root, saved) {
     root.textContent = '';
     if (!CAL) { root.append(pending()); return; }
     const q = new URLSearchParams(window.location.search);
@@ -916,7 +941,7 @@ const Tools = (() => {
     catalogPdf = pdf;
   }
 
-  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, ifThenEvent, scholarshipTimeline, defaultStartYear, classYears, classEvents, WORDING, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, extLink, el, nest, button, labeled, isObj, foldCard, card: titledCard, remover, textarea, shortDate, SHORT, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
+  return Object.freeze({ init, renderMap, renderTracker, renderCompare, renderMinors, renderReflect, renderCalendar, setCalendar, setScholarships, setScholarshipSites, setAdmissions, setStayOnTrack, calendarTab, admissionEvents, marks, setMark, markedCount, restoreShortlist, icsFor, ifThenEvent, scholarshipTimeline, defaultStartYear, classYears, classEvents, WORDING, pickPlans, ruleDates, restoreTracker, whatIf, stored, writeStored, readDate, extLink, el, nest, button, labeled, isObj, foldCard, card: titledCard, remover, textarea, keepFocus, shortDate, SHORT, TRACKER_KEY, REFLECT_KEY, SHORTLIST_KEY });
 })();
 
 if (typeof module !== 'undefined') module.exports = Tools;
