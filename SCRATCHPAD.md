@@ -48,9 +48,9 @@
   2. Owner: verify a URL-prefix Search Console property with the HTML-tag
      method and send the agent the token (it is public; the agent adds the
      meta tag), then submit `sitemap.xml`
-  3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack;
-     the 15-minute script is in `docs/MAINTAINING.md`; the agent's
-     accessibility-tree pass is done, DECISIONS 073)
+  3. Owner: try ATLAS with VoiceOver or TalkBack on a phone (the
+     15-minute script is in `docs/MAINTAINING.md`); the agent's
+     accessibility-tree pass and an Orca run are done (DECISIONS 073, 075)
   4. Owner decisions from `reports/ATLAS finishing and launch
      priorities.md`: analytics (none so far), contacting Minerva, name and
      visual identity, first-visit acknowledgment, where to announce.
@@ -191,19 +191,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-17: the link report becomes a pull request.** Found: PRs #63
-and #64 merged; the browser gate is clean on GitHub (two runs of identical
-code, 0 differences). Owner: "Change the link check", so `main` can
-require checks. Built (DECISIONS 072): `link-check.yml` now runs
-`tools/propose_link_report.sh`, which pushes the report to
-`bot/link-report`, opens or updates one pull request, and dispatches the
-unit tests and browser checks on it. Tested the script against a fake gh
-and a local remote in five cases (new report, open pull request, no change,
-first report, pull requests not allowed). `docs/MAINTAINING.md` now says how
-to protect `main` and that merging the monthly report keeps the scheduled
-checks alive. Owner to do: allow GitHub Actions to create pull requests,
-then protect `main` requiring `unit-tests` and `browser`.
-
 **2026-12-17 (later): a screen-reader pass, from here.** Found: PR #65
 merged; the owner's open items were the two GitHub settings, a
 screen-reader pass, Search Console and the editorial review. Owner:
@@ -236,3 +223,22 @@ link report now reads `editorial.json`. Tests: approval gating and the
 quote matching `faq.json`, each with a control; the gate opens the panel.
 Owner to do: the two GitHub settings, a real VoiceOver or TalkBack run,
 the Search Console token.
+
+**2026-12-17 (evening): a real screen reader hears ATLAS.** Found: PR
+#66 merged and live as 2026-12-17.2 (checked on the live site: language
+panel, focus after a tick, five kit questions). Owner: "go ahead and do
+them" (the GitHub settings, Search Console, a real screen-reader run).
+Retried both GitHub settings: still HTTP 403 from the proxy; no computer
+of the owner's is attached, so Search Console (their Google sign-in)
+stays with them. Ran Orca 46.1 (installed here; Python 3.12 for its
+bindings) on Xvfb with Chromium and real key presses, reading Orca's
+speech log: the tour, the first question, choosing Applicant, opening the
+tracker from the sidebar (focus on its heading), ticking a course (focus
+stayed), the FAQ count, the cost total and the language panel all spoke as
+intended. It found three things (DECISIONS 075): "1 answer match"; the
+empty announcer read as "statusbar"; the sidebar's live lines rewritten
+with identical words after clicks. Fixed all three; the gate now fails on
+an identical rewrite (planted control; with the fix reverted it fails).
+Re-heard under Orca after the fix. Recipe in `docs/MAINTAINING.md`.
+Owner to do: the two GitHub settings, Search Console, VoiceOver or
+TalkBack on a phone.

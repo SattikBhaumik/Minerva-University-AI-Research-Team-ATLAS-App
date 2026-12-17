@@ -152,8 +152,9 @@ run `node tools/design_tokens.mjs`, then `node tools/test_design_tokens.mjs`
   automatically), light and dark, 375 and 1280 px, plus the states only a
   click reaches. It also checks what a screen reader needs and axe cannot
   see: after a keyboard change that redraws a screen (a tick, a pick, an
-  added row), focus stays on a control in `<main>`, and results that change
-  as people type reach the `#announcer` status line. It plants a missing alt
+  added row), focus stays on a control in `<main>`, results that change
+  as people type reach the `#announcer` line, and the sidebar's live lines
+  are not rewritten when their words have not changed. It plants a missing alt
   text, a thrown error and dropped focus first and refuses to pass if it
   misses any. Red means a real accessibility or script problem.
 - `tools/tv_compat_delta.py`: no TV-compatibility finding that the base
@@ -224,6 +225,30 @@ refused, which is fine while ATLAS stays on the web.
   scheduled checks alive.
 - Decide what ATLAS should become: the open owner decisions are in the
   Current state section of `SCRATCHPAD.md`.
+
+### Hearing ATLAS through Orca, from any Linux machine
+
+Orca is a real screen reader, and it writes everything it says to a log.
+On 2026-12-17 it ran ATLAS in Chromium on a virtual display, in a cloud
+session with no phone (DECISIONS.md 075). To repeat it (Ubuntu; Orca's
+Python bindings need the system Python, 3.12 there):
+
+```
+sudo apt-get install -y orca at-spi2-core dbus-x11 xdotool xvfb
+Xvfb :99 & export DISPLAY=:99
+eval "$(dbus-launch --sh-syntax)"
+/usr/libexec/at-spi-bus-launcher --launch-immediately &
+dbus-send --session --dest=org.a11y.Bus /org/a11y/bus \
+  org.freedesktop.DBus.Properties.Set string:org.a11y.Status \
+  string:IsEnabled variant:boolean:true
+python3.12 /usr/bin/orca --debug-file=/tmp/orca.log &
+chromium --force-renderer-accessibility http://127.0.0.1:8781/ &
+xdotool key Tab Return h        # real key presses reach Orca
+grep "SPEECH OUTPUT" /tmp/orca.log
+```
+
+It hears what Orca would say, not VoiceOver or TalkBack, so the phone
+check below still matters.
 
 ### A screen-reader check, about 15 minutes
 

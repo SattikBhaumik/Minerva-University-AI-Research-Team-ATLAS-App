@@ -118,9 +118,24 @@ async function screenReader(browser) {
   await page.goto(`${BASE}?view=faq`); await settle(page, 300);
   await page.locator('main input[type=search]').fill('visa'); await page.waitForTimeout(1100);
   if (!(await page.$eval('#announcer', (e) => e.textContent.trim()).catch(() => ''))) failures.push('announce faq: the match count did not reach #announcer');
+  // The sidebar's live lines are rewritten only when their words change; an
+  // identical rewrite makes some screen readers repeat them after every click.
+  await page.goto(`${BASE}?view=tracker`); await settle(page, 300);
+  const box = page.locator('main input[type=checkbox]:visible').first();
+  await box.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(1200);
+  await page.evaluate(() => {
+    window.liveWrites = 0;
+    const mo = new MutationObserver((m) => { window.liveWrites += m.length; });
+    ['storage-note', 'backup-note'].forEach((id) => mo.observe(document.getElementById(id), { childList: true, characterData: true, subtree: true }));
+  });
+  for (let i = 0; i < 2; i++) { await box.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(1200); }
+  if (await page.evaluate(() => window.liveWrites)) failures.push('live lines: the sidebar lines were rewritten without a change in their words');
+  await page.evaluate(() => { const n = document.getElementById('backup-note'); n.textContent = n.textContent; });
+  await page.waitForTimeout(100);
+  if (!(await page.evaluate(() => window.liveWrites))) failures.push('live lines: the check missed a planted identical rewrite, so it is blind');
   errors.splice(0).forEach((e) => failures.push(`screen reader: ${e}`));
   await ctx.close();
-  return steps.length + 1;
+  return steps.length + 2;
 }
 
 // The checks must be able to fail: a missing alt text, a thrown error, and

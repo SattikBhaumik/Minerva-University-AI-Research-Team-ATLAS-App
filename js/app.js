@@ -335,19 +335,21 @@
   }
   const isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) && !window.navigator.standalone
     && !window.matchMedia('(display-mode: standalone)').matches;
+  // The two sidebar lines are live regions: write only when the words
+  // change, or a screen reader repeats them after every click (DECISIONS.md 075).
+  const setLine = (n, text) => { if (n.textContent !== text) n.textContent = text; };
   function renderBackupNote() {
     const note = $('backup-note');
     if (!note) return;
     const s = atlasSignature();
-    note.textContent = '';
     note.classList.remove('is-stale');
-    if (!s || s.empty) return;
+    if (!s || s.empty) { setLine(note, ''); return; }
     let mark = null;
     try { mark = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { /* unreadable: no mark */ }
     const when = mark && shortDate(mark.at);
-    if (mark && mark.sig === s.sig) { note.textContent = `Saved to a file ${when}.`; return; }
+    if (mark && mark.sig === s.sig) { setLine(note, `Saved to a file ${when}.`); return; }
     note.classList.add('is-stale');
-    note.textContent = mark ? `Changes since you last saved to a file (${when}).` : 'Not saved to a file yet.';
+    setLine(note, mark ? `Changes since you last saved to a file (${when}).` : 'Not saved to a file yet.');
     if (isSafari) note.append(' Safari can clear this after 7 days without a visit: save to a file, or add ATLAS to your Home Screen.');
   }
 
@@ -424,14 +426,14 @@
     if (!note) return;
     const u = SavedPaths.usage();
     if (!u.available) {
-      note.textContent = 'Saving is unavailable in this browser.';
+      setLine(note, 'Saving is unavailable in this browser.');
       return;
     }
     const saved = `${u.count} ${u.count === 1 ? 'plan' : 'plans'} saved`;
-    if (lastSaveFailed) note.textContent = `${saved} · Could not save in this browser`;
-    else note.textContent = u.plansLeft > 0
+    if (lastSaveFailed) setLine(note, `${saved} · Could not save in this browser`);
+    else setLine(note, u.plansLeft > 0
       ? `${saved} · room for about ${roughly(u.plansLeft)} more · this browser only`
-      : `${saved} · storage full: delete a plan to save another`;
+      : `${saved} · storage full: delete a plan to save another`);
   }
 
   // The explorer opened at a path: a saved plan, or a role from the sidebar.
