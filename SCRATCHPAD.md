@@ -189,27 +189,7 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-16 (night): the modern pass.** Found: PR #61 merged, live on
-2026-12-16.4. Owner: "do the best ... modern with modern UI, dynamic
-effects all of it", fast and smooth. Ran deep research (report "Fast
-dynamic UI effects for ATLAS": crafted effects, native browser support
-to Dec 2026 including old TV Chromium, accessible components). Built
-(DECISIONS 070): lift on the current question only, balanced and tuned
-headings, inline untimed Undo for plan delete and Clear all ticks
-(no confirm boxes), a Ctrl+K jump menu over screens, saved plans and
-catalog courses, a phone slim bar with a scroll progress line, a
-skeleton first load, a theme cross-fade, a sliding appearance switch,
-popover and accordion fades, an old-TV spring fallback. Verified: all
-unit suites (saved 16 with 2 new) and repo checks pass; golden master
-64 files identical to main after removing only the three intended
-additions; axe 0 on 60 page checks (11 screens and 4 new states, light
-and dark, 375 and 1280 px); load and interaction timings within noise
-of main; TV check unchanged; code-review (high) found 2 issues, both
-fixed. Not built: the phone bottom sheet (reasons in 070). Owner to
-try: Undo and the jump menu with VoiceOver or TalkBack. Version
-2026-12-16.5.
-
-**2026-12-16 (latest): a browser gate and a handoff note.** Found: PR #62
+**2026-12-16 (late): a browser gate and a handoff note.** Found: PR #62
 merged, live on 2026-12-16.5; the golden master and axe ran only when
 the agent ran them. Owner: "build the CI gate and the handoff note".
 Built (DECISIONS 071): `.github/workflows/browser-checks.yml` with
@@ -231,3 +211,16 @@ slowdown reproduced variation, so golden screenshots now use Playwright's
 `animations: 'disabled'`; that alone left 1 difference, always the desktop
 home shot (the first page painted), so each recording now warms up with one
 unrecorded load. No site files changed, so no version bump.
+
+**2026-12-17: the link report becomes a pull request.** Found: PRs #63
+and #64 merged; the browser gate is clean on GitHub (two runs of identical
+code, 0 differences). Owner: "Change the link check", so `main` can
+require checks. Built (DECISIONS 072): `link-check.yml` now runs
+`tools/propose_link_report.sh`, which pushes the report to
+`bot/link-report`, opens or updates one pull request, and dispatches the
+unit tests and browser checks on it. Tested the script against a fake gh
+and a local remote in five cases (new report, open pull request, no change,
+first report, pull requests not allowed). `docs/MAINTAINING.md` now says how
+to protect `main` and that merging the monthly report keeps the scheduled
+checks alive. Owner to do: allow GitHub Actions to create pull requests,
+then protect `main` requiring `unit-tests` and `browser`.

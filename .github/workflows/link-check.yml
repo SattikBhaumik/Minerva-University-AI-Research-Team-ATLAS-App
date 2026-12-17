@@ -2,13 +2,18 @@ name: ATLAS link check
 
 # Monthly look at the third-party links ATLAS shows (scholarships, scholarship
 # sites, stories). A reporter: it never fails on a dead link (docs/CI-FLEET.md
-# section 5); the list goes to the step summary and to data/catalog/link-report.json.
+# section 5); the list goes to the step summary and to
+# data/catalog/link-report.json.
 #
-# The commit of that dated report is also what keeps the scheduled checks
-# alive. GitHub switches scheduled workflows off after 60 days without
-# repository activity, and this project has one committer; a run every month
-# is a commit every month, so the weekly freshness check never goes quiet.
-# Pushes made with GITHUB_TOKEN start no other workflow.
+# The report arrives as one pull request from the bot-owned branch
+# bot/link-report, updated in place each month, so main can require the
+# browser and unit-test checks (DECISIONS.md 072). Merging that pull request
+# is also what keeps the scheduled checks alive: GitHub switches scheduled
+# workflows off after 60 days without repository activity.
+# A pull request opened with GITHUB_TOKEN starts no other workflow, so this
+# run starts the required checks on the branch itself (workflow_dispatch).
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
 
 on:
   schedule:
@@ -17,6 +22,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: atlas-link-check
@@ -41,30 +48,14 @@ jobs:
           python3 tools/check_links.py --budget 2100 | tee links.txt
           cat links.txt >> "$GITHUB_STEP_SUMMARY"
           if grep -q '^No url answered' links.txt; then
-            echo "::warning title=ATLAS links::no url answered, so nothing was committed; the monthly commit that keeps scheduled checks alive was skipped"
+            echo "::warning title=ATLAS links::no url answered, so no report was proposed this month"
           fi
 
-      - name: Keep the report
+      - name: Propose the report as a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/link-report
+          BASE: ${{ github.event.repository.default_branch }}
         run: |
-          # reporter-may-fail: losing the report IS this run failing its own job (the push could not land).
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          [ -f data/catalog/link-report.json ] || { echo "nothing to keep (no report was written)"; exit 0; }
-          git add data/catalog/link-report.json
-          if git diff --cached --quiet; then
-            echo "no change in the report"; exit 0
-          fi
-          git commit -m "Link report: monthly check [skip ci]"
-          for i in 1 2 3 4 5; do
-            git push && exit 0
-            echo "push attempt $i failed; rebasing"
-            # The report is generated and this run's is the newer one, so it wins.
-            git fetch origin "${GITHUB_REF_NAME}"
-            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
-              git checkout --theirs data/catalog/link-report.json 2>/dev/null || true
-              git add data/catalog/link-report.json
-              GIT_EDITOR=true git rebase --continue || git rebase --abort
-            fi
-            sleep $((i * 5))
-          done
-          echo "could not push the report"; exit 1
+          # reporter-may-fail: a report that cannot be pushed or proposed is this run failing its own job.
+          bash tools/propose_link_report.sh

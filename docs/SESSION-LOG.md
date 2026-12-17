@@ -3,6 +3,26 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-16 (night): the modern pass.** Found: PR #61 merged, live on
+2026-12-16.4. Owner: "do the best ... modern with modern UI, dynamic
+effects all of it", fast and smooth. Ran deep research (report "Fast
+dynamic UI effects for ATLAS": crafted effects, native browser support
+to Dec 2026 including old TV Chromium, accessible components). Built
+(DECISIONS 070): lift on the current question only, balanced and tuned
+headings, inline untimed Undo for plan delete and Clear all ticks
+(no confirm boxes), a Ctrl+K jump menu over screens, saved plans and
+catalog courses, a phone slim bar with a scroll progress line, a
+skeleton first load, a theme cross-fade, a sliding appearance switch,
+popover and accordion fades, an old-TV spring fallback. Verified: all
+unit suites (saved 16 with 2 new) and repo checks pass; golden master
+64 files identical to main after removing only the three intended
+additions; axe 0 on 60 page checks (11 screens and 4 new states, light
+and dark, 375 and 1280 px); load and interaction timings within noise
+of main; TV check unchanged; code-review (high) found 2 issues, both
+fixed. Not built: the phone bottom sheet (reasons in 070). Owner to
+try: Undo and the jump menu with VoiceOver or TalkBack. Version
+2026-12-16.5.
+
 **2026-12-16 (evening): ink accent and a calmer sidebar.** Found: PR #60
 merged, live on 2026-12-16.3. Owner asked to see the UI report's
 lessons as screenshots first, with no code change. Mocked on the real
