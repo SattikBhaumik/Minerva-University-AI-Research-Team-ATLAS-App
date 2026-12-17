@@ -1,5 +1,5 @@
 {
-  "readOn": "2026-12-11",
+  "readOn": "2026-12-17",
   "sources": {
     "admissions": {
       "label": "Minerva Undergraduate Admissions",
@@ -110,8 +110,8 @@
   "afterDecision": [
     {
       "id": "agreement",
-      "what": "Enrollment Agreement",
-      "quote": "Sign the enrollment agreement by May 1",
+      "what": "Choose Minerva",
+      "quote": "Pay the enrollment deposit, sign the enrollment agreement, and accept your financial aid package (if applicable) by May 1.",
       "start": "2027-05-01",
       "yearInferred": true,
       "sources": [
@@ -124,16 +124,6 @@
       "quote": "All admitted students are required to pay the Enrollment Deposit by May 1, 2027, to secure their place at Minerva.",
       "start": "2027-05-01",
       "yearInferred": false,
-      "sources": [
-        "admitWelcome"
-      ]
-    },
-    {
-      "id": "aid-accept",
-      "what": "Accept aid",
-      "quote": "Accept your financial aid package by May 8 (if applicable)",
-      "start": "2027-05-08",
-      "yearInferred": true,
       "sources": [
         "admitWelcome"
       ]
@@ -339,7 +329,7 @@
     },
     {
       "email": "newstudentaid@minerva.edu",
-      "quote": "Financial Aid",
+      "quote": "Financial Aid & Finances",
       "sources": [
         "admitWelcome"
       ]
@@ -361,13 +351,6 @@
     {
       "email": "visas@minerva.edu",
       "quote": "F-1 Visa Questions",
-      "sources": [
-        "admitWelcome"
-      ]
-    },
-    {
-      "email": "bursar@minerva.edu",
-      "quote": "Finances & Term Bill",
       "sources": [
         "admitWelcome"
       ]

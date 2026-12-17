@@ -1,5 +1,5 @@
 {
-  "readOn": "2026-12-10",
+  "readOn": "2026-12-17",
   "pages": [
     {
       "label": "Academic calendar",
@@ -56,7 +56,7 @@
       "label": "Admit Welcome",
       "url": "https://www.minerva.edu/admit-welcome/",
       "kind": "html",
-      "sha256": "e02dd55027969ceef78b534076579b0f869e699ba66e05929be4bc11ff3f0aee",
+      "sha256": "54da01ce180c14e78ec69fc43ae0f5fc7404270c3472c61c4cd842d988a43d39",
       "notes": "data/catalog/rotation.json (Berlin for 2026-2027; rotations set a year ahead)"
     },
     {

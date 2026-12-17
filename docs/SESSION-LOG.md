@@ -3,6 +3,39 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-17 (later): a screen-reader pass, from here.** Found: PR #65
+merged; the owner's open items were the two GitHub settings, a
+screen-reader pass, Search Console and the editorial review. Owner:
+"build the things pending from before", plus language options. Both
+GitHub settings are refused by this session's proxy (HTTP 403 on branch
+protection and Actions settings), so they stay with the owner. Walked
+Chromium's accessibility tree of every screen at 375 and 1280 px:
+headings, names, regions and focus on opening a screen were sound, but a
+keyboard change that redraws a screen (a tick, a pick, an add or remove)
+dropped focus to the page body on eight screens, and the FAQ match count
+and the workload and cost totals changed silently. Fixed (DECISIONS 073):
+`Tools.keepFocus` wraps each self-redrawing view; `#announcer` repeats
+the on-screen result after a pause. The browser gate now checks both,
+with a planted dropped-focus control; with the fix switched off it fails
+seven steps. Golden master: 0 screenshot differences, focus moved from
+BODY to a control in five flow steps, the announcer added. Sitemap: 12
+URLs answer 200 live; dates moved to 2026-12-17. Opened PR #66. Then,
+with the owner's answers: every `editorial.json` word approved after a
+generated review sheet (the interview kit now shows its five starter
+questions), the Natural Sciences figure kept, and languages through the
+visitor's own browser (DECISIONS 074). Minerva publishes students by
+region only (research: no country counts anywhere), so ten languages are
+named by region. Built a closed "Read in your language" footer panel from
+`editorial.json` "language" (owner approved the words from a
+screenshot): Minerva's FAQ quote on English, the ten names in their own
+languages (`lang`, `translate="no"`), links to the Chrome, Safari and
+Firefox help pages, and which browsers send page text away. The vendor
+help hosts are blocked here, so those links were not opened; the monthly
+link report now reads `editorial.json`. Tests: approval gating and the
+quote matching `faq.json`, each with a control; the gate opens the panel.
+Owner to do: the two GitHub settings, a real VoiceOver or TalkBack run,
+the Search Console token.
+
 **2026-12-17: the link report becomes a pull request.** Found: PRs #63
 and #64 merged; the browser gate is clean on GitHub (two runs of identical
 code, 0 differences). Owner: "Change the link check", so `main` can

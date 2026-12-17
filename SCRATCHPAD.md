@@ -51,8 +51,10 @@
   3. Owner: try ATLAS with VoiceOver or TalkBack on a phone (the
      15-minute script is in `docs/MAINTAINING.md`); the agent's
      accessibility-tree pass and an Orca run are done (DECISIONS 073, 075)
-  4. Owner decisions from `reports/ATLAS finishing and launch
-     priorities.md`: analytics (none so far), contacting Minerva, name and
+  4. Owner decisions in `reports/ATLAS priorities for winter 2027.md`
+     (O1, D1, X3, labels, O10 including one question to Minerva about
+     Jan 5 vs Jan 12 and May 8, O7, O9, the footer maker line, O11) and
+     from `reports/ATLAS finishing and launch priorities.md`: analytics (none so far), contacting Minerva, name and
      visual identity, first-visit acknowledgment, where to announce.
      Decided 2026-12-17: every editorial.json word approved (interview kit
      included), the Natural Sciences figure kept as shown, translations
@@ -191,39 +193,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-17 (later): a screen-reader pass, from here.** Found: PR #65
-merged; the owner's open items were the two GitHub settings, a
-screen-reader pass, Search Console and the editorial review. Owner:
-"build the things pending from before", plus language options. Both
-GitHub settings are refused by this session's proxy (HTTP 403 on branch
-protection and Actions settings), so they stay with the owner. Walked
-Chromium's accessibility tree of every screen at 375 and 1280 px:
-headings, names, regions and focus on opening a screen were sound, but a
-keyboard change that redraws a screen (a tick, a pick, an add or remove)
-dropped focus to the page body on eight screens, and the FAQ match count
-and the workload and cost totals changed silently. Fixed (DECISIONS 073):
-`Tools.keepFocus` wraps each self-redrawing view; `#announcer` repeats
-the on-screen result after a pause. The browser gate now checks both,
-with a planted dropped-focus control; with the fix switched off it fails
-seven steps. Golden master: 0 screenshot differences, focus moved from
-BODY to a control in five flow steps, the announcer added. Sitemap: 12
-URLs answer 200 live; dates moved to 2026-12-17. Opened PR #66. Then,
-with the owner's answers: every `editorial.json` word approved after a
-generated review sheet (the interview kit now shows its five starter
-questions), the Natural Sciences figure kept, and languages through the
-visitor's own browser (DECISIONS 074). Minerva publishes students by
-region only (research: no country counts anywhere), so ten languages are
-named by region. Built a closed "Read in your language" footer panel from
-`editorial.json` "language" (owner approved the words from a
-screenshot): Minerva's FAQ quote on English, the ten names in their own
-languages (`lang`, `translate="no"`), links to the Chrome, Safari and
-Firefox help pages, and which browsers send page text away. The vendor
-help hosts are blocked here, so those links were not opened; the monthly
-link report now reads `editorial.json`. Tests: approval gating and the
-quote matching `faq.json`, each with a control; the gate opens the panel.
-Owner to do: the two GitHub settings, a real VoiceOver or TalkBack run,
-the Search Console token.
-
 **2026-12-17 (evening): a real screen reader hears ATLAS.** Found: PR
 #66 merged and live as 2026-12-17.2 (checked on the live site: language
 panel, focus after a tick, five kit questions). Owner: "go ahead and do
@@ -242,3 +211,24 @@ an identical rewrite (planted control; with the fix reverted it fails).
 Re-heard under Orca after the fix. Recipe in `docs/MAINTAINING.md`.
 Owner to do: the two GitHub settings, Search Console, VoiceOver or
 TalkBack on a phone.
+
+**2026-12-17 (night): Minerva moved every admit step to May 1.** Found:
+PR #67 merged and live as 2026-12-17.3. Owner: "what can we work on
+next?" with deep research; report `reports/ATLAS priorities for winter
+2027.md` (three research threads; headline: fix the admit dates, then
+launch small, main announcement around Feb 26; one quoted addition per
+audience; upkeep before Jun 16). Its urgent finding, confirmed here on the
+live page (Last Published Dec 16, 2026 18:07 GMT): the admit page now says
+"Pay the enrollment deposit, sign the enrollment agreement, and accept
+your financial aid package (if applicable) by May 1." and no longer says
+May 8 or bursar@. Owner: "Fix the admit dates". `admissions.json`: the
+`agreement` row (id kept so a re-imported .ics updates in place) now
+quotes step 01 under Minerva's own heading "Choose Minerva"; the May 8
+`aid-accept` row is gone (no current Minerva page says May 8, so it is
+an update, not a conflict); newstudentaid@ relabeled "Financial Aid &
+Finances"; bursar@ removed; readOn Dec 17. The rotation cities on the
+page still match `rotation.json`. Freshness check: one finding (this
+page) before, none after the fingerprint refresh. Tests: the event count
+now expects three dated steps and fails on any May 8 (negative control:
+the old data fails it). Checked in a browser: the Applying tab, the .ics
+(14 events, none on May 8) and Where to ask. Version 2026-12-17.4.
