@@ -113,10 +113,15 @@ next.
 
 Edit only `data/catalog/editorial.json`, and only with the owner's
 approval. The sections that carry a `status` (the interview kit, the
-if-then prompt, the short wordings) reach the site only when it is
-`"approved"` with an `"approvedOn"` date: add new wording there as
-`"draft"`. The other sections (the questions, year labels) are live as
-soon as they merge. Rebuild afterwards: `python3 tools/build_pathways.py`.
+if-then prompt, the short wordings, the language help) reach the site only
+when it is `"approved"` with an `"approvedOn"` date: add new wording there
+as `"draft"`. The other sections (the questions, year labels, tour) are
+live as soon as they merge; the `approved` entry records when the owner last
+read them all (2026-12-17). Rebuild afterwards: `python3 tools/build_pathways.py`.
+
+The language help (`language`) quotes Minerva's FAQ on English; a test
+fails if the quote stops matching `faq.json` word for word. Its browser help
+links are in the monthly link report.
 
 ### Changing the look
 

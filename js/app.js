@@ -199,6 +199,7 @@
         });
         Tour.maybeStart();
       }
+      renderLanguageHelp(data.language);
       if (CATALOG_VIEWS.includes(currentView)) loadToolData(); else loadToolDataWhenIdle();
     } catch (err) {
       console.log('pathways load failed', err);
@@ -371,6 +372,31 @@
   function setReportLink(where) {
     const a = /** @type {HTMLAnchorElement | null} */ ($('report-link'));
     if (a) a.href = `${REPORT_URL}?template=report-an-error.yml&where=${encodeURIComponent(where)}`;
+  }
+
+  /* ---- Read in your language (DECISIONS.md 074): the visitor's own browser
+     translates; ATLAS writes no translated text. The words are the owner's
+     (editorial.json "language") and show only once approved. Language names
+     keep their own language and are never translated. */
+  function renderLanguageHelp(L) {
+    const footer = document.querySelector('.site-footer');
+    if (!L || !L.summary || !footer || footer.querySelector('.lang-help')) return;
+    const sum = el('summary');
+    sum.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>';
+    sum.append(L.summary);
+    const quote = el('blockquote', 'lang-quote');
+    quote.append(`\u201c${L.minerva.quote}\u201d `, Tools.extLink(L.minerva.label, L.minerva.url));
+    const langs = el('p', null, `${L.languagesLead} `);
+    L.languages.forEach((x, i) => {
+      const name = el('span', null, x.name);
+      name.lang = x.lang; name.dir = 'auto'; name.translate = false;
+      langs.append(...(i ? [' \u00b7 ', name] : [name]));
+    });
+    const how = el('p', null, `${L.howLead} `);
+    L.browsers.forEach((b, i) => how.append(...(i ? [' \u00b7 ', Tools.extLink(b.label, b.url)] : [Tools.extLink(b.label, b.url)])));
+    const d = el('details', 'lang-help caption');
+    d.append(sum, el('p', null, L.text), quote, langs, how, el('p', null, L.privacy));
+    footer.append(d);
   }
 
   /* ---- Offline copy: a service worker keeps this version on the device. */

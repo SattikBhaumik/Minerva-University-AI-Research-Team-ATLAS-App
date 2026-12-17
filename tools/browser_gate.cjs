@@ -1,9 +1,9 @@
 // The browser gate for pull requests (.github/workflows/browser-checks.yml).
 // Every screen, light and dark, at 375 and 1280 px, plus the states only a
-// click reaches (the phone's slim bar, the jump menu, the two Undo rows),
-// must have zero axe violations (WCAG 2.2 A and AA) and zero page or console
-// errors; keyboard changes must keep focus and typed results must be
-// announced. Three planted mistakes must be caught first, so a green run
+// click reaches (the phone's slim bar, the jump menu, the language help, the
+// two Undo rows), must have zero axe violations (WCAG 2.2 A and AA) and zero
+// page or console errors; keyboard changes must keep focus and typed results
+// must be announced. Three planted mistakes must be caught first, so a green run
 // proves the checks can fail.
 // Usage: node tools/browser_gate.cjs [BASE_URL]   (playwright and axe-core on NODE_PATH)
 const { chromium } = require('playwright');
@@ -73,6 +73,10 @@ async function states(page, errors, label, small) {
   await page.goto(`${BASE}#path=${FULL}`); await settle(page);
   if (small) await reach('slim bar', '#top-bar', () => page.evaluate(() => { const m = document.getElementById('main-content'); m.scrollTop = m.scrollHeight / 2; }));
   if (await reach('jump menu', '#jump-btn', async () => { await page.keyboard.press('Control+k'); await page.keyboard.type('plan'); await page.waitForTimeout(800); })) await page.keyboard.press('Escape');
+  if (await reach('language help', '.lang-help > summary', () => page.click('.lang-help > summary'))) {
+    const marked = await page.locator('.lang-help span[lang][translate="no"]').count();
+    if (marked !== 10) failures.push(`${label} language help: ${marked} of 10 language names keep their own language`);
+  }
   if (small) { await page.locator('.menu-btn:visible').first().click(); await page.waitForTimeout(300); }
   await reach('saved-plan undo', '[data-saved-toggle="applicant"]', async () => {
     await page.click('[data-saved-toggle="applicant"]');

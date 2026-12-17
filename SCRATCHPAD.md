@@ -42,22 +42,21 @@
   check (`tools/check_freshness.py`) flags a new catalog revision or a
   changed watched page.
 - **Next actions**:
-  1. Owner reviews `data/catalog/editorial.json` (the only ATLAS-written
-     words: preference questions, the Guide me tour's wording, the
-     double-major choice ("doubleMajor"), interview
-     kit starter questions, still a draft) and confirms the Natural Sciences figure (ATLAS shows the
-     brochure's 43.5% advanced degree and names its conflicting
-     "Graduate Education 50%" as a conflict, not as a figure)
-  2. Owner decisions from `reports/ATLAS finishing and launch
-     priorities.md`: analytics (none so far), translations, contacting
-     Minerva, name and visual identity, first-visit acknowledgment,
-     where to announce
+  1. Owner: in GitHub, allow Actions to create pull requests and protect
+     `main` requiring `unit-tests` and `browser` (`docs/MAINTAINING.md`,
+     "Protecting main"; an agent session's proxy refuses both)
+  2. Owner: verify a URL-prefix Search Console property with the HTML-tag
+     method and send the agent the token (it is public; the agent adds the
+     meta tag), then submit `sitemap.xml`
   3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack;
      the 15-minute script is in `docs/MAINTAINING.md`; the agent's
-     accessibility-tree pass is done, DECISIONS 073) and submit
-     `sitemap.xml` in Google Search Console
-  4. Still to build from that report: low-cost internationalization
-     (the maintainer handoff note is `docs/MAINTAINING.md`)
+     accessibility-tree pass is done, DECISIONS 073)
+  4. Owner decisions from `reports/ATLAS finishing and launch
+     priorities.md`: analytics (none so far), contacting Minerva, name and
+     visual identity, first-visit acknowledgment, where to announce.
+     Decided 2026-12-17: every editorial.json word approved (interview kit
+     included), the Natural Sciences figure kept as shown, translations
+     through the visitor's own browser (DECISIONS 074)
   5. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
      project identity sections
 - **Open questions**: none beyond the owner decisions above. (The early
@@ -181,6 +180,7 @@ the entry retire when circumstances change).
 | Kansas City pathway and the "Minerva University System" | Owner, 2026-12-11 (D9): leave out; a one-year pilot and a system with no member schools named serve few visitors and add options | Minerva names member schools or a second city |
 | Any line on the 2026 US immigration changes | Owner, 2026-12-11 (D10): say nothing; ATLAS must not interpret immigration law. "Where to ask" lists Minerva's visa address only | Minerva publishes its own guidance page to link |
 | Quotes from third-party sources (student newspaper) on visa costs | Owner, 2026-12-11 (D3): students type their own visa and flight lines | A Minerva page publishes figures |
+| Machine translation by ATLAS (a language picker that translates on the device) | Owner, 2026-12-17: chose the visitor's own browser translator; ATLAS writes no machine text, and the on-device API reaches only desktop Chrome and Edge (DECISIONS 074) | Minerva publishes translations, or a person translates ATLAS's own words and the owner approves them |
 | Grade distributions, admissions "chancing", fit scores, rankings, push reminders, live exchange rates, machine translation, capstone or course-lottery models, a separate EL199 log | Report of 2026-12-10, "Ideas to keep out": harm learning, no public rules, third-party requests, or AI-written copy | New public evidence or rules |
 
 ---
@@ -220,6 +220,19 @@ the on-screen result after a pause. The browser gate now checks both,
 with a planted dropped-focus control; with the fix switched off it fails
 seven steps. Golden master: 0 screenshot differences, focus moved from
 BODY to a control in five flow steps, the announcer added. Sitemap: 12
-URLs answer 200 live; dates moved to 2026-12-17. Owner to do: a real
-VoiceOver or TalkBack run (`docs/MAINTAINING.md` has a 15-minute
-script), the Search Console token, the editorial review.
+URLs answer 200 live; dates moved to 2026-12-17. Opened PR #66. Then,
+with the owner's answers: every `editorial.json` word approved after a
+generated review sheet (the interview kit now shows its five starter
+questions), the Natural Sciences figure kept, and languages through the
+visitor's own browser (DECISIONS 074). Minerva publishes students by
+region only (research: no country counts anywhere), so ten languages are
+named by region. Built a closed "Read in your language" footer panel from
+`editorial.json` "language" (owner approved the words from a
+screenshot): Minerva's FAQ quote on English, the ten names in their own
+languages (`lang`, `translate="no"`), links to the Chrome, Safari and
+Firefox help pages, and which browsers send page text away. The vendor
+help hosts are blocked here, so those links were not opened; the monthly
+link report now reads `editorial.json`. Tests: approval gating and the
+quote matching `faq.json`, each with a control; the gate opens the panel.
+Owner to do: the two GitHub settings, a real VoiceOver or TalkBack run,
+the Search Console token.

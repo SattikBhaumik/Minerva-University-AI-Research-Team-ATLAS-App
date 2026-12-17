@@ -163,6 +163,29 @@ test('the if-then prompt reaches the page only once the owner approves it', () =
   assert(!ok({ ifThen: ed.status === 'approved' ? '' : ed.prompt }), 'control: a draft shown early is caught');
 });
 
+// "Read in your language" (DECISIONS.md 074): the owner's words, shown only
+// once approved; the English quote is Minerva's FAQ word for word; every
+// language name is marked with its own language.
+const catalogFile = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog', f), 'utf-8'));
+test('the language help reaches the page only once the owner approves it', () => {
+  const L = catalogFile('editorial.json').language;
+  assert(L && L.summary, 'editorial.json has language.summary');
+  const ok = (d) => (L.status === 'approved' ? d.language.summary === L.summary && d.language.privacy === L.privacy : !Object.keys(d.language || {}).length);
+  assert(ok(data), 'run tools/build_pathways.py');
+  assert(!ok({ language: L.status === 'approved' ? {} : { summary: L.summary } }), 'control: a draft shown early, or an approved one missing, is caught');
+  assert(!('status' in data.language) && !('note' in data.language), 'the editor\'s status and note stay out of the page data');
+});
+
+test('the language help quotes Minerva\'s FAQ word for word and marks each language', () => {
+  const L = catalogFile('editorial.json').language;
+  const answers = catalogFile('faq.json').categories.flatMap((c) => c.items.map((i) => i.a));
+  const quoted = (q) => answers.some((a) => a.includes(q));
+  assert(quoted(L.minerva.quote), 'the quote is not in faq.json word for word');
+  assert(!quoted(L.minerva.quote.replace('fluent', 'good')), 'control: a changed word is caught');
+  assert(L.languages.length === 10 && L.languages.every((x) => /^[a-z]{2}(-[A-Z][a-z]{3})?$/.test(x.lang) && x.name), 'ten languages, each with a language code and its own name');
+  assert(L.browsers.every((b) => b.label && /^https:\/\//.test(b.url)), 'every browser help link is https');
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try { fn(); console.log(`✓ ${name}`); } catch (e) { console.error(`✗ ${name}: ${e.message}`); failed++; }

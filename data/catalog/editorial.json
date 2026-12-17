@@ -123,15 +123,16 @@
   },
   "concentrationsException": "2026-11-22, owner: \"Do the same thing for 'More Concentrations' as you did for 'more Colleges', do it across anywhere where 'More Concentration' is available\".",
   "interviewKit": {
-    "status": "draft",
-    "note": "Starter questions for the interview kit beside each college's stories. Drafted by the agent on 2026-11-22; they appear on the site only when the owner sets status to \"approved\". Until then the kit shows only the visitor's own questions.",
+    "status": "approved",
+    "note": "Starter questions for the interview kit beside each college's stories. Drafted by the agent on 2026-11-22; they appear on the site only when the owner sets status to \"approved\". Approved by the owner on 2026-12-17.",
     "questions": [
       "What did you expect Minerva to be like, and what surprised you?",
       "Which city changed how you think, and how?",
       "What does a hard week look like for you?",
       "How did you choose your major, and would you choose it again?",
       "What do you wish you had asked before you enrolled?"
-    ]
+    ],
+    "approvedOn": "2026-12-17"
   },
   "tour": {
     "about": "ATLAS's own words for the first-visit tour (js/tour.js) and the \"?\" beside each screen's heading. Written by the agent on 2026-12-07 at the owner's request ('add a tour feature'), cut to four steps on 2026-12-10 after user feedback that 14 was too long; the owner edits them here. 'help' holds one line per screen; a test fails if a sidebar screen has none.",
@@ -204,5 +205,95 @@
     "otherTravel": "Other travel each year",
     "restoreSummary": "Loaded from the file: N plans, notes and ticks. Your own cost and week figures were kept.",
     "scholarshipNext": "next: <Mon YYYY>"
+  },
+  "approved": {
+    "on": "2026-12-17",
+    "sections": [
+      "start",
+      "questions",
+      "years",
+      "closingQuestion",
+      "role",
+      "minervan",
+      "doubleMajor",
+      "interviewKit",
+      "tour"
+    ],
+    "note": "Owner, 2026-12-17, after reading a review sheet of every ATLAS-written word in this file: \"Approve all, kit too\". The same day the owner kept the Natural Sciences figure as shown (43.5%, with the brochure's 50% named as a conflict)."
+  },
+  "language": {
+    "status": "approved",
+    "approvedOn": "2026-12-17",
+    "note": "Owner, 2026-12-17: \"add language translation options ... do note that Minerva University uses English as an official language and communication for their entire curriculum\". The owner chose the visitor's own browser translator over machine translation by ATLAS, and ten languages named by region (Minerva publishes where students come from by region only). ATLAS translates nothing itself. The quote is Minerva's FAQ, word for word (a test compares it with faq.json). Approved by the owner on 2026-12-17 (\"Approve as written\").",
+    "summary": "Read in your language",
+    "text": "Your browser can translate ATLAS. The English stays the official version.",
+    "minerva": {
+      "quote": "All classes at Minerva are conducted in English, so students must be fluent in written and spoken English to be successful.",
+      "label": "Minerva's FAQ",
+      "url": "https://www.minerva.edu/faqs/"
+    },
+    "languagesLead": "Translators cover these and many more:",
+    "languages": [
+      {
+        "lang": "es",
+        "name": "Español"
+      },
+      {
+        "lang": "pt",
+        "name": "Português"
+      },
+      {
+        "lang": "fr",
+        "name": "Français"
+      },
+      {
+        "lang": "ar",
+        "name": "العربية"
+      },
+      {
+        "lang": "zh-Hans",
+        "name": "简体中文"
+      },
+      {
+        "lang": "zh-Hant",
+        "name": "繁體中文"
+      },
+      {
+        "lang": "hi",
+        "name": "हिन्दी"
+      },
+      {
+        "lang": "vi",
+        "name": "Tiếng Việt"
+      },
+      {
+        "lang": "ru",
+        "name": "Русский"
+      },
+      {
+        "lang": "ko",
+        "name": "한국어"
+      }
+    ],
+    "howLead": "How to turn it on:",
+    "browsers": [
+      {
+        "label": "Chrome",
+        "url": "https://support.google.com/chrome/answer/173424"
+      },
+      {
+        "label": "Safari on iPhone",
+        "url": "https://support.apple.com/guide/iphone/browse-the-web-iph1fbef4daa/ios"
+      },
+      {
+        "label": "Safari on Mac",
+        "url": "https://support.apple.com/guide/safari/ibrw646b2ca2/mac"
+      },
+      {
+        "label": "Firefox",
+        "url": "https://support.mozilla.org/kb/website-translation"
+      }
+    ],
+    "privacy": "Chrome and Safari send the page's text to Google or Apple to translate it; Firefox translates on your device."
   }
 }

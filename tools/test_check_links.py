@@ -38,9 +38,13 @@ with tempfile.TemporaryDirectory() as d:
         {"name": "Shared again", "url": "https://shared.example/"}]}]})
     write(d, "stories.json", {"source": "https://www.minerva.edu/majors/", "colleges": {"AH": [
         {"title": "A story", "url": "https://www.minerva.edu/blog/s/"}]}})
+    write(d, "editorial.json", {"language": {}})
 
     urls = c.collect(d)
-    check(len(urls) == 9, "every distinct url in the three files is collected once (9)")
+    write(d, "editorial.json", {"language": {"browsers": [{"label": "A browser", "url": "https://help.example/translate"}]}})
+    check(c.collect(d).get("https://help.example/translate") == ["editorial.json: A browser"], "the browser help links in editorial.json are collected")
+    write(d, "editorial.json", {"language": {}})
+    check(len(urls) == 9, "every distinct url in the four files is collected once (9)")
     check(urls["https://shared.example/"] == ["scholarships.json: Shared", "scholarship-sites.json: Shared again"],
           "a url used twice is fetched once and keeps both labels")
 
