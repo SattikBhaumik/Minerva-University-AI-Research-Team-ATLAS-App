@@ -145,9 +145,12 @@ run `node tools/design_tokens.mjs`, then `node tools/test_design_tokens.mjs`
 - `tools/browser_gate.cjs`: zero axe violations and zero page errors on
   every screen (read from `index.html`, so a new screen is included
   automatically), light and dark, 375 and 1280 px, plus the states only a
-  click reaches. It plants a missing alt text and a thrown error first and
-  refuses to pass if it misses either. Red means a real accessibility or
-  script problem.
+  click reaches. It also checks what a screen reader needs and axe cannot
+  see: after a keyboard change that redraws a screen (a tick, a pick, an
+  added row), focus stays on a control in `<main>`, and results that change
+  as people type reach the `#announcer` status line. It plants a missing alt
+  text, a thrown error and dropped focus first and refuses to pass if it
+  misses any. Red means a real accessibility or script problem.
 - `tools/tv_compat_delta.py`: no TV-compatibility finding that the base
   branch did not have. (`tools/test_tv_compat.py` alone fails on `main` for
   eight older findings.)
@@ -182,6 +185,14 @@ or the "Protect this branch" banner, with the pattern `main`):
   does not let you approve your own pull request.
 - Leave force pushes and deletion blocked (the default).
 
+An agent session cannot do this for you: its GitHub proxy refuses writes
+to branch protection and every Actions settings page (tried 2026-12-17).
+The same goes for Settings > Actions > General > Workflow permissions >
+"Allow GitHub Actions to create and approve pull requests", which the
+monthly link report needs. Two dormant workflows push to `main` directly
+(`play-release.yml`, `pulse.yml`); once `main` is protected they would be
+refused, which is fine while ATLAS stays on the web.
+
 ### All the checks
 
 | Command | Guards |
@@ -195,18 +206,42 @@ or the "Protect this branch" banner, with the pattern `main`):
 | `python3 tools/test_check_links.py` | The link checker itself |
 | `python3 tools/check_workflow_gates.py` | Workflows follow `docs/CI-FLEET.md` |
 | `python3 tools/tv_compat_delta.py BASE_DIR` | No new old-TV breakage |
-| `node tools/browser_gate.cjs URL` | axe and page errors in a real browser |
+| `node tools/browser_gate.cjs URL` | axe, page errors, focus after keyboard changes, announced results |
 
 ## Only a person can do these
 
 - Approve ATLAS's own words in `editorial.json`.
 - Try new features with VoiceOver (iPhone) or TalkBack (Android), and on a
-  real iPhone in Safari: the checks above run in desktop Chromium.
+  real iPhone in Safari: the checks above run in desktop Chromium. The
+  script below takes about 15 minutes.
 - Keep `sitemap.xml` submitted in Google Search Console.
 - Merge the monthly link report pull request, which also keeps the
   scheduled checks alive.
 - Decide what ATLAS should become: the open owner decisions are in the
   Current state section of `SCRATCHPAD.md`.
+
+### A screen-reader check, about 15 minutes
+
+The browser gate reads Chromium's accessibility tree, the same tree a
+screen reader reads, but it cannot hear one. Once per release, on a phone:
+
+1. Turn on VoiceOver (Settings > Accessibility > VoiceOver) or TalkBack.
+   Open ATLAS in Safari or Chrome.
+2. Swipe right through the home screen to the heading "Explore a Minerva
+   pathway". Next you should hear the note, then "Which describes you?"
+   and two tabs.
+3. Double-tap Applicant. You should hear it selected; swipe on and the
+   next question follows its explanation.
+4. Open the menu, pick Course tracker. Focus should land on the heading
+   "Course tracker". Open Year 1 Cornerstones and double-tap a course: you
+   should stay on that course, not jump to the top.
+5. Open Minerva's answers and type "visa". After a pause you should hear
+   how many answers match.
+6. Open Four-year cost, change the aid figure. After a pause you should
+   hear the new four-year total.
+7. Anything that sends you back to the top, reads a control without a
+   name, or stays silent where the screen changed: report it with the
+   screen and the step.
 
 ## Where the history is
 

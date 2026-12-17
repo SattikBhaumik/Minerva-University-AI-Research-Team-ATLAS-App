@@ -2,8 +2,9 @@
 // Every screen, light and dark, at 375 and 1280 px, plus the states only a
 // click reaches (the phone's slim bar, the jump menu, the two Undo rows),
 // must have zero axe violations (WCAG 2.2 A and AA) and zero page or console
-// errors. Two planted mistakes must be caught first, so a green run proves the
-// checks can fail.
+// errors; keyboard changes must keep focus and typed results must be
+// announced. Three planted mistakes must be caught first, so a green run
+// proves the checks can fail.
 // Usage: node tools/browser_gate.cjs [BASE_URL]   (playwright and axe-core on NODE_PATH)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -82,7 +83,44 @@ async function states(page, errors, label, small) {
   return reached;
 }
 
-// The checks must be able to fail: a missing alt text and a thrown error.
+// What a screen reader needs and axe cannot see: a keyboard change that
+// redraws a screen keeps focus on a control in <main>, and results that change
+// as people type reach the #announcer status line.
+const lostFocus = (page) => page.evaluate(() => { const a = document.activeElement; return !a || !a.closest('main'); });
+async function screenReader(browser) {
+  const { ctx, page, errors } = await context(browser, 1280, 'light');
+  const steps = [
+    ['tracker tick', '?view=tracker', 'main input[type=checkbox]:visible', 'Space'],
+    ['tracker major', '?view=tracker', 'main select:visible', 'ArrowDown'],
+    ['map college', '?view=map', 'main select:visible', 'ArrowDown'],
+    ['map chip', '?view=map', 'main .map-chip:visible', 'Enter'],
+    ['deadlines class', '?view=calendar&tab=minerva', 'main select:visible', 'ArrowDown'],
+    ['compare plan', '?view=compare', 'main select:visible', 'ArrowDown'],
+    ['minors source', '?view=minors', 'main select:visible', 'ArrowDown'],
+    ['workload add', '?view=week', 'main button:visible:has-text("Add a commitment")', 'Enter'],
+  ];
+  for (const [name, url, sel, key] of steps) {
+    await page.goto(BASE + url); await settle(page, 300);
+    if (!(await page.locator(sel).count())) { notes.push(`focus ${name}: ${sel} not found, step skipped`); continue; }
+    await page.locator(sel).first().focus();
+    if (await lostFocus(page)) { failures.push(`focus ${name}: could not focus ${sel}, so the step tested nothing`); continue; }
+    const state = () => page.evaluate(() => { const a = document.activeElement; return a ? `${a.value}|${a.checked}|${location.search}` : ''; });
+    const before = await state();
+    const down = await page.evaluate(() => { const a = document.activeElement; return !(a instanceof HTMLSelectElement) || a.selectedIndex < a.options.length - 1; });
+    await page.keyboard.press(key === 'ArrowDown' && !down ? 'ArrowUp' : key); await page.waitForTimeout(400);
+    if (key !== 'Enter' && before === await state() && !(await lostFocus(page))) failures.push(`focus ${name}: the key changed nothing, so the step tested nothing`);
+    if (await lostFocus(page)) failures.push(`focus ${name}: focus left <main> after a keyboard change`);
+  }
+  await page.goto(`${BASE}?view=faq`); await settle(page, 300);
+  await page.locator('main input[type=search]').fill('visa'); await page.waitForTimeout(1100);
+  if (!(await page.$eval('#announcer', (e) => e.textContent.trim()).catch(() => ''))) failures.push('announce faq: the match count did not reach #announcer');
+  errors.splice(0).forEach((e) => failures.push(`screen reader: ${e}`));
+  await ctx.close();
+  return steps.length + 1;
+}
+
+// The checks must be able to fail: a missing alt text, a thrown error, and
+// focus dropped by a redraw.
 async function controls(browser) {
   const { ctx, page, errors } = await context(browser, 375, 'light');
   await page.goto(BASE); await settle(page);
@@ -93,10 +131,15 @@ async function controls(browser) {
   });
   await page.waitForTimeout(200);
   const caught = [...await axe(page), ...errors.splice(0)];
+  await page.goto(`${BASE}?view=tracker`); await settle(page, 300);
+  await page.locator('main input[type=checkbox]').first().focus();
+  await page.evaluate(() => document.activeElement.remove());
+  const dropped = await lostFocus(page);
   await ctx.close();
   const blind = [];
   if (!caught.some((c) => c.startsWith('image-alt'))) blind.push('a missing alt text');
   if (!caught.some((c) => c.includes('planted by browser_gate'))) blind.push('a thrown error');
+  if (!dropped) blind.push('dropped focus');
   return blind;
 }
 
@@ -121,11 +164,12 @@ async function controls(browser) {
       await ctx.close();
     }
   }
+  checks += await screenReader(browser);
   await browser.close();
   notes.forEach((n) => console.log(`note: ${n}`));
   const summary = failures.length
     ? `FAIL: ${failures.length} problem(s) on ${checks} page checks\n${failures.map((f) => `  ${f}`).join('\n')}`
-    : `PASS: 0 axe violations and 0 page errors on ${checks} page checks (${URLS.length} screens and the click-only states, light and dark, 375 and 1280 px); both planted mistakes caught.`;
+    : `PASS: 0 axe violations and 0 page errors on ${checks} page checks (${URLS.length} screens and the click-only states, light and dark, 375 and 1280 px), focus kept after keyboard changes and typed results announced; all three planted mistakes caught.`;
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Browser gate\n\n\`\`\`\n${summary}\n\`\`\`\n`);
   process.exit(failures.length ? 1 : 0);

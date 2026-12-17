@@ -52,8 +52,10 @@
      priorities.md`: analytics (none so far), translations, contacting
      Minerva, name and visual identity, first-visit acknowledgment,
      where to announce
-  3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack)
-     and submit `sitemap.xml` in Google Search Console
+  3. Owner: try ATLAS with a real screen reader (VoiceOver or TalkBack;
+     the 15-minute script is in `docs/MAINTAINING.md`; the agent's
+     accessibility-tree pass is done, DECISIONS 073) and submit
+     `sitemap.xml` in Google Search Console
   4. Still to build from that report: low-cost internationalization
      (the maintainer handoff note is `docs/MAINTAINING.md`)
   5. Decide the platform set, then DECISIONS.md; fill in AGENTS.md
@@ -189,29 +191,6 @@ the entry retire when circumstances change).
      Keep entries short: one paragraph per session. Older entries are
      in docs/SESSION-LOG.md, word for word. -->
 
-**2026-12-16 (late): a browser gate and a handoff note.** Found: PR #62
-merged, live on 2026-12-16.5; the golden master and axe ran only when
-the agent ran them. Owner: "build the CI gate and the handoff note".
-Built (DECISIONS 071): `.github/workflows/browser-checks.yml` with
-`tools/browser_gate.cjs` (axe and page errors, 74 page checks, planted
-alt-text and thrown-error controls), `tools/tv_compat_delta.py` (new
-old-TV findings only), and the golden master for base and change
-(reports; fails only with the `same-behavior` label). Wrote
-`docs/MAINTAINING.md`. Verified locally: the gate passes on main and
-fails on a planted low-contrast copy (37 problems); the TV delta passes
-on identical trees and fails on a planted `inset`; the workflow's own
-shell steps ran end to end, and the golden step reported 208
-differences without the label, failed with it, and passed with it on
-identical runs. The first GitHub run went green without comparing
-anything (Pillow missing; a crash exits 1 like "differences"): fixed by
-installing Pillow and failing unless compare.py prints its result line,
-checked on a planted crash. Then identical code still differed by 1 or 2
-screenshots on GitHub (2 pixels, a sidebar icon mid color fade): a 4x CPU
-slowdown reproduced variation, so golden screenshots now use Playwright's
-`animations: 'disabled'`; that alone left 1 difference, always the desktop
-home shot (the first page painted), so each recording now warms up with one
-unrecorded load. No site files changed, so no version bump.
-
 **2026-12-17: the link report becomes a pull request.** Found: PRs #63
 and #64 merged; the browser gate is clean on GitHub (two runs of identical
 code, 0 differences). Owner: "Change the link check", so `main` can
@@ -224,3 +203,23 @@ first report, pull requests not allowed). `docs/MAINTAINING.md` now says how
 to protect `main` and that merging the monthly report keeps the scheduled
 checks alive. Owner to do: allow GitHub Actions to create pull requests,
 then protect `main` requiring `unit-tests` and `browser`.
+
+**2026-12-17 (later): a screen-reader pass, from here.** Found: PR #65
+merged; the owner's open items were the two GitHub settings, a
+screen-reader pass, Search Console and the editorial review. Owner:
+"build the things pending from before", plus language options. Both
+GitHub settings are refused by this session's proxy (HTTP 403 on branch
+protection and Actions settings), so they stay with the owner. Walked
+Chromium's accessibility tree of every screen at 375 and 1280 px:
+headings, names, regions and focus on opening a screen were sound, but a
+keyboard change that redraws a screen (a tick, a pick, an add or remove)
+dropped focus to the page body on eight screens, and the FAQ match count
+and the workload and cost totals changed silently. Fixed (DECISIONS 073):
+`Tools.keepFocus` wraps each self-redrawing view; `#announcer` repeats
+the on-screen result after a pause. The browser gate now checks both,
+with a planted dropped-focus control; with the fix switched off it fails
+seven steps. Golden master: 0 screenshot differences, focus moved from
+BODY to a control in five flow steps, the announcer added. Sitemap: 12
+URLs answer 200 live; dates moved to 2026-12-17. Owner to do: a real
+VoiceOver or TalkBack run (`docs/MAINTAINING.md` has a 15-minute
+script), the Search Console token, the editorial review.

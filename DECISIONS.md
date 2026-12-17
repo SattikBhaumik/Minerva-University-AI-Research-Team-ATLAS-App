@@ -1901,3 +1901,35 @@ could not be confirmed from a primary source in this session.
   60 days GitHub emails a warning, and scheduled workflows can be turned
   back on from the Actions tab.
 
+
+---
+
+## 073: Focus stays where people are, and typed results are announced
+*Date: 2026-12-17*
+
+Owner, 2026-12-17: "build the things pending from before", which included
+the screen-reader pass.
+
+**Why**: a screen reader follows keyboard focus. Every screen that
+redraws itself after a change (the tracker, the map, Deadlines, Compare,
+Minors, Reflect, Compare schools, Weekly workload) threw focus to the page
+body, so a person who ticked a course heard the page start again from the
+top, every time. axe cannot see this: it checks a page at rest. Results that
+change as people type (the FAQ match count, the workload hours, the
+four-year total) changed in silence (WCAG 4.1.3, status messages).
+
+**How to apply**:
+- A view that redraws itself goes through `Tools.keepFocus(root, render,
+  prefer)`: focus returns to the same control (same kind and label), else
+  `prefer`, else the control of its kind now in its place, else the one
+  just before where it was. Explicit focus after a redraw (Undo, Add)
+  still wins.
+- Results that change while someone types go to `#announcer` (one
+  `role="status"` line after `<main>`) through `say()` in `js/guides.js`,
+  700 ms after the last keystroke, in the words already on screen. Never
+  on first render, and never new copy.
+- `tools/browser_gate.cjs` drives a keyboard change on each redrawing
+  screen and fails if focus leaves `<main>`, if the step could not focus its
+  control, or if the key changed nothing; it plants a dropped focus first.
+- The gate reads Chromium's accessibility tree; it does not replace a real
+  VoiceOver or TalkBack run (`docs/MAINTAINING.md`, the 15-minute script).

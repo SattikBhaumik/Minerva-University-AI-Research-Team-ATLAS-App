@@ -3,6 +3,29 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-16 (late): a browser gate and a handoff note.** Found: PR #62
+merged, live on 2026-12-16.5; the golden master and axe ran only when
+the agent ran them. Owner: "build the CI gate and the handoff note".
+Built (DECISIONS 071): `.github/workflows/browser-checks.yml` with
+`tools/browser_gate.cjs` (axe and page errors, 74 page checks, planted
+alt-text and thrown-error controls), `tools/tv_compat_delta.py` (new
+old-TV findings only), and the golden master for base and change
+(reports; fails only with the `same-behavior` label). Wrote
+`docs/MAINTAINING.md`. Verified locally: the gate passes on main and
+fails on a planted low-contrast copy (37 problems); the TV delta passes
+on identical trees and fails on a planted `inset`; the workflow's own
+shell steps ran end to end, and the golden step reported 208
+differences without the label, failed with it, and passed with it on
+identical runs. The first GitHub run went green without comparing
+anything (Pillow missing; a crash exits 1 like "differences"): fixed by
+installing Pillow and failing unless compare.py prints its result line,
+checked on a planted crash. Then identical code still differed by 1 or 2
+screenshots on GitHub (2 pixels, a sidebar icon mid color fade): a 4x CPU
+slowdown reproduced variation, so golden screenshots now use Playwright's
+`animations: 'disabled'`; that alone left 1 difference, always the desktop
+home shot (the first page painted), so each recording now warms up with one
+unrecorded load. No site files changed, so no version bump.
+
 **2026-12-16 (night): the modern pass.** Found: PR #61 merged, live on
 2026-12-16.4. Owner: "do the best ... modern with modern UI, dynamic
 effects all of it", fast and smooth. Ran deep research (report "Fast
