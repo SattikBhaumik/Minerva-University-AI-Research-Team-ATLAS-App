@@ -139,10 +139,17 @@ async function screens(browser) {
   }
 }
 
+// Screenshots finish every CSS transition and animation first, so a fade still
+// running on a slow CI runner is never captured (DECISIONS.md 071).
+const SHOT = { fullPage: true, animations: 'disabled' };
+
 async function shots(browser) {
   const runs = [[375, 'light'], [1280, 'light'], [375, 'dark'], [1280, 'dark']];
   for (const [width, scheme] of runs) {
     const { context, page } = await newPage(browser, { width, height: 2600, scheme, storage: RICH });
+    // Warm-up, not recorded: on GitHub's runners the first page a fresh
+    // browser paints drew two sidebar icon pixels differently run to run.
+    await page.goto(BASE); await settle(page);
     for (const v of VIEWS) {
       await page.goto(BASE + v);
       await settle(page);
@@ -150,7 +157,7 @@ async function shots(browser) {
       // main is the scroller; let the page take its full height so the whole screen is captured.
       await page.addStyleTag({ content: 'html, body { height: auto !important; overflow: visible !important; } #main-content { overflow: visible !important; }' });
       await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(OUT, 'shots', `${width}-${scheme}-${slug(v)}.png`), fullPage: true });
+      await page.screenshot({ ...SHOT, path: path.join(OUT, 'shots', `${width}-${scheme}-${slug(v)}.png`) });
     }
     if (width === 1280 && scheme === 'light') {
       for (const v of [`#path=${FULL}`, '?view=reflect']) {
@@ -158,7 +165,7 @@ async function shots(browser) {
         await page.emulateMedia({ media: 'print' });
         // Borders keep a 120 ms color transition even under reduced motion; let it finish.
         await page.waitForTimeout(600);
-        await page.screenshot({ path: path.join(OUT, 'shots', `print-${slug(v)}.png`), fullPage: true });
+        await page.screenshot({ ...SHOT, path: path.join(OUT, 'shots', `print-${slug(v)}.png`) });
         await page.emulateMedia({ media: 'screen' });
       }
     }
