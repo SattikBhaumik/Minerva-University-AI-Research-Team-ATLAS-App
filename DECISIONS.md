@@ -1973,3 +1973,35 @@ are conducted in English."
   `editorial.json`). They could not be opened from the agent's session.
 - Machine translation by ATLAS stays out. Human translations of ATLAS's own
   words can come later, if real requests arrive and a person translates.
+
+---
+
+## 075: A real screen reader (Orca) heard ATLAS; live lines speak only when their words change
+*Date: 2026-12-17*
+
+Owner, 2026-12-17: "go ahead and do them" (the GitHub settings, Search
+Console, and a real screen-reader run). The first two are refused by the
+agent's proxy or need the owner's Google sign-in; the third was done with
+Orca 46.1, the Linux screen reader, driving Chromium on a virtual display
+with real key presses and Orca's speech log.
+
+**Why**: the accessibility-tree pass (DECISIONS 073) shows what a screen
+reader could read, not what it says or when. Orca confirmed the fixes
+(focus stays on a ticked course; "1 answer matches."; the four-year total
+is spoken after typing; the language panel reads in order, each language
+name in its own language) and found three things the tree could not show:
+the FAQ count said "1 answer match"; the empty announcer was read as
+"statusbar" at the end of every page; and the sidebar's two live lines
+were rewritten with identical words after every click (the backup line was
+cleared and refilled), which some screen readers repeat each time.
+
+**How to apply**:
+- Write a live region only when its words change (`setLine` in
+  `js/app.js`). The browser gate fails if two more ticks rewrite the
+  sidebar lines, after catching a planted identical rewrite.
+- `#announcer` is a plain `aria-live="polite"` line with no role, so an
+  empty one is silent when someone reads to the end of a page.
+- One announcement stays on purpose: after the first-visit tour closes,
+  the page leaves the inert state and Orca reads the storage line once.
+- Orca on Linux is not VoiceOver or TalkBack: Safari's and Android's
+  readers still need a person with a phone (`docs/MAINTAINING.md`).

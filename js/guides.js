@@ -138,7 +138,7 @@ const Guides = (() => {
         });
         body.append(group);
       });
-      count.textContent = words.length ? `${shown} ${shown === 1 ? 'answer' : 'answers'} match.` : '';
+      count.textContent = words.length ? `${shown} ${shown === 1 ? 'answer matches' : 'answers match'}.` : '';
       if (words.length && !shown) body.append(el('p', 'body', 'No answer on Minerva\'s FAQ page uses those words. Try one word, or ask Minerva admissions.'));
     }
     input.addEventListener('input', () => { draw(); say(count.textContent); });

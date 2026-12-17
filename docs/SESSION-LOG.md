@@ -3,6 +3,19 @@
 Older entries, moved here word for word when the scratchpad keeps only
 its two most recent. Newest first.
 
+**2026-12-17: the link report becomes a pull request.** Found: PRs #63
+and #64 merged; the browser gate is clean on GitHub (two runs of identical
+code, 0 differences). Owner: "Change the link check", so `main` can
+require checks. Built (DECISIONS 072): `link-check.yml` now runs
+`tools/propose_link_report.sh`, which pushes the report to
+`bot/link-report`, opens or updates one pull request, and dispatches the
+unit tests and browser checks on it. Tested the script against a fake gh
+and a local remote in five cases (new report, open pull request, no change,
+first report, pull requests not allowed). `docs/MAINTAINING.md` now says how
+to protect `main` and that merging the monthly report keeps the scheduled
+checks alive. Owner to do: allow GitHub Actions to create pull requests,
+then protect `main` requiring `unit-tests` and `browser`.
+
 **2026-12-16 (late): a browser gate and a handoff note.** Found: PR #62
 merged, live on 2026-12-16.5; the golden master and axe ran only when
 the agent ran them. Owner: "build the CI gate and the handoff note".
