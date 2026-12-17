@@ -217,7 +217,8 @@ test('deadlines tab: an applicant lands on Applying, everyone else on At Minerva
 test('applying: every dated round, CSS Profile and after-decision step becomes an event, each on the exact day Minerva states', () => {
   const ev = Tools.admissionEvents(ADM);
   const by = (t) => ev.find((e) => e.title === t);
-  eq(ev.length, 9 + 1 + 4 + 1, 'nine round dates, CSS Profile, four dated steps, the blog\'s January 5');
+  eq(ev.length, 9 + 1 + 3 + 1, 'nine round dates, CSS Profile, three dated steps (Minerva\'s Dec 16, 2026 admit page put deposit, agreement and aid on May 1), the blog\'s January 5');
+  if (ev.some((e) => e.start === '2027-05-08')) throw new Error('no current Minerva page states May 8');
   eq(by('Early Action (Binding Optional): admission deadline').start, '2026-11-01');
   eq(by('Regular Decision II: decision by').start, '2027-04-12');
   if (ev.some((e) => e.approximate)) throw new Error('Minerva states each day ("January 12"), so none is "about"');
