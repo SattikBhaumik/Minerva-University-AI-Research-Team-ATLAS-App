@@ -60,6 +60,20 @@ it closes that issue itself once a later run is clean. What each finding means:
 | A watched page changed (calendar, financial aid, handbook) | Re-read that page, fix the data derived from it, then `python3 tools/check_freshness.py --update-fingerprints` |
 | A dataset ran out of dates | Follow "A dataset runs out" below |
 
+## Every month: the link report pull request
+
+`.github/workflows/link-check.yml` checks the third-party links ATLAS shows
+(scholarships, scholarship sites, stories) on the 3rd of each month and
+opens one pull request, "Link report: monthly check", from the branch
+`bot/link-report` (`tools/propose_link_report.sh`; the same pull request is
+updated if last month's is still open). It starts the unit tests and the
+browser checks on that branch itself, because a pull request opened by a
+workflow starts none. Read the dead links it lists, fix the data if needed,
+and **merge it**: that merge is the repository activity that keeps every
+scheduled check running (GitHub switches them off after 60 quiet days, and
+emails a warning first). It needs Settings > Actions > General > "Allow
+GitHub Actions to create and approve pull requests".
+
 ## Recipes
 
 ### A new course catalog
@@ -154,6 +168,20 @@ node tools/browser_gate.cjs http://127.0.0.1:8781/
 node tools/golden/golden.cjs /tmp/golden-a http://127.0.0.1:8781/
 ```
 
+### Protecting `main`
+
+With the link report arriving as a pull request, nothing pushes to `main`
+directly, so `main` can require the checks (Settings > Branches > Add rule,
+or the "Protect this branch" banner, with the pattern `main`):
+
+- Tick "Require status checks to pass before merging" and pick `unit-tests`
+  and `browser`. Do not pick Types or Design Tokens: they run only when
+  their files change, so a pull request that does not touch them would wait
+  for them forever.
+- Leave "Require approvals" off while one person maintains ATLAS: GitHub
+  does not let you approve your own pull request.
+- Leave force pushes and deletion blocked (the default).
+
 ### All the checks
 
 | Command | Guards |
@@ -175,6 +203,8 @@ node tools/golden/golden.cjs /tmp/golden-a http://127.0.0.1:8781/
 - Try new features with VoiceOver (iPhone) or TalkBack (Android), and on a
   real iPhone in Safari: the checks above run in desktop Chromium.
 - Keep `sitemap.xml` submitted in Google Search Console.
+- Merge the monthly link report pull request, which also keeps the
+  scheduled checks alive.
 - Decide what ATLAS should become: the open owner decisions are in the
   Current state section of `SCRATCHPAD.md`.
 

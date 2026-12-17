@@ -1869,3 +1869,35 @@ request claims to change nothing.
   what to do for each, the steps for a new catalog revision (the revision
   is named in eleven files), and how to ship.
 
+---
+
+## 072: The monthly link report arrives as a pull request
+*Date: 2026-12-17*
+
+Owner, 2026-12-17: "Change the link check", so that `main` can require
+the browser and unit-test checks before anything merges.
+
+**Why**: requiring checks on `main` also blocks direct pushes, and the
+monthly link check pushed its report straight to `main`; that push was
+also the activity that keeps scheduled workflows alive (DECISIONS.md 065).
+A pull request keeps both: nothing reaches `main` unchecked, and merging
+the report is the monthly activity. A keep-alive through GitHub's "enable
+workflow" API was considered and left out: its effect on the 60-day timer
+could not be confirmed from a primary source in this session.
+
+**How to apply**:
+- `link-check.yml` runs `tools/propose_link_report.sh`: the report goes on
+  the bot-owned branch `bot/link-report` (force-pushed; each month replaces
+  the last), one pull request is opened or updated in place, and
+  `unit-tests.yml` and `browser-checks.yml` are dispatched on the branch,
+  because a pull request opened with `GITHUB_TOKEN` starts no workflow.
+- The repository needs Settings > Actions > General > "Allow GitHub
+  Actions to create and approve pull requests"; without it the run fails
+  with that instruction, and the report waits on the branch.
+- Require `unit-tests` and `browser` on `main`, never a path-filtered check
+  (Types, Design Tokens), and no approvals while there is one maintainer
+  (`docs/MAINTAINING.md`, "Protecting main").
+- Merge the monthly report: it is the keep-alive. If it sits unmerged for
+  60 days GitHub emails a warning, and scheduled workflows can be turned
+  back on from the Actions tab.
+

@@ -133,6 +133,7 @@ fail.
 | `golden/golden.cjs`, `golden/compare.py`, `golden/covreport.cjs` | Golden master for refactors: records every screen (375 and 1280 px, empty and seeded), a 74-step interaction run, URLs, storage, downloads and light, dark and print screenshots; `compare.py` diffs two runs (pixel noise of 12 levels or less ignored). Record main, record your change, compare: 0 differences means identical behavior. DECISIONS 068. |
 | `browser_gate.cjs` | Pull-request browser gate: zero axe (WCAG 2.2 A, AA) violations and zero page or console errors on every screen in `index.html`, light and dark, 375 and 1280 px, plus the click-only states; it plants a missing alt text and a thrown error first and refuses to pass if it misses either. Runs in `browser-checks.yml`. DECISIONS 071. |
 | `tv_compat_delta.py` | Runs `test_tv_compat.py` in the base and in this checkout and fails only on a finding the base did not have (the check alone fails on main for older findings). DECISIONS 071. |
+| `propose_link_report.sh` | The monthly link check's last step: puts `data/catalog/link-report.json` on the bot-owned branch `bot/link-report`, opens or updates one pull request, and starts the unit tests and browser checks on it (a workflow's own pull request starts none). DECISIONS 072. |
 | `test_us_english.py` | One spelling locale in every string a person reads, on every platform. Exceptions carry their reason. |
 | `test_fire_tv_manifest.py`, `test_version_contract.py`, `test_ios_floor.py`, `test_tvos_floor.py` | The store gates above. |
 
